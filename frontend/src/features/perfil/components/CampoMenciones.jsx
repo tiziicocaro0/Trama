@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react'
+import { useId, useRef, useLayoutEffect, useState } from 'react'
 
 // Texto que se está escribiendo después de una @ (hasta el cursor), o null si no hay mención en curso
 function mencionEnCurso(texto, cursor) {
@@ -14,8 +14,19 @@ const sinTildes = (texto) => texto.normalize('NFD').replace(/\p{M}/gu, '').toLow
 export default function CampoMenciones({ id, valor, onCambiar, miembros, etiqueta, disabled, maxLength }) {
   const area = useRef(null)
   const idLista = useId()
+  const posicionPendiente = useRef(null)
   const [mencion, setMencion] = useState(null)
   const [activa, setActiva] = useState(0)
+
+  useLayoutEffect(() => {
+  if (posicionPendiente.current === null) return
+
+  const posicion = posicionPendiente.current
+    posicionPendiente.current = null
+
+    area.current?.focus()
+    area.current?.setSelectionRange(posicion, posicion)
+  }, [valor])
 
   const sugerencias = mencion
     ? miembros
@@ -34,12 +45,10 @@ export default function CampoMenciones({ id, valor, onCambiar, miembros, etiquet
     const cursor = area.current?.selectionStart ?? valor.length
     const nuevo = `${valor.slice(0, mencion.inicio)}@${miembro.nombre} ${valor.slice(cursor)}`
     const posicion = mencion.inicio + miembro.nombre.length + 2
+
+    posicionPendiente.current = posicion
     onCambiar(nuevo)
     setMencion(null)
-    requestAnimationFrame(() => {
-      area.current?.focus()
-      area.current?.setSelectionRange(posicion, posicion)
-    })
   }
 
   function alTeclar(evento) {
