@@ -399,3 +399,46 @@
     border-radius: var(--radius-md);
   }
 }
+
+
+/* ============================================================
+   Utilidades para desplegables y transiciones responsive
+   ============================================================ */
+
+@utility desplegable-contenido {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  transition-property: grid-template-rows, opacity;
+
+  @media (min-width: 48rem) {
+    grid-template-rows: auto;
+    transition-property: grid-template-columns, opacity;
+  }
+}
+
+@utility desplegable-abierto {
+  grid-template-rows: 1fr;
+  opacity: 1;
+
+  @media (min-width: 48rem) {
+    grid-template-rows: auto;
+    grid-template-columns: 1fr;
+  }
+}
+
+@utility desplegable-cerrado {
+  grid-template-rows: 0fr;
+  opacity: 0;
+
+  @media (min-width: 48rem) {
+    grid-template-rows: auto;
+    grid-template-columns: 0fr;
+  }
+}
+
+@utility transicion-ancho {
+  transition-property: width;
+}
+
