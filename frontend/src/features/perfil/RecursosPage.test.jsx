@@ -85,6 +85,10 @@ describe('Recursos del niño', () => {
   it('se abre desde el perfil, junto a Red y Datos personales', async () => {
     abrir(`/proyectos/${id}`)
     const nav = await screen.findByRole('navigation', { name: 'Espacios del perfil' })
+    
+    await userEvent.click(
+      within(nav).getByRole('button', { name: 'Más' })
+    )
     await userEvent.click(within(nav).getByRole('link', { name: 'Recursos' }))
     expect(await screen.findByRole('heading', { name: 'Recursos', level: 2 })).toBeInTheDocument()
   })

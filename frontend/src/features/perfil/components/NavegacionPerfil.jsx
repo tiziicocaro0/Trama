@@ -18,21 +18,35 @@ const pestanas = [
   { slug: 'recursos', titulo: 'Recursos' },
 ]
 
-const SEPARACION = 16 // gap-4
+const SEPARACION = 24 // gap-6
 const ANCHO_MAS = 88 // lugar que se reserva para el botón "Más"
+const MAXIMO_PESTANAS_VISIBLES = 7
 
 // Cuántas pestañas entran en el ancho disponible. Si no entran todas, se deja lugar para "Más".
 function calcularVisibles(anchoDisponible, anchos) {
-  const total = anchos.reduce((suma, ancho) => suma + ancho, 0) + SEPARACION * (anchos.length - 1)
-  if (!anchoDisponible || total <= anchoDisponible) return anchos.length
+  const maximo = Math.min(anchos.length, MAXIMO_PESTANAS_VISIBLES)
+
+  if (!anchoDisponible) return maximo
+
+  const total =
+    anchos.reduce((suma, ancho) => suma + ancho, 0) +
+    SEPARACION * Math.max(0, anchos.length - 1)
+
+  if (anchos.length <= maximo && total <= anchoDisponible) {
+    return anchos.length
+  }
+
   let usado = ANCHO_MAS
   let cantidad = 0
-  for (const ancho of anchos) {
+
+  for (const ancho of anchos.slice(0, maximo)) {
     if (usado + ancho + SEPARACION > anchoDisponible) break
+
     usado += ancho + SEPARACION
     cantidad += 1
   }
-  return Math.max(1, cantidad)
+
+  return cantidad
 }
 
 const clasePestana = (seleccionado) =>
@@ -47,7 +61,9 @@ export default function NavegacionPerfil({ proyectoId }) {
   const medidas = useRef([])
   const menu = useRef(null)
   const idMenu = useId()
-  const [visibles, setVisibles] = useState(pestanas.length)
+  const [visibles, setVisibles] = useState(
+    Math.min(pestanas.length, MAXIMO_PESTANAS_VISIBLES),
+  )
   const [abierto, setAbierto] = useState(false)
 
   // Se miden las pestañas (en una fila invisible) y se recalcula cuando cambia el ancho
@@ -86,15 +102,16 @@ export default function NavegacionPerfil({ proyectoId }) {
     const destino = pestana.slug ? `/proyectos/${proyectoId}/${pestana.slug}` : `/proyectos/${proyectoId}`
     return { ...pestana, destino, seleccionado: actual === destino }
   })
-  const enFila = conDestino.slice(0, visibles)
-  const enMenu = conDestino.slice(visibles)
+  const cantidadVisible = Math.min(visibles, MAXIMO_PESTANAS_VISIBLES)
+  const enFila = conDestino.slice(0, cantidadVisible)
+  const enMenu = conDestino.slice(cantidadVisible)
   const marcadaEnMenu = enMenu.some(({ seleccionado }) => seleccionado)
 
   return (
     <nav ref={contenedor} aria-label="Espacios del perfil" className="relative border-b border-borde print:hidden">
       {/* Fila invisible solo para medir el ancho de cada pestaña */}
       <div aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 h-0 w-0 overflow-hidden">
-        <div className="flex w-max gap-4">
+        <div className="flex w-max gap-6">
           {pestanas.map(({ titulo }, indice) => (
             <span
               key={titulo}
@@ -107,7 +124,7 @@ export default function NavegacionPerfil({ proyectoId }) {
         </div>
       </div>
 
-      <ul className="-mb-px flex gap-4">
+      <ul className="-mb-px flex gap-6">
         {enFila.map(({ titulo, destino, seleccionado }) => (
           <li key={titulo} className="shrink-0">
             <Link
