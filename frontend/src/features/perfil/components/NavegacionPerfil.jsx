@@ -93,16 +93,18 @@ export default function NavegacionPerfil({ proyectoId }) {
   return (
     <nav ref={contenedor} aria-label="Espacios del perfil" className="relative border-b border-borde print:hidden">
       {/* Fila invisible solo para medir el ancho de cada pestaña */}
-      <div aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 flex gap-4">
-        {pestanas.map(({ titulo }, indice) => (
-          <span
-            key={titulo}
-            ref={(elemento) => { medidas.current[indice] = elemento }}
-            className="whitespace-nowrap border-b-2 border-transparent text-sm font-semibold"
-          >
-            {titulo}
-          </span>
-        ))}
+      <div aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 h-0 w-0 overflow-hidden">
+        <div className="flex w-max gap-4">
+          {pestanas.map(({ titulo }, indice) => (
+            <span
+              key={titulo}
+              ref={(elemento) => { medidas.current[indice] = elemento }}
+              className="shrink-0 whitespace-nowrap border-b-2 border-transparent text-sm font-semibold"
+            >
+              {titulo}
+            </span>
+          ))}
+        </div>
       </div>
 
       <ul className="-mb-px flex gap-4">
