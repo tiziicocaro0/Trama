@@ -47,7 +47,14 @@ describe('Comunicación', () => {
     await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar en comunicación' }), 'sin coincidencias')
     expect(screen.queryByRole('heading', { name: 'Usa imágenes' })).not.toBeInTheDocument()
     await userEvent.clear(screen.getByRole('searchbox', { name: 'Buscar en comunicación' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Comprensión' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: /^Categoría/ })
+    )
+
+    await userEvent.click(
+      within(screen.getByRole('group', { name: 'Categoría' }))
+        .getByRole('button', { name: 'Comprensión', exact: true })
+    )
     expect(screen.queryByRole('heading', { name: 'Usa imágenes' })).not.toBeInTheDocument()
   })
 

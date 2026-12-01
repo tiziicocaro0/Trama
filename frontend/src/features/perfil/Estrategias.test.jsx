@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, expect, it, vi } from 'vitest'
@@ -7,10 +7,29 @@ import AuthContext from '../auth/AuthContext.js'
 import cliente from '../../api/cliente.js'
 
 // Filtros compactos: se abre el menú del ícono y se elige la opción
-async function elegirFiltro(etiqueta, opcion) {
-  await userEvent.click(screen.getByRole('button', { name: new RegExp(`^${etiqueta}`) }))
-  await userEvent.click(screen.getByRole('menuitemradio', { name: opcion }))
-}
+  async function elegirFiltro(etiqueta, opcion) {
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: new RegExp(`^${etiqueta}`),
+      })
+    )
+
+    const menu = screen.getByRole('group', {
+      name: etiqueta,
+    })
+
+    const elemento =
+      within(menu).queryByRole('menuitemradio', {
+        name: opcion,
+        exact: true,
+      }) ??
+      within(menu).getByRole('button', {
+        name: opcion,
+        exact: true,
+      })
+
+    await userEvent.click(elemento)
+  }
 import { limpiarAvisos, obtenerAvisos } from '../../components/avisos/avisosFlotantes.js'
 
 // Las acciones de una tarjeta (editar, archivar, historial) están en sus tres puntitos
