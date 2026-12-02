@@ -8,8 +8,21 @@ import cliente from '../../api/cliente.js'
 
 // Filtros compactos: se abre el menú del ícono y se elige la opción
 async function elegirFiltro(etiqueta, opcion) {
-  await userEvent.click(screen.getByRole('button', { name: new RegExp(`^${etiqueta}`) }))
-  await userEvent.click(screen.getByRole('menuitemradio', { name: opcion }))
+  await userEvent.click(
+    screen.getByRole('button', {
+      name: new RegExp(`^${etiqueta}`),
+    }),
+  )
+
+  const menu = screen.getByRole('group', {
+    name: etiqueta,
+  })
+
+  const opcionFiltro =
+    within(menu).queryByRole('menuitemradio', { name: opcion }) ??
+    within(menu).getByRole('button', { name: opcion })
+
+  await userEvent.click(opcionFiltro)
 }
 import { limpiarAvisos, obtenerAvisos } from '../../components/avisos/avisosFlotantes.js'
 
@@ -212,7 +225,7 @@ describe('Crear y editar aportes de las seis secciones', () => {
     expect(screen.getByRole('heading', { name: 'Le molesta el ruido' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Editar aporte: Le molesta el ruido' })).not.toBeInTheDocument()
     await elegirFiltro('Lista', 'Ambas listas')
-    await userEvent.click(screen.getByRole('button', { name: 'Movimiento y equilibrio' }))
+    await elegirFiltro('Categoría', 'Movimiento y equilibrio')
     expect(screen.getAllByRole('article')).toHaveLength(1)
     await userEvent.click(screen.getByRole('switch', { name: 'Solo mis aportes' }))
     expect(screen.getByRole('heading', { name: 'Busca balancearse' })).toBeInTheDocument()

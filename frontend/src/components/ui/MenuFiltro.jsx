@@ -21,6 +21,7 @@ export default function MenuFiltro({
   const boton = useRef(null)
   const desplegable = useRef(null)
   const listaOpciones = useRef(null)
+  const botonMasOpciones = useRef(null)
   const [hayMasOpciones, setHayMasOpciones] = useState(false)
   const [listaDesplazable, setListaDesplazable] = useState(false)
   const idMenu = useId()
@@ -48,8 +49,18 @@ export default function MenuFiltro({
     const espacioRestante =
       lista.scrollHeight - lista.scrollTop - lista.clientHeight
 
+    const quedanOpciones = espacioRestante > 2
+
+    if (
+      !quedanOpciones &&
+      botonMasOpciones.current &&
+      document.activeElement === botonMasOpciones.current
+    ) {
+      lista.focus({ preventScroll: true })
+    }
+
     setListaDesplazable(tieneDesbordamiento)
-    setHayMasOpciones(espacioRestante > 2)
+    setHayMasOpciones(quedanOpciones)
   }
 
   function mostrarMasOpciones() {
@@ -261,6 +272,7 @@ export default function MenuFiltro({
           <div className="relative">
             <ul
               ref={listaOpciones}
+              tabIndex={-1}
               onScroll={comprobarScroll}
               className="max-h-60 space-y-1 overflow-y-auto overscroll-contain sm:max-h-80"
             >
@@ -318,6 +330,7 @@ export default function MenuFiltro({
 
             {listaDesplazable && (
               <button
+                ref={botonMasOpciones}
                 type="button"
                 onClick={mostrarMasOpciones}
                 disabled={!hayMasOpciones}

@@ -108,7 +108,7 @@ it('combina resultado, categoría, búsqueda, especialidad, autor y visibilidad 
   abrir()
   await screen.findByRole('heading', { name: 'Secuencia de pasos' })
   await elegirFiltro('Resultado', 'Funcionó')
-  await userEvent.click(screen.getByRole('button', { name: 'Anticipación y secuenciación' }))
+  await elegirFiltro('Categoría', 'Anticipación y secuenciación')
   await elegirFiltro('Especialidad', 'Profesional de salud')
   await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar en estrategias' }), 'Secuencia')
   await userEvent.click(screen.getByRole('switch', { name: 'Solo mis aportes' }))

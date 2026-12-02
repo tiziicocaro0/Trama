@@ -41,7 +41,6 @@ export default function BarraFiltrosAportes({
   selectorCategoria,
   extra,
   extraActivo = false,
-  etiquetaExtra = 'Filtro adicional',
   alLimpiarExtra,
 }) {
   const [filtrosAbiertos, setFiltrosAbiertos] = useState(false)
@@ -172,14 +171,7 @@ export default function BarraFiltrosAportes({
         />
 
         {/* Filtros específicos de cada sección */}
-        {extra && (
-          <div className="flex items-center justify-between gap-3 md:contents">
-            <span className="text-sm text-texto md:hidden">
-              {etiquetaExtra}
-            </span>
-            {extra}
-          </div>
-        )}
+        {extra}
 
         {/* Solo mis aportes */}  
         <button

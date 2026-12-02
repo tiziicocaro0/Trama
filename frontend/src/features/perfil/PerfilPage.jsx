@@ -7,7 +7,6 @@ import InfoAyuda from '../../components/ui/InfoAyuda.jsx'
 import { avisar } from '../../components/avisos/avisosFlotantes.js'
 import BloquePerfil from './components/BloquePerfil.jsx'
 import BarraFiltrosAportes from '../../components/ui/BarraFiltrosAportes.jsx'
-import ChipFiltro from '../../components/ui/ChipFiltro.jsx'
 import MenuFiltro from '../../components/ui/MenuFiltro.jsx'
 import usePerfil from './hooks/usePerfil.js'
 import { coincideArea } from './especialidades.js'
@@ -167,7 +166,6 @@ function encabezadoCompleto({
   alAgregar,
   puedeCrear,
   filtros,
-  categorias,
 }) {
   return (
     <div className="mb-5 space-y-4">
@@ -179,8 +177,6 @@ function encabezadoCompleto({
       )}
 
       {filtros}
-
-      {categorias}
     </div>
   )
 }
@@ -449,52 +445,35 @@ function encabezadoCompleto({
                             setSoloMios={setSoloMios}
                             placeholder="Buscar en perfil sensorial…"
                             ariaBusqueda="Buscar en perfil sensorial"
+                            selectorCategoria={
+                              <MenuFiltro
+                                etiqueta="Categoría"
+                                Icono={SquaresFour}
+                                valor={categoria}
+                                opciones={[['', 'Todas'], ...CATEGORIAS_SENSORIALES]}
+                                onCambiar={setCategoria}
+                                mostrarEtiqueta
+                                iconos={ICONOS_SENSORIALES}
+                                tonos={TONOS_SENSORIALES}
+                              />
+                            }
                             extra={
                               <MenuFiltro
                                 etiqueta="Lista"
                                 Icono={ListBullets}
                                 valor={listaSensorial}
-                                opciones={[['', 'Ambas listas'], ['AYUDA', 'Le ayuda'], ['CUESTA', 'Le cuesta']]}
+                                opciones={[
+                                  ['', 'Ambas listas'],
+                                  ['AYUDA', 'Le ayuda'],
+                                  ['CUESTA', 'Le cuesta'],
+                                ]}
                                 onCambiar={setListaSensorial}
+                                expandidoEnMobile
                               />
                             }
+                            extraActivo={Boolean(listaSensorial)}
+                            alLimpiarExtra={() => setListaSensorial('')}
                           />
-                        ),
-
-                        categorias: (
-                          <div
-                            className="flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible"
-                            aria-label="Categorías sensoriales"
-                          >
-                            <button
-                              type="button"
-                              onClick={() => setCategoria('')}
-                              aria-pressed={!categoria}
-                              className={`min-h-11 shrink-0 rounded-full border px-4 py-2 ${
-                                !categoria
-                                  ? 'border-primario bg-primario text-superficie'
-                                  : 'border-borde bg-superficie text-secundario'
-                              }`}
-                            >
-                              Todos
-                            </button>
-
-                            {CATEGORIAS_SENSORIALES.map(([valor, etiqueta]) => {
-                              const Icono = ICONOS_SENSORIALES[valor]
-                              const activa = categoria === valor
-
-                              return (
-                                <ChipFiltro
-                                  key={valor}
-                                  activo={activa}
-                                  etiqueta={etiqueta}
-                                  Icono={Icono}
-                                  tono={TONOS_SENSORIALES[valor]}
-                                  onClick={() => setCategoria(activa ? '' : valor)}
-                                />
-                              )
-                            })}
-                          </div>
                         ),
                       })
                     }
@@ -521,40 +500,39 @@ function encabezadoCompleto({
                             setSoloMios={setSoloMios}
                             placeholder="Buscar en estrategias…"
                             ariaBusqueda="Buscar en estrategias"
+                            selectorCategoria={
+                              <MenuFiltro
+                                etiqueta="Categoría"
+                                Icono={SquaresFour}
+                                valor={categoria}
+                                opciones={[
+                                  ['', 'Todas'],
+                                  ...CATEGORIAS_ESTRATEGIA.filter(([valor]) => valor !== ''),
+                                ]}
+                                onCambiar={setCategoria}
+                                mostrarEtiqueta
+                                iconos={ICONOS_ESTRATEGIA}
+                                tonos={TONOS_ESTRATEGIA}
+                              />
+                            }
                             extra={
                               <MenuFiltro
                                 etiqueta="Resultado"
                                 Icono={Target}
                                 valor={resultadoEstrategia}
-                                opciones={[['', 'Todos los resultados'], ...RESULTADOS_ESTRATEGIA]}
+                                opciones={[
+                                  ['', 'Todos los resultados'],
+                                  ...RESULTADOS_ESTRATEGIA,
+                                ]}
                                 onCambiar={setResultadoEstrategia}
+                                expandidoEnMobile
                               />
                             }
+                            extraActivo={Boolean(resultadoEstrategia)}
+                            alLimpiarExtra={() => setResultadoEstrategia('')}
                           />
                         ),
 
-                        categorias: (
-                          <div
-                            className="flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible"
-                            aria-label="Categorías de estrategias"
-                          >
-                            {CATEGORIAS_ESTRATEGIA.map(([valor, etiqueta]) => {
-                              const Icono = ICONOS_ESTRATEGIA[valor]
-                              const activa = categoria === valor
-
-                              return (
-                                <ChipFiltro
-                                  key={valor}
-                                  activo={activa}
-                                  etiqueta={etiqueta}
-                                  Icono={Icono}
-                                  tono={TONOS_ESTRATEGIA[valor]}
-                                  onClick={() => setCategoria(activa ? '' : valor)}
-                                />
-                              )
-                            })}
-                          </div>
-                        ),
                       })
                     }
 
@@ -580,43 +558,19 @@ function encabezadoCompleto({
                             setSoloMios={setSoloMios}
                             placeholder="Buscar en desregulación…"
                             ariaBusqueda="Buscar en desregulación"
+                            selectorCategoria={
+                              <MenuFiltro
+                                etiqueta="Categoría"
+                                Icono={SquaresFour}
+                                valor={categoria}
+                                opciones={[['', 'Todas'], ...CATEGORIAS_DESREGULACION]}
+                                onCambiar={setCategoria}
+                                mostrarEtiqueta
+                                iconos={ICONOS_DESREGULACION}
+                                tonos={TONOS_DESREGULACION}
+                              />
+                            }
                           />
-                        ),
-
-                        categorias: (
-                          <div
-                            className="flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible"
-                            aria-label="Categorías de desregulación"
-                          >
-                            <button
-                              type="button"
-                              onClick={() => setCategoria('')}
-                              aria-pressed={!categoria}
-                              className={`min-h-11 shrink-0 rounded-full border px-4 py-2 ${
-                                !categoria
-                                  ? 'border-primario bg-primario text-superficie'
-                                  : 'border-borde bg-superficie text-secundario'
-                              }`}
-                            >
-                              Todos
-                            </button>
-
-                            {CATEGORIAS_DESREGULACION.map(([valor, etiqueta]) => {
-                              const Icono = ICONOS_DESREGULACION[valor]
-                              const activa = categoria === valor
-
-                              return (
-                                <ChipFiltro
-                                  key={valor}
-                                  activo={activa}
-                                  etiqueta={etiqueta}
-                                  Icono={Icono}
-                                  tono={TONOS_DESREGULACION[valor]}
-                                  onClick={() => setCategoria(activa ? '' : valor)}
-                                />
-                              )
-                            })}
-                          </div>
                         ),
                       })
                     }
