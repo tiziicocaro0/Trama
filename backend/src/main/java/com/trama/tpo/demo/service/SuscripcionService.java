@@ -7,6 +7,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.trama.tpo.demo.entity.plan.PeriodoSuscripcion;
+import com.trama.tpo.demo.entity.plan.Pago;
 import com.trama.tpo.demo.entity.dto.MiPlanResponse;
 import com.trama.tpo.demo.entity.dto.SuscribirseRequest;
 import com.trama.tpo.demo.entity.plan.Institucion;
@@ -19,9 +21,11 @@ import com.trama.tpo.demo.repository.SuscripcionRepository;
 import com.trama.tpo.demo.repository.UsuarioRepository;
 
 /**
- * 9.1: suscripción del profesional con pago simulado.
- * Suscribirse activa el plan sin pasarela; cancelar lo corta en el momento y el
- * profesional vuelve al límite de 2 niños (lo decide PermisoService a través de PlanService).
+ * 9.1: gestión de la suscripción del profesional.
+ * 11.1: activación y renovación mediante pagos aprobados
+ * por Mercado Pago.
+ * Cancelar la suscripción devuelve al profesional al límite
+ * gratuito, gestionado por PermisoService y PlanService.
  */
 @Service
 public class SuscripcionService {
@@ -53,27 +57,87 @@ public class SuscripcionService {
         return respuesta(usuarioActual.obtenerId());
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public MiPlanResponse suscribirse(SuscribirseRequest request) {
+
         UUID usuarioId = usuarioActual.obtenerId();
         LocalDate hoy = LocalDate.now();
 
-        Suscripcion suscripcion = suscripcionRepository.findById(usuarioId)
-                .orElseGet(() -> Suscripcion.builder().usuarioId(usuarioId).build());
+        boolean tieneSuscripcionVigente = suscripcionRepository
+                .findById(usuarioId)
+                .map(s -> s.vigenteEn(hoy))
+                .orElse(false);
 
-        if (suscripcion.getDesde() != null && suscripcion.vigenteEn(hoy)) {
-            throw new ApiException("YA_SUSCRIPTO",
-                    "Ya tenés una suscripción activa. Cancelala para cambiar de plan.", HttpStatus.CONFLICT);
+        if (tieneSuscripcionVigente) {
+                throw new ApiException(
+                        "YA_SUSCRIPTO",
+                        "Ya tenés una suscripción activa",
+                        HttpStatus.CONFLICT
+                );
+        }
+
+        throw new ApiException(
+                "PAGO_REQUERIDO",
+                "Debés completar el pago mediante Mercado Pago",
+                HttpStatus.PAYMENT_REQUIRED
+        );
+        }
+    @Transactional
+        public void activarPorPago(Pago pago) {
+
+        if (!pago.estaAprobado()
+                || pago.esInstitucional()
+                || pago.getPeriodo() == null
+                || pago.getUsuarioId() == null) {
+
+                throw new ApiException(
+                        "PAGO_INVALIDO",
+                        "El pago no permite activar la suscripción",
+                        HttpStatus.UNPROCESSABLE_ENTITY
+                );
+        }
+
+        UUID usuarioId = pago.getUsuarioId();
+
+        usuarioRepository.findByIdForUpdate(usuarioId)
+                .orElseThrow(() -> new ApiException(
+                        "USUARIO_NO_ENCONTRADO",
+                        "No encontramos el usuario",
+                        HttpStatus.NOT_FOUND
+                ));
+
+        LocalDate hoy = LocalDate.now();
+
+        PeriodoSuscripcion periodo = pago.getPeriodo();
+
+        Suscripcion suscripcion = suscripcionRepository
+                .findById(usuarioId)
+                .orElseGet(() -> Suscripcion.builder()
+                        .usuarioId(usuarioId)
+                        .build());
+
+        boolean vigente = suscripcion.getDesde() != null
+                && suscripcion.vigenteEn(hoy);
+
+        LocalDate base = hoy;
+
+        if (vigente && suscripcion.getHasta() != null) {
+
+                base = suscripcion.getHasta();
+
+        } else {
+
+                suscripcion.setDesde(hoy);
         }
 
         suscripcion.setActiva(true);
-        suscripcion.setPeriodo(request.periodo());
-        suscripcion.setDesde(hoy);
-        suscripcion.setHasta(hoy.plusMonths(request.periodo().getMeses()));
-        suscripcionRepository.save(suscripcion);
+        suscripcion.setPeriodo(periodo);
+        suscripcion.setHasta(
+                base.plusMonths(periodo.getMeses())
+        );
 
-        return respuesta(usuarioId);
-    }
+        suscripcionRepository.save(suscripcion);
+        }
 
     @Transactional
     public MiPlanResponse cancelar() {

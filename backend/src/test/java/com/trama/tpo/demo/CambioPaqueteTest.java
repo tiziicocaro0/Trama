@@ -25,6 +25,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.context.annotation.Import;
 
 import com.trama.tpo.demo.config.JwtService;
 import com.trama.tpo.demo.entity.invitacion.EstadoInvitacion;
@@ -45,6 +46,7 @@ import com.trama.tpo.demo.repository.UsuarioRepository;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@Import(PagoTestHelper.class)
 class CambioPaqueteTest {
 
     private static final String RUTA = "/api/institucion";
@@ -57,6 +59,7 @@ class CambioPaqueteTest {
     @Autowired private InvitacionRepository invitacionRepository;
     @Autowired private InstitucionRepository institucionRepository;
     @Autowired private PaqueteRepository paqueteRepository;
+    @Autowired private PagoTestHelper pagoTestHelper;
 
     private Usuario responsable;
     private Usuario tutora;
@@ -71,15 +74,32 @@ class CambioPaqueteTest {
 
     @AfterEach
     void limpiarDatos() {
-        institucionRepository.findByResponsableId(responsable.getId()).ifPresent(institucionRepository::delete);
-        for (Proyecto proyecto : proyectos) {
-            invitacionRepository.deleteAll(invitacionRepository.findAll().stream()
-                    .filter(i -> i.getProyecto().getId().equals(proyecto.getId())).toList());
-            membresiaRepository.deleteAll(membresiaRepository.findByProyectoId(proyecto.getId()));
-            proyectoRepository.delete(proyecto);
+
+        for (Usuario usuario : usuarios) {
+                pagoTestHelper.limpiarPagos(usuario.getId());
         }
+
+        institucionRepository
+                .findByResponsableId(responsable.getId())
+                .ifPresent(institucionRepository::delete);
+
+        for (Proyecto proyecto : proyectos) {
+
+                invitacionRepository.deleteAll(
+                        invitacionRepository.findAll().stream()
+                                .filter(i -> i.getProyecto().getId()
+                                        .equals(proyecto.getId()))
+                                .toList());
+
+                membresiaRepository.deleteAll(
+                        membresiaRepository.findByProyectoId(
+                                proyecto.getId()));
+
+                proyectoRepository.delete(proyecto);
+        }
+
         usuarioRepository.deleteAll(usuarios);
-    }
+        }
 
     @Test
     void conElCupoDeProfesionalesLlenoAsociarUnoMasCambiaElPaquete() throws Exception {
@@ -152,15 +172,29 @@ class CambioPaqueteTest {
     // ---------------------------------------------------------------
 
     private void contratar(String paquete) throws Exception {
-        UUID paqueteId = paqueteRepository.findAllByOrderByPrecioAsc().stream()
-                .filter(p -> p.getNombre().equals(paquete)).map(Paquete::getId).findFirst().orElseThrow();
-        mockMvc.perform(post(RUTA)
-                        .header("Authorization", token(responsable))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"nombre\":\"Centro Ficticio\",\"paqueteId\":\"" + paqueteId + "\"}"))
-                .andExpect(status().isCreated());
-    }
 
+        Paquete paqueteSeleccionado = paqueteRepository
+                .findAllByOrderByPrecioAsc()
+                .stream()
+                .filter(p -> p.getNombre().equals(paquete))
+                .findFirst()
+                .orElseThrow();
+
+        pagoTestHelper.aprobarInstitucion(
+                responsable.getId(),
+                paqueteSeleccionado,
+                "Centro Ficticio");
+
+        mockMvc.perform(get(RUTA)
+                        .header("Authorization", token(responsable)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.institucion.nombre")
+                        .value("Centro Ficticio"))
+                .andExpect(jsonPath("$.institucion.paquete.nombre")
+                        .value(paquete))
+                .andExpect(jsonPath("$.institucion.vigente")
+                        .value(true));
+        }
     private ResultActions asociar(Usuario profesional) throws Exception {
         return mockMvc.perform(post(RUTA + "/profesionales")
                 .header("Authorization", token(responsable))

@@ -1,5 +1,6 @@
 package com.trama.tpo.demo.entity.plan;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 import org.hibernate.annotations.JdbcTypeCode;
@@ -9,8 +10,8 @@ import jakarta.persistence.*;
 import lombok.*;
 
 /**
- * 9.2: institución que contrató un paquete. Su responsable asocia profesionales,
- * pero no tiene acceso a ningún proyecto: no hay relación con los niños.
+ * Institución que contrató un paquete. Su responsable asocia profesionales,
+ * pero no tiene acceso a ningún proyecto.
  */
 @Entity
 @Table(name = "institucion")
@@ -32,9 +33,32 @@ public class Institucion {
     private Paquete paquete;
 
     @JdbcTypeCode(SqlTypes.BINARY)
-    @Column(name = "responsable_id", columnDefinition = "BINARY(16)", nullable = false, updatable = false)
+    @Column(
+        name = "responsable_id",
+        columnDefinition = "BINARY(16)",
+        nullable = false,
+        updatable = false
+    )
     private UUID responsableId;
 
     @Column(name = "nombre", nullable = false, length = 120)
     private String nombre;
+
+    @Column(name = "desde")
+    private LocalDate desde;
+
+    @Column(name = "hasta")
+    private LocalDate hasta;
+
+    public boolean vigenteEn(LocalDate fecha) {
+
+        if (desde == null && hasta == null) {
+            return true;
+        }
+
+        return desde != null
+                && hasta != null
+                && !fecha.isBefore(desde)
+                && !fecha.isAfter(hasta);
+    }
 }
