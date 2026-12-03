@@ -7,13 +7,25 @@
 set -eu
 
 cd "$(dirname "$0")/.."      # raíz del repo, donde está el .env
-API=http://127.0.0.1:8200/v1
 
-leer() { grep "^$1=" .env | head -1 | cut -d= -f2-; }
+leer() { grep "^$1=" .env | head -1 | cut -d= -f2- | tr -d '\r'; }
 
-ROOT=$(leer OPENBAO_ROOT_TOKEN)
+# P21: http en local; en producción, OPENBAO_ADDR=https://127.0.0.1:8200 (en el .env o el entorno)
+# y curl verifica el certificado con la CA de TRAMA.
+DIRECCION=${OPENBAO_ADDR:-$(leer OPENBAO_ADDR)}
+DIRECCION=${DIRECCION:-http://127.0.0.1:8200}
+case "$DIRECCION" in https://*) export CURL_CA_BUNDLE="$(pwd)/openbao/tls/ca.crt" ;; esac
+API=$DIRECCION/v1
+
+ROOT=${OPENBAO_ROOT_TOKEN:-$(leer OPENBAO_ROOT_TOKEN)}
 VIEJO=$(leer OPENBAO_TOKEN)
-[ -n "$ROOT" ] || { echo "Falta OPENBAO_ROOT_TOKEN en el .env." >&2; exit 1; }
+# En producción el token de administrador no está en el .env (P21): se toma de OPENBAO_ROOT_TOKEN
+# en el entorno o se pide sin mostrarlo.
+if [ -z "$ROOT" ] && [ -t 0 ]; then
+    printf 'Token de administrador de OpenBao: ' >&2
+    stty -echo; read -r ROOT || true; stty echo; echo >&2
+fi
+[ -n "$ROOT" ] || { echo "Falta el token de administrador (OPENBAO_ROOT_TOKEN)." >&2; exit 1; }
 
 curl -sf "$API/sys/seal-status" | grep -q '"sealed":false' \
     || { echo "OpenBao está sellado o no responde. Primero corré: sh openbao/abrir.sh" >&2; exit 1; }

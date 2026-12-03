@@ -97,14 +97,40 @@ Es un token **periódico** de 32 días: cada renovación vuelve el contador a 32
 
 ## Modo local vs. producción
 
-Esta configuración es para entornos locales. En un servidor real hay que cambiar:
+| | Local | Producción (P21) |
+|---|---|---|
+| Conexión | HTTP (`config.hcl`) | **HTTPS** (`config-prod.hcl`), con una CA propia de TRAMA |
+| Cómo se levanta | `docker compose --profile app up -d` | `docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile app up -d` |
+| Clave de apertura | En el `.env` (modo práctico) | **En ningún archivo del servidor**: la tiene una persona en un gestor de contraseñas y `abrir.sh` la pide |
+| Token de administrador | En el `.env` | Fuera del servidor. `actualizar-secretos.sh` y `nuevo-token.sh` lo piden (o lo leen de `OPENBAO_ROOT_TOKEN` en el entorno) |
+| Claves de apertura | Una (`-key-shares=1`) | Una. Repartirla entre varias personas (por ejemplo, 3 de 5) queda como mejora |
 
-| Local (hoy) | Producción |
+### Producción, paso a paso
+
+Una sola vez, en el servidor:
+
+1. En el `.env`: `OPENBAO_ADDR=https://127.0.0.1:8200`. Lo usan los scripts de `openbao/`.
+2. Certificados: `sh openbao/generar-certificado.sh`. Crea en `openbao/tls/` (ignorada por git, carpeta solo para el dueño):
+   - `ca.crt` y `ca.key`: la CA de TRAMA, 10 años. **`ca.key` se guarda fuera del servidor** y se borra de ahí; solo hace falta para renovar.
+   - `openbao.crt` y `openbao.key`: el certificado de OpenBao, 2 años, para `openbao` (red de Docker), `localhost` y `127.0.0.1`.
+   - `truststore.p12`: la CA en el formato de Java, para el backend.
+
+   No hace falta una CA pública: OpenBao no se publica a internet (P5), solo lo usan los contenedores y los scripts del servidor.
+3. `docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile app up -d openbao`
+4. `sh openbao/inicializar.sh --produccion`: muestra **una sola vez** la clave de apertura y el token de administrador, para guardarlos en el gestor de contraseñas. En el `.env` solo queda el token de solo lectura del backend.
+5. `docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile app up -d`
+
+Cada vez que se reinicia el servidor o el contenedor: `sh openbao/abrir.sh` pide la clave de apertura sin mostrarla en pantalla.
+
+Qué cambia `docker-compose.prod.yml`:
+
+| Servicio | Cambio |
 |---|---|
-| Clave de apertura en el `.env` (modo práctico) | Solo en manos de una persona, en un gestor de contraseñas, o apertura automática con un KMS de la nube |
-| Token de administrador en el `.env` | Fuera del servidor, solo para tareas de administración |
-| HTTP sin TLS (`tls_disable = true`) | HTTPS con certificado |
-| Una clave de apertura (`-key-shares=1`) | Varias, repartidas entre personas (por ejemplo, 3 de 5) |
+| `openbao` | Monta `config-prod.hcl` en lugar de `config.hcl`, y los certificados. `bao` (healthcheck) usa `https://` y la CA |
+| `backend` | `OPENBAO_URI=https://openbao:8200` y el truststore para Spring Cloud Vault. Su contraseña es fija: el truststore solo tiene el certificado público de la CA |
+| `backup` | `OPENBAO_URI=https://openbao:8200`, y `curl` verifica con la CA (`CURL_CA_BUNDLE`) |
+
+Para renovar el certificado (vence a los 2 años): poner `ca.key` de vuelta en `openbao/tls/`, borrar `openbao.crt`, correr `generar-certificado.sh` y recrear `openbao` y `backend`.
 
 ## Cambios respecto de la propuesta original
 
@@ -122,6 +148,7 @@ Esta configuración es para entornos locales. En un servidor real hay que cambia
 - El token del backend lee `secret/trama`, pero no puede escribir ni ver otras rutas. `abrir.sh` lo renueva a 32 días; `nuevo-token.sh` crea uno nuevo y anula el anterior.
 - El backup se cifra con la clave de OpenBao y se restaura con el contenido idéntico. Con OpenBao sellado no se hace y no deja archivos a medias.
 - `./mvnw test`: pasan los 102 tests (OpenBao apagado fuera de `prod`).
+- **P21, HTTPS (con el compose de producción, en una Mac):** OpenBao rechaza HTTP y a quien no confía en la CA. `abrir.sh` lo abre por HTTPS y, con un `.env` sin la clave de apertura, la pide y abre con la clave ingresada (sin clave, se niega y lo dice). El backend arranca contra `https://openbao:8200` con el truststore y el login funciona. El backup y `actualizar-secretos.sh` también funcionan por HTTPS. Volviendo al compose normal, todo sigue por HTTP como antes.
 - **P21:** con `JWT_SECRET` cargado por `actualizar-secretos.sh`, el backend en Docker arranca sin `JWT_SECRET`, `SPRING_MAIL_PASSWORD` ni `TRAMA_CRYPTO_KEY` en su entorno. El login devuelve un token que el mismo backend acepta (200), y un token con otra firma recibe 401. Suite completa: 518 tests.
 
 ## Posibles mejoras

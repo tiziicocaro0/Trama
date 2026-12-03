@@ -18,10 +18,23 @@ leer() { grep "^$1=" .env | head -1 | cut -d= -f2- | tr -d '\r'; }
 # Para armar el JSON: escapa la barra invertida y las comillas
 json() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
 
+# P21: http en local; en producción, OPENBAO_ADDR=https://127.0.0.1:8200 (en el .env o el entorno)
+# y curl verifica el certificado con la CA de TRAMA.
+DIRECCION=${OPENBAO_ADDR:-$(leer OPENBAO_ADDR)}
+DIRECCION=${DIRECCION:-http://127.0.0.1:8200}
+case "$DIRECCION" in https://*) export CURL_CA_BUNDLE="$(pwd)/openbao/tls/ca.crt" ;; esac
+API=$DIRECCION/v1
+
 ROOT=${OPENBAO_ROOT_TOKEN:-$(leer OPENBAO_ROOT_TOKEN)}
 JWT=$(leer JWT_SECRET)
 CORREO=$(leer SPRING_MAIL_PASSWORD)
-[ -n "$ROOT" ] || { echo "Falta OPENBAO_ROOT_TOKEN en el .env. ¿Corriste openbao/inicializar.sh?" >&2; exit 1; }
+# En producción el token de administrador no está en el .env (P21): se toma de OPENBAO_ROOT_TOKEN
+# en el entorno o se pide sin mostrarlo.
+if [ -z "$ROOT" ] && [ -t 0 ]; then
+    printf 'Token de administrador de OpenBao: ' >&2
+    stty -echo; read -r ROOT || true; stty echo; echo >&2
+fi
+[ -n "$ROOT" ] || { echo "Falta el token de administrador (OPENBAO_ROOT_TOKEN). ¿Corriste openbao/inicializar.sh?" >&2; exit 1; }
 [ -n "$JWT" ] || { echo "Falta JWT_SECRET en el .env" >&2; exit 1; }
 
 DATOS="\"JWT_SECRET\":\"$(json "$JWT")\""
@@ -41,11 +54,15 @@ if [ "${1:-}" != "--sin-verificar" ]; then
     # El token del backend (solo lectura) tiene que leer el mismo JWT_SECRET
     TOKEN=$(leer OPENBAO_TOKEN)
     LEIDO=$(printf 'X-Vault-Token: %s\n' "$TOKEN" \
-        | curl -sf -H @- http://127.0.0.1:8200/v1/secret/data/trama \
+        | curl -sf -H @- "$API/secret/data/trama" \
         | sed -n 's/.*"JWT_SECRET":"\([^"]*\)".*/\1/p') || true
     [ "$LEIDO" = "$(json "$JWT")" ] \
         || { echo "Se guardaron, pero el token del backend no los lee igual" >&2; exit 1; }
 fi
 
 echo "Listo: $CARGADOS en OpenBao (secret/trama)."
-echo "Recreá el backend para que los tome: docker compose --profile app up -d --force-recreate backend"
+case "$DIRECCION" in
+    https://*) COMPOSE="docker compose -f docker-compose.yml -f docker-compose.prod.yml" ;;
+    *) COMPOSE="docker compose" ;;
+esac
+echo "Recreá el backend para que los tome: $COMPOSE --profile app up -d --force-recreate backend"

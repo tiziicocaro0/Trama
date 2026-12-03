@@ -426,6 +426,8 @@ sh openbao/nuevo-token.sh
 docker compose --profile app up -d --force-recreate backend
 ```
 
+**En producción** (P21), OpenBao va por HTTPS y la clave de apertura no se guarda en el servidor: se levanta con `docker compose -f docker-compose.yml -f docker-compose.prod.yml ...`. Paso a paso en [docs/plan-openbao.md](docs/plan-openbao.md#producción-paso-a-paso).
+
 ⚠️ Para tener en cuenta:
 - Desde el IDE, con `./mvnw` y en los tests, OpenBao **no se usa**: las claves salen del `.env`.
 - `TRAMA_CRYPTO_KEY` **no se cambia nunca sola**: tiene que ser la misma en el `.env` y en OpenBao.
