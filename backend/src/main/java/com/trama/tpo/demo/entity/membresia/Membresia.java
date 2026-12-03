@@ -54,9 +54,6 @@ public class Membresia {
     @OneToMany(mappedBy = "membresia", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MembresiaEspecialidad> especialidades = new ArrayList<>();
 
-    @Column(name = "matricula", length = 40)
-    private String matricula;
-
     @CreationTimestamp
     @Column(name = "fecha_alta", nullable = false, updatable = false)
     private Instant fechaAlta;
