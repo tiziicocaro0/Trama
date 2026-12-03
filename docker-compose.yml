@@ -41,8 +41,8 @@ services:
       DB_URL: jdbc:mysql://mysql:3306/trama
       DB_USERNAME: trama
       DB_PASSWORD: ${MYSQL_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET}
-      # KMS (0.3): TRAMA_CRYPTO_KEY ya no viene del .env, el backend la pide a OpenBao.
+      # KMS (0.3 y P21): TRAMA_CRYPTO_KEY, JWT_SECRET y SPRING_MAIL_PASSWORD no vienen del .env,
+      # el backend las pide a OpenBao. Si estuvieran acá, Spring las usaría antes que las de OpenBao.
       OPENBAO_URI: http://openbao:8200
       OPENBAO_TOKEN: ${OPENBAO_TOKEN}
       SERVER_PORT: 8080
@@ -54,7 +54,6 @@ services:
       SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-}
       SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-587}
       SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
-      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
       SPRING_MAIL_SMTP_AUTH: ${SPRING_MAIL_SMTP_AUTH:-false}
       SPRING_MAIL_SMTP_STARTTLS: ${SPRING_MAIL_SMTP_STARTTLS:-false}
 
