@@ -38,7 +38,9 @@ public record AporteResponse(
         // Si el autor tiene foto de cuenta: la tarjeta la muestra junto al título
         Boolean autorTieneFoto,
         // 6.2: cuántos comentarios tiene el aporte
-        Integer comentarios
+        Integer comentarios,
+        // P20: la versión guardada; el front la devuelve al editar para detectar conflictos
+        Long version
 ) {
 
     public AporteResponse(
@@ -77,7 +79,8 @@ public record AporteResponse(
                 false,
                 null,
                 false,
-                0
+                0,
+                null
         );
     }
 }
