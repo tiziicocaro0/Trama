@@ -48,7 +48,9 @@ export function guardarToken(token, { recordar = false } = {}) {
       // Se ignora: sin almacenamiento, la sesión queda solo en memoria.
     }
   }
+
   if (!token) return;
+
   try {
     (recordar ? window.localStorage : window.sessionStorage).setItem(
       CLAVE_SESION,
@@ -61,6 +63,17 @@ export function guardarToken(token, { recordar = false } = {}) {
 
 export function obtenerToken() {
   return tokenActual;
+}
+
+// 11.12: comparte el tratamiento de respuestas 401 entre Axios y SSE.
+// Una respuesta de una sesión anterior no debe cerrar la sesión actual.
+export function rechazarSesion(tokenRechazado) {
+  if (!tokenActual || tokenActual !== tokenRechazado) {
+    return;
+  }
+
+  guardarToken(null);
+  observadores.forEach((observador) => observador());
 }
 
 export const clienteApi = axios.create({
@@ -82,6 +95,7 @@ clienteApi.interceptors.request.use((config) => {
   ) {
     config.headers.set('Authorization', `Bearer ${tokenActual}`);
   }
+
   return config;
 });
 
@@ -89,14 +103,15 @@ clienteApi.interceptors.response.use(
   (respuesta) => respuesta,
   (error) => {
     const autorizacion = error.config?.headers?.get?.('Authorization');
+
     if (
       error.response?.status === 401 &&
-      tokenActual &&
-      autorizacion === `Bearer ${tokenActual}`
+      typeof autorizacion === 'string' &&
+      autorizacion.startsWith('Bearer ')
     ) {
-      guardarToken(null);
-      observadores.forEach((observador) => observador());
+      rechazarSesion(autorizacion.slice(7));
     }
+
     return Promise.reject(error);
   },
 );

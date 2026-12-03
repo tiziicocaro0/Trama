@@ -24,7 +24,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -231,6 +232,21 @@ public class GlobalExceptionHandler {
                         "Este contenido se acaba de guardar desde otro lado. Revisá los cambios y volvé a intentar"
                 ));
     }
+
+        // 11.12: una conexion asincrona interrumpida ya no admite
+        // una respuesta HTTP adicional.
+        @ExceptionHandler(AsyncRequestNotUsableException.class)
+        public void handleAsyncRequestNotUsable(
+                AsyncRequestNotUsableException e,
+                HttpServletRequest request,
+                HttpServletResponse response) {
+
+                log.debug(
+                        "Conexion asincrona no disponible en {} {}",
+                        request.getMethod(),
+                        request.getRequestURI()
+                );
+        }
 
     // ERRORES INESPERADOS (hallazgo C3 del informe de carga): antes se devolvía un 500 sin dejar
     // rastro. Ahora el error completo queda en el log con un código de seguimiento, y la respuesta

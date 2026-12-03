@@ -15,6 +15,9 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import jakarta.servlet.DispatcherType;
+import com.trama.tpo.demo.controllers.NotificacionController;
+
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -43,6 +46,20 @@ public class SecurityConfig {
 
             // Configurar permisos
             .authorizeHttpRequests(req -> req
+                // 11.12: permitir finalizar una conexion SSE
+                // previamente autenticada, sin abrir nuevas conexiones.
+                .requestMatchers(request ->
+                        request.getDispatcherType() == DispatcherType.ASYNC
+                        && "GET".equals(request.getMethod())
+                        && (request.getContextPath()
+                                + "/api/notificaciones/stream")
+                                .equals(request.getRequestURI())
+                        && Boolean.TRUE.equals(
+                                request.getAttribute(
+                                        NotificacionController.SSE_AUTENTICADO
+                                )
+                        )
+                ).permitAll()
 
                 // AUTENTICACION
                 .requestMatchers(
