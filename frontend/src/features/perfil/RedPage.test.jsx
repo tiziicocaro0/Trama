@@ -94,6 +94,9 @@ describe('Red de profesionales', () => {
   it('abre Red desde el perfil y muestra las membresías reales', async () => {
     abrir(`/proyectos/${id}`)
     await userEvent.click(
+      await screen.findByRole('button', { name: 'Más', exact: true })
+    )
+    await userEvent.click(
       await screen.findByRole('link', { name: 'Red', exact: true }),
     )
     expect(

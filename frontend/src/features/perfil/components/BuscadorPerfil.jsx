@@ -5,29 +5,39 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 // 4.5: el buscador del encabezado del perfil. Lleva a la página de resultados.
 // Cerrado es solo la lupa; al tocarla se estira hacia la izquierda para escribir.
 // Tocar afuera o Escape lo vuelve a cerrar. alCambiar avisa a la cabecera para
-// que achique los datos del niño mientras se escribe.
-export default function BuscadorPerfil({ proyectoId, alCambiar }) {
+// La cabecera coordina su apertura con el desplegable de datos rápidos.
+export default function BuscadorPerfil({ proyectoId, abierto: abiertoExterno, alCambiar }) {
   const [params] = useSearchParams()
   const [texto, setTexto] = useState(() => params.get('q') ?? '')
-  const [abierto, setAbierto] = useState(false)
+  const [abiertoInterno, setAbiertoInterno] = useState(false)
+  const abierto = abiertoExterno ?? abiertoInterno
   const formulario = useRef(null)
   const campo = useRef(null)
   const lupa = useRef(null)
   const navigate = useNavigate()
 
-  useEffect(() => {
-    alCambiar?.(abierto)
-  }, [abierto, alCambiar])
+  function setAbierto(valor) {
+    if (abiertoExterno === undefined) {
+      setAbiertoInterno(valor)
+    }
+
+    alCambiar?.(valor)
+  }
 
   useEffect(() => {
     if (!abierto) return undefined
     campo.current?.focus()
     function alTocar(evento) {
-      if (!formulario.current?.contains(evento.target)) setAbierto(false)
+      if (!formulario.current?.contains(evento.target)) {
+        if (abiertoExterno === undefined) {
+          setAbiertoInterno(false)
+        }
+        alCambiar?.(false)
+      }
     }
     document.addEventListener('pointerdown', alTocar)
     return () => document.removeEventListener('pointerdown', alTocar)
-  }, [abierto])
+  }, [abierto, abiertoExterno, alCambiar])
 
   function buscar(evento) {
     evento.preventDefault()
@@ -48,7 +58,9 @@ export default function BuscadorPerfil({ proyectoId, alCambiar }) {
       role="search"
       onSubmit={buscar}
       onKeyDown={alTeclear}
-      className={`relative h-11 shrink-0 rounded-full border border-borde bg-superficie transition-all duration-300 ease-out motion-reduce:transition-none print:hidden ${abierto ? 'w-full sm:w-72' : 'w-11'}`}
+      className={`relative h-11 shrink-0 rounded-full border border-borde bg-superficie duration-300 ease-out sm:transicion-ancho motion-reduce:transition-none print:hidden ${
+        abierto ? 'w-full sm:w-72' : 'w-11'
+      }`}
     >
       <button
         ref={lupa}

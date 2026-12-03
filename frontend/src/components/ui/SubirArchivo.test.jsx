@@ -265,7 +265,8 @@ describe('SubirArchivo y adjuntos en aportes (Tarea 4.3)', () => {
         target: { value: 'Texto ficticio' },
       })
       if (tipo === 'COMUNICACION') {
-        await userEvent.click(screen.getByRole('radio', { name: 'Expresión' }))
+        await userEvent.click(screen.getByRole('button', {name: 'Seleccioná una categoría',}))
+        await userEvent.click(screen.getByRole('button', {name: 'Expresión',exact: true,}))
         await userEvent.click(screen.getByRole('checkbox', { name: 'Pictogramas' }))
         await userEvent.type(screen.getByRole('textbox', { name: '¿Cómo conviene hablarle?' }), 'Frases cortas')
         await userEvent.type(screen.getByRole('textbox', { name: '¿Qué evitar?' }), 'Hablar rápido')
