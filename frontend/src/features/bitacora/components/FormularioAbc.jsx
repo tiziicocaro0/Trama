@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { guardarAporte } from '../../../api/aportes.js'
 import Boton from '../../../components/ui/Boton.jsx'
+import CampoFechaHora from '../../../components/ui/CampoFechaHora.jsx'
+import PreguntaGuia from '../../../components/ui/PreguntaGuia.jsx'
 import {
   CONTEXTOS_OBSERVACION,
   convertirFechaLocalAOffsetIso,
@@ -117,6 +119,9 @@ export default function FormularioAbc({ proyectoId, alGuardar, alCancelar }) {
         </p>
       </div>
 
+      {/* 2.9: una pregunta guía y un ejemplo, en positivo */}
+      <PreguntaGuia tipo="ABC" />
+
       {CAMPOS_ABC.map((campo) => (
         <div key={campo.nombre}>
           <label
@@ -172,21 +177,13 @@ export default function FormularioAbc({ proyectoId, alGuardar, alCancelar }) {
           </select>
         </div>
 
-        <div>
-          <label htmlFor="abc-fecha" className="mb-2 block font-semibold">
-            Fecha y hora
-          </label>
-          <input
-            id="abc-fecha"
-            name="fecha"
-            type="datetime-local"
-            value={fecha}
-            onChange={(event) => setFecha(event.target.value)}
-            required
-            disabled={enviando}
-            className={`min-h-14 ${CLASE_CAMPO}`}
-          />
-        </div>
+        <CampoFechaHora
+          id="abc-fecha"
+          value={fecha}
+          onChange={setFecha}
+          required
+          disabled={enviando}
+        />
       </div>
 
       {error && (

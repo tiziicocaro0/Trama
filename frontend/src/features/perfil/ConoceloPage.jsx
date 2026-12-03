@@ -4,13 +4,13 @@ import {
   Heart,
   Lightbulb,
   Palette,
-  Printer,
 } from '@phosphor-icons/react'
 import { Link, useParams } from 'react-router-dom'
 import { obtenerResumenProyecto } from '../../api/aportes.js'
 import Boton from '../../components/ui/Boton.jsx'
 import usePerfil from './hooks/usePerfil.js'
 import { leerDatosAporte } from './perfil.js'
+import DescargarPdfPerfil from './components/DescargarPdfPerfil.jsx'
 
 const ETIQUETAS_INTENSIDAD = {
   ALTA: 'Intensidad alta',
@@ -109,11 +109,6 @@ export default function ConoceloPage() {
   const queEvitar = resumen?.sensorial ?? []
   const desregulacion = resumen?.desregulacion ?? []
 
-  function imprimirResumen() {
-    if (typeof window !== 'undefined' && typeof window.print === 'function') {
-      window.print()
-    }
-  }
 
   return (
     <div className="min-h-svh bg-fondo text-texto">
@@ -145,8 +140,6 @@ export default function ConoceloPage() {
         ) : (
           proyecto && (
             <>
-              <div className="print:hidden">
-              </div>
 
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg bg-superficie p-5 shadow-sm sm:p-6">
                 <div>
@@ -159,10 +152,8 @@ export default function ConoceloPage() {
                   </p>
                 </div>
                 <div className="print:hidden">
-                  <Boton variant="secondary" onClick={imprimirResumen}>
-                    <Printer size={20} aria-hidden="true" />
-                    Imprimir
-                  </Boton>
+                  {/* 8.3: el PDF de TRAMA, con fecha y solo lo que la persona puede ver */}
+                  <DescargarPdfPerfil proyectoId={id} seccion="conocelo" />
                 </div>
               </div>
 
