@@ -23,6 +23,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.context.annotation.Import;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.trama.tpo.demo.entity.plan.Institucion;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.jayway.jsonpath.JsonPath;
 import com.trama.tpo.demo.config.JwtService;
@@ -43,6 +47,7 @@ import com.trama.tpo.demo.repository.UsuarioRepository;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@Import(PagoTestHelper.class)
 class InstitucionControllerTest {
 
     private static final String RUTA = "/api/institucion";
@@ -60,6 +65,7 @@ class InstitucionControllerTest {
     @Autowired private AporteVersionRepository aporteVersionRepository;
     @Autowired private InstitucionRepository institucionRepository;
     @Autowired private PaqueteRepository paqueteRepository;
+    @Autowired private PagoTestHelper pagoTestHelper;
 
     private Usuario responsable;
     private Usuario otroResponsable;
@@ -86,18 +92,30 @@ class InstitucionControllerTest {
     @AfterEach
     void limpiarDatos() {
         for (Usuario usuario : usuarios) {
-            institucionRepository.findByResponsableId(usuario.getId()).ifPresent(institucionRepository::delete);
+            pagoTestHelper.limpiarPagos(usuario.getId());
+
+            institucionRepository
+                    .findByResponsableId(usuario.getId())
+                    .ifPresent(institucionRepository::delete);
         }
+
         for (Proyecto proyecto : proyectos) {
-            aporteVersionRepository.eliminarPorProyectoId(proyecto.getId());
+            aporteVersionRepository
+                    .eliminarPorProyectoId(proyecto.getId());
+
             aporteRepository.deleteAll(aporteRepository
-                    .findByProyectoIdAndArchivadoOrderByCreadoEnDesc(proyecto.getId(), false));
-            membresiaRepository.deleteAll(membresiaRepository.findByProyectoId(proyecto.getId()));
+                    .findByProyectoIdAndArchivadoOrderByCreadoEnDesc(
+                            proyecto.getId(), false));
+
+            membresiaRepository.deleteAll(
+                    membresiaRepository.findByProyectoId(
+                            proyecto.getId()));
+
             proyectoRepository.delete(proyecto);
         }
+
         usuarioRepository.deleteAll(usuarios);
     }
-
     @Test
     void sinInstitucionMuestraLosTresPaquetesDeMenorAMayor() throws Exception {
         mockMvc.perform(get(RUTA).header("Authorization", token(responsable)))
@@ -113,22 +131,37 @@ class InstitucionControllerTest {
     }
 
     @Test
-    void contrataUnPaqueteConPagoSimulado() throws Exception {
-        contratar(responsable, "Inicial")
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.nombre").value("Escuela Ficticia"))
-                .andExpect(jsonPath("$.paquete.nombre").value("Inicial"))
-                .andExpect(jsonPath("$.profesionalesUsados").value(0));
+    void contrataUnPaqueteConPagoAprobado() throws Exception {
 
-        contratar(responsable, "Red")
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.codigo").value("YA_ES_RESPONSABLE"));
+        LocalDate hoy = LocalDate.now();
+
+        contratar(responsable, "Inicial")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.institucion.nombre")
+                        .value("Escuela Ficticia"))
+                .andExpect(jsonPath("$.institucion.paquete.nombre")
+                        .value("Inicial"))
+                .andExpect(jsonPath("$.institucion.profesionalesUsados")
+                        .value(0))
+                .andExpect(jsonPath("$.institucion.desde")
+                        .value(hoy.toString()))
+                .andExpect(jsonPath("$.institucion.hasta")
+                        .value(hoy.plusMonths(1).toString()))
+                .andExpect(jsonPath("$.institucion.vigente")
+                        .value(true));
+
+        Institucion institucion = institucionRepository
+                .findByResponsableId(responsable.getId())
+                .orElseThrow();
+
+        assertEquals(hoy, institucion.getDesde());
+        assertEquals(hoy.plusMonths(1), institucion.getHasta());
     }
 
     @Test
     void elProfesionalAsociadoNoConsumeSuLimiteGratuito() throws Exception {
         cargarFortaleza(proyectos.get(2)).andExpect(status().isForbidden());
-        contratar(responsable, "Inicial").andExpect(status().isCreated());
+        contratar(responsable, "Inicial").andExpect(status().isOk());
 
         asociar(responsable, docente.getEmail())
                 .andExpect(status().isOk())
@@ -144,7 +177,7 @@ class InstitucionControllerTest {
 
     @Test
     void alQuitarloVuelveAlLimite() throws Exception {
-        contratar(responsable, "Inicial").andExpect(status().isCreated());
+        contratar(responsable, "Inicial").andExpect(status().isOk());
         String respuesta = asociar(responsable, docente.getEmail()).andReturn().getResponse().getContentAsString();
         String licenciaId = JsonPath.read(respuesta, "$.profesionales[0].licenciaId");
 
@@ -159,7 +192,7 @@ class InstitucionControllerTest {
 
     @Test
     void elResponsableNoVeNingunPerfilDeNino() throws Exception {
-        contratar(responsable, "Inicial").andExpect(status().isCreated());
+        contratar(responsable, "Inicial").andExpect(status().isOk());
         asociar(responsable, docente.getEmail()).andExpect(status().isOk());
 
         mockMvc.perform(get("/api/proyectos/" + proyectos.get(0).getId()).header("Authorization", token(responsable)))
@@ -168,7 +201,7 @@ class InstitucionControllerTest {
 
     @Test
     void unEmailSinCuentaDevuelveUnErrorClaro() throws Exception {
-        contratar(responsable, "Inicial").andExpect(status().isCreated());
+        contratar(responsable, "Inicial").andExpect(status().isOk());
         asociar(responsable, "nadie." + UUID.randomUUID() + "@example.com")
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.codigo").value("EMAIL_NO_REGISTRADO"));
@@ -176,7 +209,7 @@ class InstitucionControllerTest {
 
     @Test
     void noSeAsociaDosVecesAlMismoProfesional() throws Exception {
-        contratar(responsable, "Inicial").andExpect(status().isCreated());
+        contratar(responsable, "Inicial").andExpect(status().isOk());
         asociar(responsable, docente.getEmail()).andExpect(status().isOk());
         asociar(responsable, docente.getEmail())
                 .andExpect(status().isConflict())
@@ -185,8 +218,8 @@ class InstitucionControllerTest {
 
     @Test
     void nadiePuedeQuitarProfesionalesDeOtraInstitucion() throws Exception {
-        contratar(responsable, "Inicial").andExpect(status().isCreated());
-        contratar(otroResponsable, "Inicial").andExpect(status().isCreated());
+        contratar(responsable, "Inicial").andExpect(status().isOk());
+        contratar(otroResponsable, "Inicial").andExpect(status().isOk());
         String respuesta = asociar(responsable, docente.getEmail()).andReturn().getResponse().getContentAsString();
         String licenciaId = JsonPath.read(respuesta, "$.profesionales[0].licenciaId");
 
@@ -209,9 +242,108 @@ class InstitucionControllerTest {
                 .andExpect(status().isBadRequest());
         mockMvc.perform(post(RUTA).header("Authorization", token(responsable))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"nombre\":\"Escuela\",\"paqueteId\":\"" + UUID.randomUUID() + "\"}"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.codigo").value("PAQUETE_NO_ENCONTRADO"));
+                        .content("{\"nombre\":\"Escuela\",\"paqueteId\":\"" + paqueteId("Inicial") + "\"}"))
+                .andExpect(status().isPaymentRequired())
+                .andExpect(jsonPath("$.codigo").value("PAGO_REQUERIDO"));
+    }
+
+    @Test
+    void noSePuedeContratarSinPagar() throws Exception {
+        mockMvc.perform(post(RUTA).header("Authorization", token(responsable))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"Escuela Ficticia\",\"paqueteId\":\"" + paqueteId("Inicial") + "\"}"))
+                .andExpect(status().isPaymentRequired())
+                .andExpect(jsonPath("$.codigo").value("PAGO_REQUERIDO"));
+        mockMvc.perform(get(RUTA).header("Authorization", token(responsable)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.institucion").doesNotExist());
+    }
+
+    @Test
+    void unMismoPagoNoExtiendeDosVecesLaInstitucion() {
+        Paquete paquete = paqueteRepository.findById(paqueteId("Inicial")).orElseThrow();
+        ObjectNode respuesta = pagoTestHelper.aprobarInstitucion(responsable.getId(), paquete, "Escuela Ficticia");
+        pagoTestHelper.reprocesar(respuesta);
+        Institucion institucion = institucionRepository.findByResponsableId(responsable.getId()).orElseThrow();
+        assertEquals(LocalDate.now().plusMonths(1), institucion.getHasta());
+    }
+
+    @Test
+    void unNuevoPagoExtiendeLaVigenciaInstitucional() throws Exception {
+
+        LocalDate hoy = LocalDate.now();
+        LocalDate vencimiento = hoy.plusMonths(1).plusMonths(1);
+
+        Paquete paquete = paqueteRepository
+                .findById(paqueteId("Inicial"))
+                .orElseThrow();
+
+        pagoTestHelper.aprobarInstitucion(
+                responsable.getId(),
+                paquete,
+                "Escuela Ficticia");
+
+        pagoTestHelper.aprobarInstitucion(
+                responsable.getId(),
+                paquete,
+                "Escuela Ficticia");
+
+        Institucion institucion = institucionRepository
+                .findByResponsableId(responsable.getId())
+                .orElseThrow();
+
+        assertEquals(hoy, institucion.getDesde());
+        assertEquals(vencimiento, institucion.getHasta());
+
+        mockMvc.perform(get(RUTA)
+                        .header("Authorization", token(responsable)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.institucion.desde")
+                        .value(hoy.toString()))
+                .andExpect(jsonPath("$.institucion.hasta")
+                        .value(vencimiento.toString()))
+                .andExpect(jsonPath("$.institucion.vigente")
+                        .value(true));
+    }
+
+    @Test
+    void alVencerLaInstitucionElProfesionalVuelveAlLimite()
+            throws Exception {
+
+        LocalDate hoy = LocalDate.now();
+
+        contratar(responsable, "Inicial")
+                .andExpect(status().isOk());
+
+        asociar(responsable, docente.getEmail())
+                .andExpect(status().isOk());
+
+        cargarFortaleza(proyectos.get(2))
+                .andExpect(status().isCreated());
+
+        Institucion institucion = institucionRepository
+                .findByResponsableId(responsable.getId())
+                .orElseThrow();
+
+        institucion.setDesde(hoy.minusMonths(2));
+        institucion.setHasta(hoy.minusDays(1));
+
+        institucionRepository.saveAndFlush(institucion);
+
+        mockMvc.perform(get(RUTA)
+                        .header("Authorization", token(responsable)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.institucion.desde")
+                        .value(hoy.minusMonths(2).toString()))
+                .andExpect(jsonPath("$.institucion.hasta")
+                        .value(hoy.minusDays(1).toString()))
+                .andExpect(jsonPath("$.institucion.vigente")
+                        .value(false));
+
+        cargarFortaleza(proyectos.get(2))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo")
+                        .value("SOLO_LECTURA"));
     }
 
     @Test
@@ -221,13 +353,22 @@ class InstitucionControllerTest {
 
     // ---------------------------------------------------------------
 
-    private ResultActions contratar(Usuario usuario, String paquete) throws Exception {
-        return mockMvc.perform(post(RUTA)
-                .header("Authorization", token(usuario))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"nombre\":\"Escuela Ficticia\",\"paqueteId\":\"" + paqueteId(paquete) + "\"}"));
-    }
+    private ResultActions contratar(
+            Usuario usuario,
+            String paquete) throws Exception {
 
+        Paquete paqueteSeleccionado = paqueteRepository
+                .findById(paqueteId(paquete))
+                .orElseThrow();
+
+        pagoTestHelper.aprobarInstitucion(
+                usuario.getId(),
+                paqueteSeleccionado,
+                "Escuela Ficticia");
+
+        return mockMvc.perform(get(RUTA)
+                .header("Authorization", token(usuario)));
+    }
     private ResultActions asociar(Usuario usuario, String email) throws Exception {
         return mockMvc.perform(post(RUTA + "/profesionales")
                 .header("Authorization", token(usuario))

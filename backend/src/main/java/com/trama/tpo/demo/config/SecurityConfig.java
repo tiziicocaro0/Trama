@@ -90,6 +90,9 @@ public class SecurityConfig {
                 // REGISTROS DE ACCION
                 .requestMatchers("/api/registros-accion/**").authenticated()
 
+                // WEBHOOK DE MERCADO PAGO (validación mediante firma HMAC-SHA256)
+                .requestMatchers(HttpMethod.POST, "/api/pagos/webhook").permitAll()
+
                 // Proteger el resto de la API
                 .requestMatchers("/api/**").authenticated()
 

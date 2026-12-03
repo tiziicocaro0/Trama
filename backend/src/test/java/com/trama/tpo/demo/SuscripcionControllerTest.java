@@ -11,7 +11,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-
+import org.springframework.context.annotation.Import;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.trama.tpo.demo.entity.plan.PeriodoSuscripcion;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,10 +38,11 @@ import com.trama.tpo.demo.repository.ProyectoRepository;
 import com.trama.tpo.demo.repository.SuscripcionRepository;
 import com.trama.tpo.demo.repository.UsuarioRepository;
 
-// 9.1: suscripción del profesional con pago simulado.
+// 9.1 y 11.1: suscripción profesional mediante pagos aprobados.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@Import(PagoTestHelper.class)
 class SuscripcionControllerTest {
 
     private static final String RUTA = "/api/suscripcion";
@@ -56,6 +59,7 @@ class SuscripcionControllerTest {
     @Autowired private AporteRepository aporteRepository;
     @Autowired private AporteVersionRepository aporteVersionRepository;
     @Autowired private SuscripcionRepository suscripcionRepository;
+    @Autowired private PagoTestHelper pagoTestHelper;
 
     private Usuario psicologa;
     private Usuario familiar;
@@ -85,6 +89,8 @@ class SuscripcionControllerTest {
 
     @AfterEach
     void limpiarDatos() {
+        pagoTestHelper.limpiarPagos(psicologa.getId());
+        pagoTestHelper.limpiarPagos(familiar.getId());
         suscripcionRepository.deleteById(psicologa.getId());
         suscripcionRepository.deleteById(familiar.getId());
         for (Proyecto proyecto : proyectos) {
@@ -118,30 +124,50 @@ class SuscripcionControllerTest {
     }
 
     @Test
-    void alSuscribirseElTercerProyectoPasaAEditable() throws Exception {
-        cargarFortaleza(proyectos.get(2)).andExpect(status().isForbidden());
+    void alSuscribirseElTercerProyectoPasaAEditable()
+            throws Exception {
 
-        suscribirse("MENSUAL")
+        cargarFortaleza(proyectos.get(2))
+                .andExpect(status().isForbidden());
+
+        pagoTestHelper.aprobarSuscripcion(
+                psicologa.getId(),
+                PeriodoSuscripcion.MENSUAL);
+
+        mockMvc.perform(get(RUTA)
+                        .header("Authorization", token(psicologa)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.plan").value("MENSUAL"))
-                .andExpect(jsonPath("$.hasta").value(LocalDate.now().plusMonths(1).toString()));
+                .andExpect(jsonPath("$.hasta").value(
+                        LocalDate.now().plusMonths(1).toString()));
 
-        cargarFortaleza(proyectos.get(2)).andExpect(status().isCreated());
+        cargarFortaleza(proyectos.get(2))
+                .andExpect(status().isCreated());
     }
-
     @Test
     void elPlanSemestralDuraSeisMeses() throws Exception {
-        suscribirse("SEMESTRAL")
+
+        pagoTestHelper.aprobarSuscripcion(
+                psicologa.getId(),
+                PeriodoSuscripcion.SEMESTRAL);
+
+        mockMvc.perform(get(RUTA)
+                        .header("Authorization", token(psicologa)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.plan").value("SEMESTRAL"))
-                .andExpect(jsonPath("$.hasta").value(LocalDate.now().plusMonths(6).toString()));
+                .andExpect(jsonPath("$.hasta").value(
+                        LocalDate.now().plusMonths(6).toString()));
     }
 
     @Test
     void alCancelarVuelveAlLimiteDeDos() throws Exception {
-        suscribirse("MENSUAL").andExpect(status().isOk());
 
-        mockMvc.perform(delete(RUTA).header("Authorization", token(psicologa)))
+        pagoTestHelper.aprobarSuscripcion(
+                psicologa.getId(),
+                PeriodoSuscripcion.MENSUAL);
+
+        mockMvc.perform(delete(RUTA)
+                        .header("Authorization", token(psicologa)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.plan").value("GRATUITO"));
 
@@ -149,13 +175,22 @@ class SuscripcionControllerTest {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.codigo").value("SOLO_LECTURA"));
     }
-
     @Test
-    void noSePuedeSuscribirDosVeces() throws Exception {
-        suscribirse("MENSUAL").andExpect(status().isOk());
-        suscribirse("SEMESTRAL")
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.codigo").value("YA_SUSCRIPTO"));
+    void unMismoPagoNoActivaDosVecesLaSuscripcion()
+            throws Exception {
+
+        ObjectNode respuesta = pagoTestHelper.aprobarSuscripcion(
+                psicologa.getId(),
+                PeriodoSuscripcion.MENSUAL);
+
+        pagoTestHelper.reprocesar(respuesta);
+
+        mockMvc.perform(get(RUTA)
+                        .header("Authorization", token(psicologa)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.plan").value("MENSUAL"))
+                .andExpect(jsonPath("$.hasta").value(
+                        LocalDate.now().plusMonths(1).toString()));
     }
 
     @Test
@@ -176,6 +211,67 @@ class SuscripcionControllerTest {
     @Test
     void sinSesionDevuelve401() throws Exception {
         mockMvc.perform(get(RUTA)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void noSePuedeActivarUnaSuscripcionSinPagar()
+            throws Exception {
+
+        suscribirse("MENSUAL")
+                .andExpect(status().isPaymentRequired())
+                .andExpect(jsonPath("$.codigo")
+                        .value("PAGO_REQUERIDO"));
+
+        mockMvc.perform(get(RUTA)
+                        .header("Authorization", token(psicologa)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.plan").value("GRATUITO"));
+    }
+
+    @Test
+    void elEndpointAnteriorDevuelveConflictoSiYaTieneSuscripcion()
+            throws Exception {
+
+        LocalDate vencimiento = LocalDate.now().plusMonths(1);
+
+        pagoTestHelper.aprobarSuscripcion(
+                psicologa.getId(),
+                PeriodoSuscripcion.MENSUAL);
+
+        suscribirse("MENSUAL")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo")
+                        .value("YA_SUSCRIPTO"));
+
+        mockMvc.perform(get(RUTA)
+                        .header("Authorization", token(psicologa)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.plan").value("MENSUAL"))
+                .andExpect(jsonPath("$.hasta")
+                        .value(vencimiento.toString()));
+    }
+
+    @Test
+    void unNuevoPagoExtiendeLaSuscripcionVigente()
+            throws Exception {
+
+        pagoTestHelper.aprobarSuscripcion(
+                psicologa.getId(),
+                PeriodoSuscripcion.MENSUAL);
+
+        pagoTestHelper.aprobarSuscripcion(
+                psicologa.getId(),
+                PeriodoSuscripcion.MENSUAL);
+
+        mockMvc.perform(get(RUTA)
+                        .header("Authorization", token(psicologa)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.plan").value("MENSUAL"))
+                .andExpect(jsonPath("$.hasta").value(
+                        LocalDate.now()
+                                .plusMonths(1)
+                                .plusMonths(1)
+                                .toString()));
     }
 
     // ---------------------------------------------------------------
