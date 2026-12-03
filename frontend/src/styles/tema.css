@@ -553,3 +553,10 @@
   animation: entrada-desde-abajo 300ms ease-out;
 }
 
+@utility sin-barra-scroll {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
