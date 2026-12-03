@@ -391,7 +391,7 @@ Los contenedores se recrean con la configuración nueva y los datos de los volú
 
 ### 9. OpenBao (claves de cifrado)
 
-OpenBao es el KMS de TRAMA: guarda `TRAMA_CRYPTO_KEY` y `TRAMA_BACKUP_KEY` y se las entrega al backend en Docker y al backup. Cómo está armado y cómo funciona: [docs/plan-openbao.md](docs/plan-openbao.md).
+OpenBao es el KMS de TRAMA: guarda `TRAMA_CRYPTO_KEY`, `TRAMA_BACKUP_KEY`, `JWT_SECRET` y la contraseña del correo, y se los entrega al backend en Docker y al backup. Cómo está armado y cómo funciona: [docs/plan-openbao.md](docs/plan-openbao.md).
 
 **La primera vez** (una sola vez por entorno):
 
@@ -410,12 +410,23 @@ sh openbao/abrir.sh
 
 También renueva el token del backend por 32 días. El backend arranca solo cuando OpenBao queda abierto.
 
+**Si ya tenías OpenBao de antes, o si cambiás `JWT_SECRET` o `SPRING_MAIL_PASSWORD` en el `.env`** (P21):
+
+```bash
+sh openbao/actualizar-secretos.sh
+docker compose --profile app up -d --force-recreate backend
+```
+
+Nunca toca `TRAMA_CRYPTO_KEY` ni `TRAMA_BACKUP_KEY`.
+
 **Si `abrir.sh` avisa que el token venció** (pasó más de un mes sin abrirlo):
 
 ```bash
 sh openbao/nuevo-token.sh
 docker compose --profile app up -d --force-recreate backend
 ```
+
+**En producción** (P21), OpenBao va por HTTPS y la clave de apertura no se guarda en el servidor: se levanta con `docker compose -f docker-compose.yml -f docker-compose.prod.yml ...`. Paso a paso en [docs/plan-openbao.md](docs/plan-openbao.md#producción-paso-a-paso).
 
 ⚠️ Para tener en cuenta:
 - Desde el IDE, con `./mvnw` y en los tests, OpenBao **no se usa**: las claves salen del `.env`.

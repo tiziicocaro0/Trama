@@ -1,0 +1,38 @@
+# Producción (P21): OpenBao con HTTPS. Se suma al compose normal:
+#
+#   sh openbao/generar-certificado.sh        (una vez, antes del primer arranque)
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile app up -d
+#
+# En el .env del servidor: OPENBAO_ADDR=https://127.0.0.1:8200 (lo usan los scripts de openbao/).
+# Ver docs/plan-openbao.md, «Producción».
+services:
+  openbao:
+    volumes:
+      # Reemplaza config.hcl (mismo destino) por la versión con HTTPS
+      - ./openbao/config-prod.hcl:/openbao/config/config.hcl:ro
+      - ./openbao/tls/openbao.crt:/openbao/tls/openbao.crt:ro
+      - ./openbao/tls/openbao.key:/openbao/tls/openbao.key:ro
+      - ./openbao/tls/ca.crt:/openbao/tls/ca.crt:ro
+    environment:
+      # Para "bao" dentro del contenedor (healthcheck y scripts)
+      BAO_ADDR: https://127.0.0.1:8200
+      BAO_CACERT: /openbao/tls/ca.crt
+
+  backend:
+    environment:
+      OPENBAO_URI: https://openbao:8200
+      # Spring Cloud Vault confía solo en la CA de TRAMA. El truststore lleva únicamente
+      # el certificado público de la CA: su contraseña no protege ningún secreto.
+      SPRING_CLOUD_VAULT_SSL_TRUST_STORE: file:/app/tls/truststore.p12
+      SPRING_CLOUD_VAULT_SSL_TRUST_STORE_PASSWORD: trama-ca-publica
+      SPRING_CLOUD_VAULT_SSL_TRUST_STORE_TYPE: PKCS12
+    volumes:
+      - ./openbao/tls/truststore.p12:/app/tls/truststore.p12:ro
+
+  backup:
+    environment:
+      OPENBAO_URI: https://openbao:8200
+      # curl (clave.sh) verifica el certificado con la CA de TRAMA
+      CURL_CA_BUNDLE: /tls/ca.crt
+    volumes:
+      - ./openbao/tls/ca.crt:/tls/ca.crt:ro
