@@ -13,7 +13,8 @@ services:
       - --collation-server=utf8mb4_0900_ai_ci
       - --default-time-zone=+00:00
     ports:
-      - "3307:3306"
+      # Solo en esta máquina (P5): Docker se saltea el firewall, así que en un VPS quedaría abierto a internet
+      - "127.0.0.1:3307:3306"
     volumes:
       - trama-mysql-data:/var/lib/mysql
       - ./bd/init:/docker-entrypoint-initdb.d
@@ -65,7 +66,8 @@ services:
       - trama-uploads:/app/uploads
 
     ports:
-      - "4002:8080"
+      # Solo en esta máquina (P5): Docker se saltea el firewall, así que en un VPS quedaría abierto a internet
+      - "127.0.0.1:4002:8080"
   # Servidor de correo local para desarrollo
   mailpit:
     image: axllent/mailpit:latest
