@@ -379,6 +379,8 @@ Para restaurar sobre la base y los archivos **reales**, agregar `--sobrescribir-
 
 ⚠️ Guardar las claves **fuera** de los backups: sin `TRAMA_BACKUP_KEY` el backup no se puede abrir, y sin `TRAMA_CRYPTO_KEY` los campos sensibles de la base restaurada no se pueden leer.
 
+**Disco lleno.** Si el disco se llena, MySQL deja de guardar y TRAMA no se recupera sola. Los logs de Docker rotan solos (5 archivos de 10 MB por servicio) y MySQL guarda 7 días de binlogs. En el servidor, `scripts/alerta-disco.sh` revisa el disco de Docker y el de `backups/` y, si alguno pasa el 80 %, manda un mail a `ALERTA_DISCO_EMAIL` (del `.env`) con el SMTP de TRAMA. Se programa con cron, por ejemplo cada hora: `0 * * * * sh /ruta/a/trama/scripts/alerta-disco.sh >> /var/log/trama-disco.log 2>&1`.
+
 ### 8. Actualizar los contenedores
 
 Después de traer cambios de `develop` que tocan el `docker-compose.yml`, el `Dockerfile` o el backend:
