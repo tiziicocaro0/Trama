@@ -123,10 +123,30 @@ describe('Crear y editar aportes de las seis secciones', () => {
         'Nueva descripción ficticia',
       )
       if (tipo === 'RUTINA') {
-        const formulario = screen.getByRole('form', { name: 'Agregar aporte en Rutinas' })
-        await userEvent.click(within(formulario).getByRole('button', { name: 'Alimentación' }))
-        await userEvent.click(within(formulario).getByRole('checkbox', { name: 'Casa' }))
-        await userEvent.click(within(formulario).getByRole('checkbox', { name: /^Tutores/ }))
+        const formulario = screen.getByRole('form', {
+          name: 'Agregar aporte en Rutinas',
+        })
+
+        await userEvent.click(
+          within(formulario).getByRole('button', {
+            name: 'Seleccioná una categoría',
+          })
+        )
+
+        await userEvent.click(
+          within(formulario).getByRole('button', {
+            name: 'Alimentación',
+            exact: true,
+          })
+        )
+
+        await userEvent.click(
+          within(formulario).getByRole('checkbox', { name: 'Casa' })
+        )
+
+        await userEvent.click(
+          within(formulario).getByRole('checkbox', { name: /^Tutores/ })
+        )
       } else {
         await userEvent.click(screen.getByRole('button', { name: /^Elegir quién puede ver/ }))
         // Toda la red viene marcada: se desmarca todo y se deja solo a los tutores
@@ -161,28 +181,25 @@ describe('Crear y editar aportes de las seis secciones', () => {
     abrir('rutinas')
     await userEvent.click(await screen.findByRole('button', { name: 'Agregar aporte' }))
     await userEvent.click(screen.getByRole('button', { name: 'Guardar aporte' }))
-    expect(screen.getByText('Elegí una actividad o escribí una categoría.')).toBeInTheDocument()
+    expect(screen.getByText('Elegí una categoría.')).toBeInTheDocument()
     expect(screen.getByText('Escribí un título para el aporte.')).toBeInTheDocument()
     expect(screen.getByText('Contá brevemente cómo realiza la actividad.')).toBeInTheDocument()
     expect(screen.getByText('Elegí quién puede ver este aporte.')).toBeInTheDocument()
     expect(cliente.post).not.toHaveBeenCalled()
   })
 
-  it('crea una categoría personalizada desde el chip y la persiste en el aporte', async () => {
+  it('permite elegir Otras rutinas y persiste la categoría en el aporte', async () => {
     abrir('rutinas')
-    await userEvent.click(await screen.findByRole('button', { name: 'Crear categoría de filtro' }))
-    const formulario = await screen.findByRole('form', { name: 'Agregar aporte en Rutinas' })
-    await userEvent.click(within(formulario).getByRole('button', { name: 'Otra categoría' }))
-    await userEvent.type(within(formulario).getByRole('textbox', { name: 'Nombre de la nueva categoría' }), 'Preparación para salir')
-    await userEvent.type(within(formulario).getByRole('textbox', { name: 'Título del aporte' }), 'Prepara su mochila')
-    await userEvent.type(within(formulario).getByRole('textbox', { name: 'Descripción' }), 'Revisa sus cosas con una lista visual')
-    await userEvent.click(within(formulario).getByRole('checkbox', { name: /^Toda la red/ }))
-    await userEvent.click(within(formulario).getByRole('button', { name: 'Guardar aporte' }))
-    expect(cliente.post).toHaveBeenCalledWith(`/proyectos/${id}/aportes`, expect.objectContaining({
-      tipo: 'RUTINA',
-      datos: '{"categoria":"PERSONALIZADA","categoriaNombre":"Preparación para salir"}',
-    }))
-    expect(await screen.findByRole('button', { name: /Preparación para salir/ })).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('button', { name: 'Agregar aporte' }))
+    const formulario = await screen.findByRole('form', {name: 'Agregar aporte en Rutinas',})
+    await userEvent.click(within(formulario).getByRole('button', {name: 'Seleccioná una categoría',}))
+    await userEvent.click(within(formulario).getByRole('button', {name: 'Otras rutinas',exact: true,}))
+    await userEvent.type(within(formulario).getByRole('textbox', {name: 'Título del aporte',}),'Prepara su mochila')
+    await userEvent.type(within(formulario).getByRole('textbox', {name: 'Descripción',}),'Revisa sus cosas con una lista visual')
+    await userEvent.click(within(formulario).getByRole('checkbox', {name: /^Toda la red/,}))
+    await userEvent.click(within(formulario).getByRole('button', {name: 'Guardar aporte',}))
+    expect(cliente.post).toHaveBeenCalledWith(`/proyectos/${id}/aportes`,expect.objectContaining({tipo: 'RUTINA',datos: '{"categoria":"OTRAS_RUTINAS"}',}))
+    expect(await screen.findByRole('heading', {name: 'Prepara su mochila',})).toBeInTheDocument()
   })
 
   it('exige lista, categoría sensorial y descripción, y guarda en la API', async () => {
@@ -195,7 +212,8 @@ describe('Crear y editar aportes de las seis secciones', () => {
     expect(screen.getByText('Escribí una descripción.')).toBeInTheDocument()
     expect(cliente.post).not.toHaveBeenCalled()
     await userEvent.click(screen.getByRole('radio', { name: 'Le ayuda' }))
-    await userEvent.click(screen.getByRole('radio', { name: 'Movimiento y equilibrio' }))
+    await userEvent.click(screen.getByRole('button', {name: 'Seleccioná una categoría',}))
+    await userEvent.click(screen.getByRole('button', {name: 'Movimiento y equilibrio',exact: true,}))
     await userEvent.click(screen.getByRole('radio', { name: 'Casa' }))
     await userEvent.click(screen.getByRole('button', { name: /^Elegir quién puede ver/ }))
     await userEvent.click(screen.getByRole('checkbox', { name: /^Toda la red/ }))
@@ -241,7 +259,13 @@ describe('Crear y editar aportes de las seis secciones', () => {
     abrir('sensorial')
     await userEvent.click(await screen.findByRole('button', { name: 'Agregar aporte' }))
     await userEvent.click(screen.getByRole('radio', { name: 'Le cuesta' }))
-    await userEvent.click(screen.getByRole('radio', { name: 'Tacto' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Seleccioná una categoría' })
+    )
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Tacto', exact: true })
+    )
     await userEvent.type(screen.getByRole('textbox', { name: 'Título' }), 'Le incomoda el agua en la cara')
     fireEvent.change(screen.getByRole('textbox', { name: 'Descripción u observación' }), { target: { value: 'Llora al lavarse' } })
     fireEvent.drop(screen.getByTestId('zona-soltar-archivo'), { dataTransfer: { files: [new File(['imagen'], 'pictograma.png', { type: 'image/png' })] } })
@@ -454,7 +478,11 @@ describe('Crear y editar aportes de las seis secciones', () => {
     )
     await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
     // El foco vuelve a los tres puntitos de la tarjeta
-    expect(screen.getByRole('button', { name: 'Más opciones: Título ficticio original' })).toHaveFocus()
+    await waitFor(() => {
+      expect(screen.getByRole('button', {
+        name: 'Más opciones: Título ficticio original'
+      })).toHaveFocus()
+    })
     expect(
       screen.getByRole('heading', { name: aporteOriginal.titulo }),
     ).toBeInTheDocument()

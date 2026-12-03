@@ -84,7 +84,8 @@ it.each([['FUNCIONO', 'Funcionó'], ['FUNCIONO_EN_PARTE', 'Funcionó en parte'],
   expect(screen.getByText('Describí en qué situación se aplicó.')).toBeInTheDocument()
   expect(screen.getByText('Elegí el resultado.')).toBeInTheDocument()
   expect(cliente.post).not.toHaveBeenCalled()
-  await userEvent.click(screen.getByRole('radio', { name: 'Anticipación y secuenciación' }))
+  await userEvent.click(screen.getByRole('button', {name: 'Seleccioná una categoría',}))
+  await userEvent.click(screen.getByRole('button', {name: 'Anticipación y secuenciación',exact: true,}))
   fireEvent.change(screen.getByRole('textbox', { name: 'Título del aporte' }), { target: { value: 'Anticipa los pasos' } })
   fireEvent.change(screen.getByRole('textbox', { name: 'Qué se hizo' }), { target: { value: 'Muestra una secuencia visual' } })
   fireEvent.change(screen.getByRole('textbox', { name: 'En qué situación' }), { target: { value: 'Antes de salir' } })
@@ -132,7 +133,19 @@ it('precarga, edita, muestra historial y archiva solo aportes propios', async ()
   expect(screen.getByRole('textbox', { name: 'En qué situación' })).toHaveValue('Antes de salir')
   await userEvent.click(screen.getByRole('radio', { name: 'Funcionó en parte' }))
   await userEvent.click(screen.getByRole('button', { name: 'Guardar aporte' }))
-  expect(cliente.put).toHaveBeenCalledWith(`/proyectos/${id}/aportes/propio`, expect.objectContaining({ tipo: 'ESTRATEGIA', datos: expect.stringContaining('FUNCIONO_EN_PARTE') }))
+
+  expect(cliente.put).toHaveBeenCalledWith(
+    `/proyectos/${id}/aportes/propio`,
+    expect.objectContaining({
+      tipo: 'ESTRATEGIA',
+      datos: expect.stringContaining('FUNCIONO_EN_PARTE'),
+    })
+  )
+
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
   await abrirOpciones('Secuencia de pasos')
   await userEvent.click(await screen.findByRole('button', { name: 'Ver historial del aporte: Secuencia de pasos' }))
   expect(await screen.findByRole('list', { name: 'Versiones del aporte' })).toBeInTheDocument()
@@ -146,7 +159,8 @@ it('precarga, edita, muestra historial y archiva solo aportes propios', async ()
 it('adjunta un archivo real al guardar la estrategia', async () => {
   abrir()
   await userEvent.click(await screen.findByRole('button', { name: 'Agregar aporte' }))
-  await userEvent.click(screen.getByRole('radio', { name: 'Regulación y pausas' }))
+  await userEvent.click(screen.getByRole('button', {name: 'Seleccioná una categoría',}))
+  await userEvent.click(screen.getByRole('button', {name: 'Regulación y pausas',exact: true,}))
   await userEvent.type(screen.getByRole('textbox', { name: 'Título del aporte' }), 'Pausa breve')
   await userEvent.type(screen.getByRole('textbox', { name: 'Qué se hizo' }), 'Ofreció una pausa')
   await userEvent.type(screen.getByRole('textbox', { name: 'En qué situación' }), 'Después de jugar')

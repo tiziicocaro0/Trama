@@ -1,6 +1,6 @@
 import { TIPOS_NOTA } from './perfil.js'
 import { hoyIso } from '../../utils/fechas.js'
-import { Ear, FirstAidKit, GraduationCap, House, MapPin, MapTrifold, SoccerBall, Eye, Footprints, ForkKnife, Hand, HandHeart, HandPalm, Image, ListNumbers, MoonStars, PauseCircle, PersonSimple, PersonSimpleRun, PersonSimpleWalk, Shower, SlidersHorizontal, Sparkle, SquaresFour, TShirt, Toilet, ChatCircle, HandPointing, Hourglass, UsersThree, WaveSine } from '@phosphor-icons/react'
+import { Ear, FirstAidKit, GraduationCap, House, MapPin, MapTrifold, SoccerBall, Eye, Footprints, ForkKnife, Hand, HandHeart, HandPalm, Image, ListNumbers, MoonStars, PauseCircle, PersonSimple, PersonSimpleRun, PersonSimpleWalk, Shower, SlidersHorizontal, Sparkle, SquaresFour, TShirt, Toilet, ChatCircle, HandPointing, Hourglass, UsersThree, WaveSine, Backpack, GameController, ArrowsLeftRight } from '@phosphor-icons/react'
 
 export const textosPorTipo = {
   COMUNICACION: {
@@ -176,9 +176,41 @@ export const CATEGORIAS_RUTINA = [
   ['USO_BANO', 'Uso del baño'],
   ['SUENO_DESCANSO', 'Sueño y descanso'],
   ['MOVILIDAD_AUTONOMIA', 'Movilidad y autonomía'],
+  ['ORGANIZACION_PREPARACION', 'Organización y preparación'],
+  ['TAREAS_HOGAR', 'Tareas del hogar'],
+  ['ACTIVIDADES_ESCOLARES', 'Actividades escolares'],
+  ['JUEGO_TIEMPO_LIBRE', 'Juego y tiempo libre'],
+  ['TRANSICIONES', 'Transiciones'],
+  ['OTRAS_RUTINAS', 'Otras rutinas'],
 ]
-export const ICONOS_RUTINA = { ALIMENTACION: ForkKnife, HIGIENE_CUIDADO_PERSONAL: Shower, VESTIDO: TShirt, USO_BANO: Toilet, SUENO_DESCANSO: MoonStars, MOVILIDAD_AUTONOMIA: PersonSimpleWalk }
-export const TONOS_RUTINA = { ALIMENTACION: 'bg-miel/20 text-secundario', HIGIENE_CUIDADO_PERSONAL: 'bg-agua/20 text-secundario', VESTIDO: 'bg-primario/15 text-primario', USO_BANO: 'bg-miel/15 text-secundario', SUENO_DESCANSO: 'bg-agua/15 text-secundario', MOVILIDAD_AUTONOMIA: 'bg-secundario/15 text-secundario' }
+export const ICONOS_RUTINA = {
+  ALIMENTACION: ForkKnife,
+  HIGIENE_CUIDADO_PERSONAL: Shower,
+  VESTIDO: TShirt,
+  USO_BANO: Toilet,
+  SUENO_DESCANSO: MoonStars,
+  MOVILIDAD_AUTONOMIA: PersonSimpleWalk,
+  ORGANIZACION_PREPARACION: Backpack,
+  TAREAS_HOGAR: House,
+  ACTIVIDADES_ESCOLARES: GraduationCap,
+  JUEGO_TIEMPO_LIBRE: GameController,
+  TRANSICIONES: ArrowsLeftRight,
+  OTRAS_RUTINAS: SquaresFour,
+}
+export const TONOS_RUTINA = {
+  ALIMENTACION: 'bg-miel/20 text-secundario',
+  HIGIENE_CUIDADO_PERSONAL: 'bg-agua/20 text-secundario',
+  VESTIDO: 'bg-primario/15 text-primario',
+  USO_BANO: 'bg-miel/15 text-secundario',
+  SUENO_DESCANSO: 'bg-agua/15 text-secundario',
+  MOVILIDAD_AUTONOMIA: 'bg-secundario/15 text-secundario',
+  ORGANIZACION_PREPARACION: 'bg-miel/20 text-secundario',
+  TAREAS_HOGAR: 'bg-agua/20 text-secundario',
+  ACTIVIDADES_ESCOLARES: 'bg-primario/15 text-primario',
+  JUEGO_TIEMPO_LIBRE: 'bg-miel/15 text-secundario',
+  TRANSICIONES: 'bg-agua/15 text-secundario',
+  OTRAS_RUTINAS: 'bg-secundario/15 text-secundario',
+}
 export const CONTEXTOS_RUTINA = [
   ['CASA', 'Casa'], ['ESCUELA', 'Escuela'], ['CONSULTORIO', 'Consultorio'],
   ['DISTINTOS_CONTEXTOS', 'En distintos contextos'], ['OTRO', 'Otro'],
@@ -199,9 +231,7 @@ export function etiquetaCategoriaRutina(datos) {
 
 export function validarCamposRutina(extra, titulo, contenido, visibilidad) {
   return {
-    ...(!(CATEGORIAS_RUTINA.some(([valor]) => valor === extra.categoria) || extra.categoria === CATEGORIA_RUTINA_PERSONALIZADA) ? { categoria: 'Elegí una actividad o escribí una categoría.' } : {}),
-    ...(extra.categoria === CATEGORIA_RUTINA_PERSONALIZADA && !extra.categoriaNombre?.trim() ? { categoriaNombre: 'Escribí el nombre de la categoría.' } : {}),
-    ...(extra.categoria === CATEGORIA_RUTINA_PERSONALIZADA && extra.categoriaNombre?.trim().length > 60 ? { categoriaNombre: 'Usá hasta 60 caracteres.' } : {}),
+    ...(!CATEGORIAS_RUTINA.some(([valor]) => valor === extra.categoria)  ? { categoria: 'Elegí una categoría.' } : {}),
     ...(!titulo.trim() ? { titulo: 'Escribí un título para el aporte.' } : {}),
     ...(!contenido.trim() ? { contenido: 'Contá brevemente cómo realiza la actividad.' } : {}),
     ...(!['TODOS', 'PROFESIONALES', 'SOLO_TUTORES'].includes(visibilidad) ? { visibilidad: 'Elegí quién puede ver este aporte.' } : {}),

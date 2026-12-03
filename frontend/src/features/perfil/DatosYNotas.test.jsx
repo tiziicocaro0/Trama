@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -375,10 +375,12 @@ describe('Notas con fecha y hora', () => {
     expect(
       await screen.findByText('Texto ficticio editado'),
     ).toBeInTheDocument()
-    const tiempos = screen.getByRole('article').querySelectorAll('time')
-    expect(tiempos).toHaveLength(2)
-    expect(tiempos[0]).toHaveAttribute('datetime', instante)
-    expect(tiempos[1]).toHaveAttribute('datetime', '2026-10-18T16:05:06Z')
+    await waitFor(() => {
+      const tiempos = screen.getByRole('article').querySelectorAll('time')
+      expect(tiempos).toHaveLength(2)
+      expect(tiempos[0]).toHaveAttribute('datetime', instante)
+      expect(tiempos[1]).toHaveAttribute('datetime', '2026-10-18T16:05:06Z')
+    })
     expect(cliente.put).toHaveBeenCalledTimes(1)
   })
   it('mantiene las notas fuera de las seis secciones de la portada', async () => {

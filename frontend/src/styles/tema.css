@@ -442,3 +442,114 @@
   transition-property: width;
 }
 
+/* ============================================================
+   Animaciones reutilizables de entrada y salida
+   ============================================================ */
+
+@keyframes entrada-desde-abajo {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes salida-hacia-abajo {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes entrada-desde-derecha {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes salida-hacia-derecha {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes entrada-opacidad {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes salida-opacidad {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@utility desplegable-vertical {
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+  transition-property: grid-template-rows, opacity;
+}
+
+@utility desplegable-vertical-abierto {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+@utility desplegable-vertical-cerrado {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+/* Utilidades de animación */
+
+@utility panel-entrada {
+  animation: entrada-desde-abajo 350ms ease-out both;
+
+  @media (min-width: 40rem) {
+    animation-name: entrada-desde-derecha;
+  }
+}
+
+@utility panel-salida {
+  animation: salida-hacia-abajo 250ms ease-in both;
+
+  @media (min-width: 40rem) {
+    animation-name: salida-hacia-derecha;
+  }
+}
+
+@utility fondo-panel-entrada {
+  animation: entrada-opacidad 350ms ease-out both;
+}
+
+@utility fondo-panel-salida {
+  animation: salida-opacidad 250ms ease-in both;
+}
+
+@utility panel-inferior-entrada {
+  animation: entrada-desde-abajo 300ms ease-out;
+}
+
