@@ -13,6 +13,10 @@ vi.mock('./api/cliente.js', () => {
   return { default: cliente, clienteApi: cliente };
 });
 
+vi.mock('./api/notificacionesTiempoReal.js', () => ({
+  conectarNotificacionesTiempoReal: vi.fn(() => vi.fn()),
+}));
+
 beforeEach(() => {
   clienteApi.get.mockReset().mockResolvedValue({ data: PROYECTOS_MOCK });
 });

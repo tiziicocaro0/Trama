@@ -11,6 +11,9 @@ vi.mock('../api/cliente.js', () => {
   const cliente = { defaults: { baseURL: '/api' }, get: vi.fn() };
   return { default: cliente, clienteApi: cliente };
 });
+vi.mock('../api/notificacionesTiempoReal.js', () => ({
+  conectarNotificacionesTiempoReal: vi.fn(() => vi.fn()),
+}));
 
 vi.mock('./useAuth', async (importOriginal) => {
   const original = await importOriginal();
