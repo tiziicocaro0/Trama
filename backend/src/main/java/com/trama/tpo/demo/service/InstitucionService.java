@@ -20,6 +20,7 @@ import com.trama.tpo.demo.entity.plan.LicenciaProfesional;
 import com.trama.tpo.demo.entity.plan.MotivoCambioPaquete;
 import com.trama.tpo.demo.entity.plan.Paquete;
 import com.trama.tpo.demo.entity.usuario.Usuario;
+import com.trama.tpo.demo.entity.plan.Pago;
 import com.trama.tpo.demo.exceptions.ApiException;
 import com.trama.tpo.demo.repository.InstitucionRepository;
 import com.trama.tpo.demo.repository.LicenciaProfesionalRepository;
@@ -27,7 +28,8 @@ import com.trama.tpo.demo.repository.PaqueteRepository;
 import com.trama.tpo.demo.repository.UsuarioRepository;
 
 /**
- * 9.2: paquetes institucionales con pago simulado.
+ * * 9.2: gestión de paquetes institucionales.
+ * 11.1: contratación y renovación mediante Mercado Pago.
  * Todo opera sobre la institución del usuario logueado (se busca por responsable_id), así que
  * nadie puede ver ni tocar la de otro. El responsable no recibe ningún dato de los niños.
  */
@@ -69,21 +71,74 @@ public class InstitucionService {
 
     @Transactional
     public InstitucionResponse contratar(ContratarPaqueteRequest request) {
-        UUID usuarioId = usuarioActual.obtenerId();
-        if (institucionRepository.existsByResponsableId(usuarioId)) {
-            throw new ApiException("YA_ES_RESPONSABLE",
-                    "Ya sos responsable de una institución", HttpStatus.CONFLICT);
-        }
-        Paquete paquete = paqueteRepository.findById(request.paqueteId())
-                .orElseThrow(() -> new ApiException("PAQUETE_NO_ENCONTRADO",
-                        "No encontramos ese paquete", HttpStatus.NOT_FOUND));
 
-        Institucion institucion = institucionRepository.save(Institucion.builder()
-                .nombre(request.nombre().trim())
-                .paquete(paquete)
-                .responsableId(usuarioId)
-                .build());
-        return respuesta(institucion);
+        throw new ApiException(
+                "PAGO_REQUERIDO",
+                "Debés completar el pago mediante Mercado Pago",
+                HttpStatus.PAYMENT_REQUIRED
+        );
+    }
+    @Transactional
+    public void activarPorPago(Pago pago) {
+
+        if (!pago.estaAprobado()
+                || !pago.esInstitucional()
+                || pago.getUsuarioId() == null
+                || pago.getPaquete() == null
+                || pago.getNombreInstitucion() == null
+                || pago.getNombreInstitucion().isBlank()) {
+
+            throw new ApiException(
+                    "PAGO_INVALIDO",
+                    "El pago no permite activar la institución",
+                    HttpStatus.UNPROCESSABLE_ENTITY
+            );
+        }
+
+        UUID usuarioId = pago.getUsuarioId();
+
+        usuarioRepository.findByIdForUpdate(usuarioId)
+                .orElseThrow(() -> new ApiException(
+                        "USUARIO_NO_ENCONTRADO",
+                        "No encontramos el usuario",
+                        HttpStatus.NOT_FOUND
+                ));
+
+        LocalDate hoy = LocalDate.now();
+
+        Institucion institucion = institucionRepository
+                .findByResponsableId(usuarioId)
+                .orElseGet(() -> Institucion.builder()
+                        .responsableId(usuarioId)
+                        .nombre(pago.getNombreInstitucion().trim())
+                        .paquete(pago.getPaquete())
+                        .build());
+
+        if (!institucion.getPaquete().getId()
+                .equals(pago.getPaquete().getId())) {
+
+            throw new ApiException(
+                    "PAQUETE_MODIFICADO",
+                    "El paquete actual no coincide con el pago",
+                    HttpStatus.CONFLICT
+            );
+        }
+
+        LocalDate base = hoy;
+
+        if (institucion.vigenteEn(hoy)
+                && institucion.getHasta() != null) {
+
+            base = institucion.getHasta();
+
+        } else {
+
+            institucion.setDesde(hoy);
+        }
+
+        institucion.setHasta(base.plusMonths(1));
+
+        institucionRepository.save(institucion);
     }
 
     @Transactional
@@ -196,17 +251,30 @@ public class InstitucionService {
     }
 
     private InstitucionResponse respuesta(Institucion institucion) {
+
         LocalDate hoy = LocalDate.now();
+
         List<InstitucionResponse.ProfesionalAsociado> profesionales =
-                licenciaRepository.listarDeInstitucion(institucion.getId()).stream()
-                        .map(l -> new InstitucionResponse.ProfesionalAsociado(l.getId(),
-                                l.getUsuario().getNombre(), l.getUsuario().getApellido(),
-                                l.getUsuario().getEmail(), l.getDesde()))
+                licenciaRepository.listarDeInstitucion(institucion.getId())
+                        .stream()
+                        .map(l -> new InstitucionResponse.ProfesionalAsociado(
+                                l.getId(),
+                                l.getUsuario().getNombre(),
+                                l.getUsuario().getApellido(),
+                                l.getUsuario().getEmail(),
+                                l.getDesde()))
                         .toList();
-        return new InstitucionResponse(institucion.getId(), institucion.getNombre(),
+
+        return new InstitucionResponse(
+                institucion.getId(),
+                institucion.getNombre(),
                 PaqueteResponse.from(institucion.getPaquete()),
                 contarNinos(institucion.getId(), hoy),
-                licenciaRepository.contarProfesionales(institucion.getId(), hoy),
-                profesionales);
+                licenciaRepository.contarProfesionales(
+                        institucion.getId(), hoy),
+                profesionales,
+                institucion.getDesde(),
+                institucion.getHasta(),
+                institucion.vigenteEn(hoy));
     }
 }

@@ -7,10 +7,16 @@ import {
   marcarNotificacionLeida,
   marcarTodasLeidas,
 } from '../../api/notificaciones.js'
+import {
+  conectarNotificacionesTiempoReal,
+} from '../../api/notificacionesTiempoReal.js'
 
 export default function CampanaNotificaciones() {
   const navigate = useNavigate()
   const contenedorRef = useRef(null)
+  const abiertoRef = useRef(false)
+  const consultaContadorRef = useRef(0)
+  const consultaListaRef = useRef(0)
 
   const [abierto, setAbierto] = useState(false)
   const [notificaciones, setNotificaciones] = useState([])
@@ -19,78 +25,147 @@ export default function CampanaNotificaciones() {
   const [error, setError] = useState('')
 
   const actualizarContador = useCallback(async () => {
+    const consulta = ++consultaContadorRef.current
+
     try {
       const total = await contarNotificacionesNoLeidas()
-      setCantidad(total)
+
+      if (consulta === consultaContadorRef.current) {
+        setCantidad(total)
+      }
     } catch {
-      // El próximo intervalo volverá a intentarlo.
+      // El próximo evento o intervalo volverá a intentarlo.
     }
   }, [])
 
-  const cargarNotificaciones = useCallback(async () => {
-    setCargando(true)
-    setError('')
+  const cargarNotificaciones = useCallback(async (
+    mostrarCarga = true,
+  ) => {
+    const consulta = ++consultaListaRef.current
+
+    if (mostrarCarga) {
+      setCargando(true)
+      setError('')
+    }
 
     try {
       const lista = await obtenerNotificaciones()
-      setNotificaciones(lista.slice(0, 10))
-      await actualizarContador()
+
+      if (consulta === consultaListaRef.current) {
+        setNotificaciones(lista.slice(0, 10))
+        await actualizarContador()
+      }
     } catch {
-      setError('No pudimos cargar las notificaciones.')
+      if (consulta === consultaListaRef.current) {
+        setError('No pudimos cargar las notificaciones.')
+      }
     } finally {
-      setCargando(false)
+      if (consulta === consultaListaRef.current) {
+        setCargando(false)
+      }
     }
   }, [actualizarContador])
 
+  const cerrarDesplegable = useCallback(() => {
+    abiertoRef.current = false
+    setAbierto(false)
+  }, [])
+
+  // 11.12: sincroniza la campana cuando llega un evento SSE.
+  const actualizarTiempoReal = useCallback(() => {
+    if (abiertoRef.current) {
+      void cargarNotificaciones(false)
+    } else {
+      void actualizarContador()
+    }
+  }, [actualizarContador, cargarNotificaciones])
+
   useEffect(() => {
-    const controlador = new AbortController()
+    let cancelado = false
 
     async function cargarContadorInicial() {
-        try {
+      const consulta = ++consultaContadorRef.current
+
+      try {
         const total = await contarNotificacionesNoLeidas()
 
-        if (!controlador.signal.aborted) {
-            setCantidad(total)
+        if (
+          !cancelado &&
+          consulta === consultaContadorRef.current
+        ) {
+          setCantidad(total)
         }
-        } catch {
-        // El próximo intervalo volverá a intentarlo.
-        }
+      } catch {
+        // El próximo evento o intervalo volverá a intentarlo.
+      }
     }
 
     void cargarContadorInicial()
 
-    const intervalo = setInterval(actualizarContador, 60_000)
+    const desconectar = conectarNotificacionesTiempoReal(
+      actualizarTiempoReal,
+    )
+
+    // Conserva el polling como respaldo si falla SSE.
+    const intervalo = setInterval(
+      actualizarTiempoReal,
+      60_000,
+    )
 
     return () => {
-        controlador.abort()
-        clearInterval(intervalo)
+      cancelado = true
+
+      desconectar()
+      clearInterval(intervalo)
+
+      // Invalida respuestas pendientes al desmontar.
+      consultaContadorRef.current += 1
+      consultaListaRef.current += 1
     }
-}, [actualizarContador])
+  }, [actualizarTiempoReal])
 
   useEffect(() => {
     if (!abierto) return
 
     function cerrarAlHacerClicFuera(evento) {
       if (!contenedorRef.current?.contains(evento.target)) {
-        setAbierto(false)
+        cerrarDesplegable()
       }
     }
 
     function cerrarConEscape(evento) {
-      if (evento.key === 'Escape') setAbierto(false)
+      if (evento.key === 'Escape') {
+        cerrarDesplegable()
+      }
     }
 
-    document.addEventListener('mousedown', cerrarAlHacerClicFuera)
-    document.addEventListener('keydown', cerrarConEscape)
+    document.addEventListener(
+      'mousedown',
+      cerrarAlHacerClicFuera,
+    )
+
+    document.addEventListener(
+      'keydown',
+      cerrarConEscape,
+    )
 
     return () => {
-      document.removeEventListener('mousedown', cerrarAlHacerClicFuera)
-      document.removeEventListener('keydown', cerrarConEscape)
+      document.removeEventListener(
+        'mousedown',
+        cerrarAlHacerClicFuera,
+      )
+
+      document.removeEventListener(
+        'keydown',
+        cerrarConEscape,
+      )
     }
-  }, [abierto])
+  }, [abierto, cerrarDesplegable])
 
   async function alternarDesplegable() {
     const siguiente = !abierto
+
+    abiertoRef.current = siguiente
     setAbierto(siguiente)
 
     if (siguiente) {
@@ -104,6 +179,9 @@ export default function CampanaNotificaciones() {
     try {
       if (!notificacion.leida) {
         await marcarNotificacionLeida(notificacion.id)
+
+        consultaListaRef.current += 1
+
         setNotificaciones((actuales) =>
           actuales.map((item) =>
             item.id === notificacion.id
@@ -111,6 +189,8 @@ export default function CampanaNotificaciones() {
               : item,
           ),
         )
+
+        setCargando(false)
         await actualizarContador()
       }
 
@@ -119,7 +199,7 @@ export default function CampanaNotificaciones() {
         notificacion.link?.startsWith('/') &&
         !notificacion.link.startsWith('//')
       ) {
-        setAbierto(false)
+        cerrarDesplegable()
         navigate(notificacion.link)
       } else {
         setError('El enlace de esta notificación no es válido.')
@@ -135,11 +215,17 @@ export default function CampanaNotificaciones() {
     try {
       await marcarTodasLeidas()
 
+      consultaListaRef.current += 1
+      consultaContadorRef.current += 1
+
       setNotificaciones((actuales) =>
         actuales.map((item) => ({ ...item, leida: true })),
       )
 
+      setCargando(false)
       setCantidad(0)
+
+      actualizarTiempoReal()
     } catch {
       setError('No pudimos marcar todas como leídas.')
     }
@@ -232,7 +318,7 @@ export default function CampanaNotificaciones() {
           {/* 6.1: elegir qué avisos llegan también por mail */}
           <Link
             to="/cuenta/notificaciones"
-            onClick={() => setAbierto(false)}
+            onClick={cerrarDesplegable}
             className="mt-3 block border-t border-oliva/10 pt-3 text-center text-sm font-semibold text-terracota hover:underline"
           >
             Elegir avisos por mail

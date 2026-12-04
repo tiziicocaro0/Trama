@@ -1,17 +1,28 @@
 import { CATEGORIAS_ESTRATEGIA, CONTEXTOS_ESTRATEGIA, ICONOS_ESTRATEGIA, RESULTADOS_ESTRATEGIA, TONOS_ESTRATEGIA } from '../camposAporte.js'
 import CasillaOvillo from '../../../components/ui/CasillaOvillo.jsx'
 import CampoDetalleOtro from './CampoDetalleOtro.jsx'
+import SelectorCategoria from '../../../components/ui/SelectorCategoria.jsx'
 
 export default function CamposEstrategia({ parte, extra, setExtra, errores, disabled }) {
-  if (parte === 'categoria') return (
-    <fieldset>
-      <legend className="mb-2 font-semibold">¿Qué tipo de estrategia querés compartir?</legend>
-      <div className="flex flex-wrap gap-2">
-        {CATEGORIAS_ESTRATEGIA.map(([valor, etiqueta]) => { const Icono = ICONOS_ESTRATEGIA[valor]; return <CasillaOvillo key={valor} tipo="radio" tamano="chico" name="categoriaEstrategia" className={`min-h-11 rounded-full border border-borde px-3 has-checked:border-primario ${TONOS_ESTRATEGIA[valor]}`} checked={extra.categoria === valor} onChange={() => setExtra((actual) => ({ ...actual, categoria: valor }))} disabled={disabled}><span className="inline-flex items-center gap-2"><Icono size={20} aria-hidden="true" />{etiqueta}</span></CasillaOvillo> })}
-      </div>
-      {errores.categoria && <p role="alert" className="mt-1 text-sm text-error">{errores.categoria}</p>}
-    </fieldset>
-  )
+  if (parte === 'categoria') {
+    return (
+      <SelectorCategoria
+        etiqueta="¿Qué tipo de estrategia querés compartir?"
+        opciones={CATEGORIAS_ESTRATEGIA}
+        valor={extra.categoria}
+        onCambiar={(valor) =>
+          setExtra((actual) => ({
+            ...actual,
+            categoria: valor,
+          }))
+        }
+        iconos={ICONOS_ESTRATEGIA}
+        tonos={TONOS_ESTRATEGIA}
+        disabled={disabled}
+        error={errores.categoria}
+      />
+    )
+  }
 
   return (
     <div className="space-y-4">

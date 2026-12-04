@@ -1,6 +1,7 @@
 import CampoDetalleOtro from './CampoDetalleOtro.jsx'
 import CasillaOvillo from '../../../components/ui/CasillaOvillo.jsx'
 import { CATEGORIAS_SENSORIALES, CONTEXTOS_SENSORIALES, ICONOS_SENSORIALES, TONOS_SENSORIALES } from '../camposAporte.js'
+import SelectorCategoria from '../../../components/ui/SelectorCategoria.jsx'
 
 export default function CamposSensoriales({ parte, extra, setExtra, errores, disabled }) {
   if (parte === 'contexto') return (
@@ -22,13 +23,21 @@ export default function CamposSensoriales({ parte, extra, setExtra, errores, dis
         </div>
         {errores.lista && <p role="alert" className="text-sm text-error">{errores.lista}</p>}
       </fieldset>
-      <fieldset>
-        <legend className="mb-2 font-semibold">¿Sobre qué aspecto querés aportar?</legend>
-        <div className="flex flex-wrap gap-2">
-          {CATEGORIAS_SENSORIALES.map(([valor, etiqueta]) => { const Icono = ICONOS_SENSORIALES[valor]; return <CasillaOvillo key={valor} tipo="radio" tamano="chico" name="categoriaSensorial" className={`min-h-11 rounded-full border border-borde px-3 has-checked:border-primario has-checked:bg-fondo ${TONOS_SENSORIALES[valor]}`} checked={extra.categoria === valor} onChange={() => setExtra((actual) => ({ ...actual, categoria: valor }))} disabled={disabled}><span className="inline-flex items-center gap-2"><Icono size={20} aria-hidden="true" />{etiqueta}</span></CasillaOvillo> })}
-        </div>
-        {errores.categoria && <p role="alert" className="text-sm text-error">{errores.categoria}</p>}
-      </fieldset>
+      <SelectorCategoria
+        etiqueta="¿Sobre qué aspecto querés aportar?"
+        opciones={CATEGORIAS_SENSORIALES}
+        valor={extra.categoria}
+        onCambiar={(valor) =>
+          setExtra((actual) => ({
+            ...actual,
+            categoria: valor,
+          }))
+        }
+        iconos={ICONOS_SENSORIALES}
+        tonos={TONOS_SENSORIALES}
+        disabled={disabled}
+        error={errores.categoria}
+      />
     </div>
   )
 }

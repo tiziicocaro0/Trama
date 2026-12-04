@@ -17,6 +17,8 @@ import PieEditorAporte from './PieEditorAporte.jsx'
 import { hoyIso } from '../../../utils/fechas.js'
 import CasillaOvillo from '../../../components/ui/CasillaOvillo.jsx'
 import PreguntaGuia from '../../../components/ui/PreguntaGuia.jsx'
+import SelectorVisibilidad from '../../../components/ui/SelectorVisibilidad.jsx'
+import SelectorCategoria from '../../../components/ui/SelectorCategoria.jsx'
 
 const SECCIONES_CON_ADJUNTOS = ['NOTA_PROFESIONAL', 'COMUNICACION', 'SENSORIAL', 'ESTRATEGIA', 'RUTINA']
 
@@ -71,8 +73,12 @@ export default function EditorAporte({
   const sustantivo = esNota ? 'nota' : 'aporte'
   const textos = textosPorTipo[seccion.tipo] ?? {}
   const etiquetaTitulo = esRutina ? 'Título del aporte' : textos.titulo ?? 'Título'
+
   useEffect(() => {
-    formulario.current?.querySelector('input')?.focus()
+    formulario.current
+      ?.closest('[role="dialog"]')
+      ?.querySelector('h2')
+      ?.focus({ preventScroll: true })
   }, [])
 
   async function guardar(event) {
@@ -179,234 +185,257 @@ export default function EditorAporte({
       noValidate
       aria-label={`${aporte ? 'Editar' : 'Agregar'} ${sustantivo} en ${seccion.titulo}`}
       aria-busy={enviando}
-      className="mt-4 space-y-4 rounded-md border border-borde bg-bienvenida-luz p-4"
+      className="flex min-h-0 flex-1 flex-col"
     >
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 sm:px-6">
+        <div className="space-y-4 sm:mt-4 sm:rounded-md sm:border sm:border-borde sm:bg-bienvenida-luz sm:p-4">
       
-      <p className="font-semibold text-secundario">
-        {aporte
-          ? `Editar ${sustantivo}`
-          : esNota
-            ? 'Nueva nota'
-            : 'Nuevo aporte'}
-      </p>
-
-      {(textos.introduccion || textos.aclaracion) && (
-        <div className="space-y-2">
-          {textos.introduccion && (
-            <p className="text-base leading-relaxed text-texto-suave">
-              {textos.introduccion}
-            </p>
-          )}
-
-          {textos.aclaracion && (
-            <p className="text-sm text-texto-suave">
-              {textos.aclaracion}
-            </p>
-          )}
-        </div>
-      )}
-      <PreguntaGuia tipo={seccion.tipo} />
-      {esSensorial && <CamposSensoriales extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />}
-      {esEstrategia && <CamposEstrategia parte="categoria" extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />}
-      {esRutina && <>
-       <CamposRutina parte="categoria" extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />
-      </>}
-
-      {esDesregulacion && (
-        <CamposDesregulacion
-          extra={extra}
-          setExtra={setExtra}
-          errores={erroresCampos}
-          disabled={enviando}
-        />
-      )}
-      <CampoFormulario
-        id={`titulo-aporte-${seccion.tipo}`}
-        label={etiquetaTitulo}
-        hint={
-          textos.hintTitulo ??
-          (esSensorial
-            ? 'Resumí lo que observaste en una frase, hasta 150 caracteres'
-            : esEstrategia
-              ? 'Resumí la estrategia en una frase breve, hasta 150 caracteres'
-              : esRutina
-                ? 'Resumí lo observado en una frase.'
-                : 'Obligatorio, hasta 150 caracteres')
-        }
-      >
-        <Campo
-          name="titulo"
-          placeholder={textos.placeholderTitulo ?? etiquetaTitulo}
-          value={titulo}
-          onChange={(event) => setTitulo(event.target.value)}
-          required
-          aria-invalid={Boolean(erroresCampos.titulo)}
-          maxLength={150}
-          disabled={enviando}
-          tamanio="base"
-        />
-      </CampoFormulario>
-
-      {erroresCampos.titulo && <p role="alert" className="text-sm text-error">{erroresCampos.titulo}</p>}
-      <div>
-        <label
-          htmlFor={`contenido-aporte-${seccion.tipo}`}
-          className="mb-2 block font-semibold"
-        >
-          {esSensorial ? 'Descripción u observación' : esRutina ? 'Descripción' : textos.contenido ??
-            (esNota ? 'Texto de la nota' : 'Descripción')}
-        </label>
-        <textarea
-          id={`contenido-aporte-${seccion.tipo}`}
-          name="contenido"
-          value={contenido}
-          onChange={(event) => setContenido(event.target.value)}
-          placeholder={textos.placeholderContenido ?? ''}
-          maxLength={10000}
-          rows={4}
-          disabled={enviando}
-          aria-required="true"
-          aria-invalid={Boolean(erroresCampos.contenido)}
-          className="w-full rounded-md border border-borde bg-superficie p-4 text-base text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario"        />
-        {textos.hintContenido && (
-          <p className="mt-2 text-sm text-texto-suave">
-            {textos.hintContenido}
+          <p className="font-semibold text-secundario">
+            {aporte
+              ? `Editar ${sustantivo}`
+              : esNota
+                ? 'Nueva nota'
+                : 'Nuevo aporte'}
           </p>
-        )}
-      </div>
-      {erroresCampos.contenido && <p role="alert" className="text-sm text-error">{erroresCampos.contenido}</p>}
-      {esRutina && <p className="text-sm text-texto-suave">Contá lo que ya puede hacer, dónde necesita apoyo o qué lo ayuda. Si querés, abajo la podés armar paso a paso.</p>}
-      {esEstrategia && <CamposEstrategia extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />}
-      {esRutina && <PasosRutina proyectoId={proyectoId} pasos={pasos} onChange={setPasos} error={erroresCampos.pasos} disabled={enviando} />}
-      {esRutina && <CamposRutina extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />}
-      {esSensorial && <CamposSensoriales parte="contexto" extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />}
-      {esComunicacion && (
-        <div className="space-y-4">
-          <fieldset>
-            <legend className="mb-2 font-semibold">¿Sobre qué aspecto querés aportar?</legend>
-            <div className="flex flex-wrap gap-2">
-              {CATEGORIAS_COMUNICACION.map(([valor, etiqueta]) => (
-                <CasillaOvillo key={valor} tipo="radio" tamano="chico" name="categoriaComunicacion" value={valor} className="min-h-11 rounded-full border border-borde bg-superficie px-3 has-checked:border-primario has-checked:bg-fondo" checked={extra.categoria === valor} onChange={() => setExtra((actual) => ({ ...actual, categoria: valor }))} disabled={enviando}>
-                  {etiqueta}
-                </CasillaOvillo>
-              ))}
-            </div>
-            {erroresCampos.categoria && <p role="alert" className="mt-1 text-sm text-error">{erroresCampos.categoria}</p>}
-          </fieldset>
-          <fieldset>
-            <legend className="mb-2 font-semibold">¿Cómo se comunica?</legend>
-            <div className="flex flex-wrap gap-2">
-              {FORMAS_COMUNICACION.map(([valor, etiqueta]) => (
-                <CasillaOvillo key={valor} tamano="chico" className="rounded-full border border-borde bg-superficie px-3 py-2 has-checked:border-primario has-checked:bg-fondo" checked={extra.formasComunicacion?.includes(valor) ?? false} onChange={(event) => setExtra((actual) => ({ ...actual, formasComunicacion: event.target.checked ? [...(actual.formasComunicacion ?? []), valor] : (actual.formasComunicacion ?? []).filter((forma) => forma !== valor) }))} disabled={enviando}>
-                  {etiqueta}
-                </CasillaOvillo>
-              ))}
-            </div>
-            {erroresCampos.formasComunicacion && <p role="alert" className="mt-1 text-sm text-error">{erroresCampos.formasComunicacion}</p>}
-          </fieldset>
-          {extra.formasComunicacion?.includes('OTRA') && (
-            <div>
-              <label htmlFor="otra-forma-comunicacion" className="mb-2 block font-semibold">Otra forma de comunicación</label>
-              <Campo id="otra-forma-comunicacion" value={extra.otraForma ?? ''} maxLength={150} onChange={(event) => setExtra((actual) => ({ ...actual, otraForma: event.target.value }))} disabled={enviando} aria-invalid={Boolean(erroresCampos.otraForma)} />
-              {erroresCampos.otraForma && <p role="alert" className="mt-1 text-sm text-error">{erroresCampos.otraForma}</p>}
+
+          {(textos.introduccion || textos.aclaracion) && (
+            <div className="space-y-2">
+              {textos.introduccion && (
+                <p className="text-base leading-relaxed text-texto-suave">
+                  {textos.introduccion}
+                </p>
+              )}
+
+              {textos.aclaracion && (
+                <p className="text-sm text-texto-suave">
+                  {textos.aclaracion}
+                </p>
+              )}
             </div>
           )}
-          {[["comoHablarle", "¿Cómo conviene hablarle?"], ["queEvitar", "¿Qué evitar?"]].map(([nombre, etiqueta]) => (
+          <PreguntaGuia tipo={seccion.tipo} />
+          {esSensorial && <CamposSensoriales extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />}
+          {esEstrategia && <CamposEstrategia parte="categoria" extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />}
+          {esRutina && <>
+          <CamposRutina parte="categoria" extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />
+          </>}
+
+          {esDesregulacion && (
+            <CamposDesregulacion
+              extra={extra}
+              setExtra={setExtra}
+              errores={erroresCampos}
+              disabled={enviando}
+            />
+          )}
+          <CampoFormulario
+            id={`titulo-aporte-${seccion.tipo}`}
+            label={etiquetaTitulo}
+            hint={
+              textos.hintTitulo ??
+              (esSensorial
+                ? 'Resumí lo que observaste en una frase, hasta 150 caracteres'
+                : esEstrategia
+                  ? 'Resumí la estrategia en una frase breve, hasta 150 caracteres'
+                  : esRutina
+                    ? 'Resumí lo observado en una frase.'
+                    : 'Obligatorio, hasta 150 caracteres')
+            }
+          >
+            <Campo
+              name="titulo"
+              placeholder={textos.placeholderTitulo ?? etiquetaTitulo}
+              value={titulo}
+              onChange={(event) => setTitulo(event.target.value)}
+              required
+              aria-invalid={Boolean(erroresCampos.titulo)}
+              maxLength={150}
+              disabled={enviando}
+              tamanio="base"
+            />
+          </CampoFormulario>
+
+          {erroresCampos.titulo && <p role="alert" className="text-sm text-error">{erroresCampos.titulo}</p>}
+          <div>
+            <label
+              htmlFor={`contenido-aporte-${seccion.tipo}`}
+              className="mb-2 block font-semibold"
+            >
+              {esSensorial ? 'Descripción u observación' : esRutina ? 'Descripción' : textos.contenido ??
+                (esNota ? 'Texto de la nota' : 'Descripción')}
+            </label>
+            <textarea
+              id={`contenido-aporte-${seccion.tipo}`}
+              name="contenido"
+              value={contenido}
+              onChange={(event) => setContenido(event.target.value)}
+              placeholder={textos.placeholderContenido ?? ''}
+              maxLength={10000}
+              rows={4}
+              disabled={enviando}
+              aria-required="true"
+              aria-invalid={Boolean(erroresCampos.contenido)}
+              className="w-full rounded-md border border-borde bg-superficie p-4 text-base text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario"        />
+            {textos.hintContenido && (
+              <p className="mt-2 text-sm text-texto-suave">
+                {textos.hintContenido}
+              </p>
+            )}
+          </div>
+          {erroresCampos.contenido && <p role="alert" className="text-sm text-error">{erroresCampos.contenido}</p>}
+          {esRutina && <p className="text-sm text-texto-suave">Contá lo que ya puede hacer, dónde necesita apoyo o qué lo ayuda. Si querés, abajo la podés armar paso a paso.</p>}
+          {esEstrategia && <CamposEstrategia extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />}
+          {esRutina && <PasosRutina proyectoId={proyectoId} pasos={pasos} onChange={setPasos} error={erroresCampos.pasos} disabled={enviando} />}
+          {esRutina && <CamposRutina extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />}
+          {esSensorial && <CamposSensoriales parte="contexto" extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />}
+          {esComunicacion && (
+            <div className="space-y-4">
+             <SelectorCategoria
+                etiqueta="¿Sobre qué aspecto querés aportar?"
+                opciones={CATEGORIAS_COMUNICACION}
+                valor={extra.categoria}
+                onCambiar={(valor) =>
+                  setExtra((actual) => ({
+                    ...actual,
+                    categoria: valor,
+                  }))
+                }
+                disabled={enviando}
+                error={erroresCampos.categoria}
+              />
+              <fieldset>
+                <legend className="mb-2 font-semibold">¿Cómo se comunica?</legend>
+                <div className="flex flex-wrap gap-2">
+                  {FORMAS_COMUNICACION.map(([valor, etiqueta]) => (
+                    <CasillaOvillo key={valor} tamano="chico" className="rounded-full border border-borde bg-superficie px-3 py-2 has-checked:border-primario has-checked:bg-fondo" checked={extra.formasComunicacion?.includes(valor) ?? false} onChange={(event) => setExtra((actual) => ({ ...actual, formasComunicacion: event.target.checked ? [...(actual.formasComunicacion ?? []), valor] : (actual.formasComunicacion ?? []).filter((forma) => forma !== valor) }))} disabled={enviando}>
+                      {etiqueta}
+                    </CasillaOvillo>
+                  ))}
+                </div>
+                {erroresCampos.formasComunicacion && <p role="alert" className="mt-1 text-sm text-error">{erroresCampos.formasComunicacion}</p>}
+              </fieldset>
+              {extra.formasComunicacion?.includes('OTRA') && (
+                <div>
+                  <label htmlFor="otra-forma-comunicacion" className="mb-2 block font-semibold">Otra forma de comunicación</label>
+                  <Campo id="otra-forma-comunicacion" value={extra.otraForma ?? ''} maxLength={150} onChange={(event) => setExtra((actual) => ({ ...actual, otraForma: event.target.value }))} disabled={enviando} aria-invalid={Boolean(erroresCampos.otraForma)} />
+                  {erroresCampos.otraForma && <p role="alert" className="mt-1 text-sm text-error">{erroresCampos.otraForma}</p>}
+                </div>
+              )}
+              {[["comoHablarle", "¿Cómo conviene hablarle?"], ["queEvitar", "¿Qué evitar?"]].map(([nombre, etiqueta]) => (
+                <div key={nombre}>
+                  <label htmlFor={nombre} className="mb-2 block font-semibold">{etiqueta}</label>
+                  <textarea id={nombre} value={extra[nombre] ?? ''} onChange={(event) => setExtra((actual) => ({ ...actual, [nombre]: event.target.value }))} maxLength={2000} rows={3} disabled={enviando} aria-invalid={Boolean(erroresCampos[nombre])} className="w-full rounded-md border border-borde bg-superficie p-4 text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario" />
+                  {erroresCampos[nombre] && <p role="alert" className="mt-1 text-sm text-error">{erroresCampos[nombre]}</p>}
+                </div>
+              ))}
+            </div>
+          )}
+          {campos.map(({ nombre, etiqueta, opciones, tipo, maximo }) => (
             <div key={nombre}>
-              <label htmlFor={nombre} className="mb-2 block font-semibold">{etiqueta}</label>
-              <textarea id={nombre} value={extra[nombre] ?? ''} onChange={(event) => setExtra((actual) => ({ ...actual, [nombre]: event.target.value }))} maxLength={2000} rows={3} disabled={enviando} aria-invalid={Boolean(erroresCampos[nombre])} className="w-full rounded-md border border-borde bg-superficie p-4 text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario" />
-              {erroresCampos[nombre] && <p role="alert" className="mt-1 text-sm text-error">{erroresCampos[nombre]}</p>}
+              <label
+                htmlFor={`${nombre}-aporte-${seccion.tipo}`}
+                className="mb-2 block font-semibold"
+              >
+                {etiqueta}
+              </label>
+              {tipo === 'texto' ? (
+                <Campo
+                  id={`${nombre}-aporte-${seccion.tipo}`}
+                  name={nombre}
+                  value={extra[nombre] ?? ''}
+                  maxLength={maximo}
+                  onChange={(event) =>
+                    setExtra((actual) => ({
+                      ...actual,
+                      [nombre]: event.target.value,
+                    }))
+                  }
+                  disabled={enviando}
+                />
+              ) : tipo === 'fecha' ? (
+                <CampoFecha
+                  id={`${nombre}-aporte-${seccion.tipo}`}
+                  name={nombre}
+                  value={extra[nombre]}
+                  max={hoyIso()}
+                  onChange={(event) =>
+                    setExtra((actual) => ({
+                      ...actual,
+                      [nombre]: event.target.value,
+                    }))
+                  }
+                  disabled={enviando}
+                  required
+                />
+              ) : (
+                <select
+                  id={`${nombre}-aporte-${seccion.tipo}`}
+                  name={nombre}
+                  value={extra[nombre]}
+                  onChange={(event) =>
+                    setExtra((actual) => ({
+                      ...actual,
+                      [nombre]: event.target.value,
+                    }))
+                  }
+                  disabled={enviando}
+                  className="min-h-14 w-full rounded-md border border-borde bg-superficie px-4 py-3 text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario"
+                >
+                  {opciones.map(([valor, texto]) => (
+                    <option key={valor} value={valor}>
+                      {texto}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {DETALLES_OTRO[seccion.tipo]?.campo === nombre && eligioOtro(extra[nombre]) && (
+                <CampoDetalleOtro
+                  id={`${nombre}-otro-${seccion.tipo}`}
+                  valor={extra[DETALLES_OTRO[seccion.tipo].detalle]}
+                  onCambiar={(texto) => setExtra((actual) => ({ ...actual, [DETALLES_OTRO[seccion.tipo].detalle]: texto }))}
+                  disabled={enviando}
+                  error={erroresCampos[DETALLES_OTRO[seccion.tipo].detalle]}
+                />
+              )}
             </div>
           ))}
-        </div>
-      )}
-      {campos.map(({ nombre, etiqueta, opciones, tipo, maximo }) => (
-        <div key={nombre}>
-          <label
-            htmlFor={`${nombre}-aporte-${seccion.tipo}`}
-            className="mb-2 block font-semibold"
-          >
-            {etiqueta}
-          </label>
-          {tipo === 'texto' ? (
-            <Campo
-              id={`${nombre}-aporte-${seccion.tipo}`}
-              name={nombre}
-              value={extra[nombre] ?? ''}
-              maxLength={maximo}
-              onChange={(event) =>
-                setExtra((actual) => ({
-                  ...actual,
-                  [nombre]: event.target.value,
-                }))
-              }
+          {permiteAdjuntos && (
+            <AdjuntosAporte
+              proyectoId={proyectoId}
+              archivos={archivos}
+              onChange={setArchivos}
               disabled={enviando}
-            />
-          ) : tipo === 'fecha' ? (
-            <CampoFecha
-              id={`${nombre}-aporte-${seccion.tipo}`}
-              name={nombre}
-              value={extra[nombre]}
-              max={hoyIso()}
-              onChange={(event) =>
-                setExtra((actual) => ({
-                  ...actual,
-                  [nombre]: event.target.value,
-                }))
-              }
-              disabled={enviando}
-              required
-            />
-          ) : (
-            <select
-              id={`${nombre}-aporte-${seccion.tipo}`}
-              name={nombre}
-              value={extra[nombre]}
-              onChange={(event) =>
-                setExtra((actual) => ({
-                  ...actual,
-                  [nombre]: event.target.value,
-                }))
-              }
-              disabled={enviando}
-              className="min-h-14 w-full rounded-md border border-borde bg-superficie px-4 py-3 text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario"
-            >
-              {opciones.map(([valor, texto]) => (
-                <option key={valor} value={valor}>
-                  {texto}
-                </option>
-              ))}
-            </select>
-          )}
-          {DETALLES_OTRO[seccion.tipo]?.campo === nombre && eligioOtro(extra[nombre]) && (
-            <CampoDetalleOtro
-              id={`${nombre}-otro-${seccion.tipo}`}
-              valor={extra[DETALLES_OTRO[seccion.tipo].detalle]}
-              onCambiar={(texto) => setExtra((actual) => ({ ...actual, [DETALLES_OTRO[seccion.tipo].detalle]: texto }))}
-              disabled={enviando}
-              error={erroresCampos[DETALLES_OTRO[seccion.tipo].detalle]}
+              sensorial={esSensorial}
+              estrategia={esEstrategia}
+              rutina={esRutina}
             />
           )}
+          {error && (
+            <p ref={alerta} tabIndex={-1} role="alert" className="text-error">
+              {error}
+            </p>
+          )}
+          {esRutina && <p className="rounded-sm bg-agua/15 p-3 text-sm text-secundario">Tu nombre, rol o especialidad y la fecha se agregarán automáticamente al guardar.</p>}
+          <SelectorVisibilidad
+            id={`visibilidad-aporte-${seccion.tipo}`}
+            value={visibilidad}
+            onChange={(event) => setVisibilidad(event.target.value)}
+            disabled={enviando}
+          />
+
+          {erroresCampos.visibilidad && (
+            <p role="alert" className="text-sm text-error">
+              {erroresCampos.visibilidad}
+            </p>
+          )}
         </div>
-      ))}
-      {permiteAdjuntos && (
-        <AdjuntosAporte
-          proyectoId={proyectoId}
-          archivos={archivos}
-          onChange={setArchivos}
-          disabled={enviando}
-          sensorial={esSensorial}
-          estrategia={esEstrategia}
-          rutina={esRutina}
-        />
-      )}
-      {error && (
-        <p ref={alerta} tabIndex={-1} role="alert" className="text-error">
-          {error}
-        </p>
-      )}
-      {esRutina && <p className="rounded-sm bg-agua/15 p-3 text-sm text-secundario">Tu nombre, rol o especialidad y la fecha se agregarán automáticamente al guardar.</p>}
-      <PieEditorAporte tipo={seccion.tipo} visibilidad={visibilidad} onVisibilidad={(event) => setVisibilidad(event.target.value)} disabled={enviando} errorVisibilidad={erroresCampos.visibilidad} sustantivo={sustantivo} alCancelar={alCancelar} />
+      </div>
+
+      <PieEditorAporte
+        disabled={enviando}
+        sustantivo={sustantivo}
+        alCancelar={alCancelar}
+      />
     </form>
   )
 }

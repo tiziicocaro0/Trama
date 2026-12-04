@@ -1,4 +1,4 @@
-import { FilePdf, Heart, ListBullets, Plus, Sparkle, Target, X, } from '@phosphor-icons/react'
+import { FilePdf, Heart, ListBullets, Plus, Sparkle, SquaresFour, Target, X, } from '@phosphor-icons/react'
 import { Link, useParams } from 'react-router-dom'
 import { useState } from 'react'
 import Boton from '../../components/ui/Boton.jsx'
@@ -7,7 +7,6 @@ import InfoAyuda from '../../components/ui/InfoAyuda.jsx'
 import { avisar } from '../../components/avisos/avisosFlotantes.js'
 import BloquePerfil from './components/BloquePerfil.jsx'
 import BarraFiltrosAportes from '../../components/ui/BarraFiltrosAportes.jsx'
-import ChipFiltro from '../../components/ui/ChipFiltro.jsx'
 import MenuFiltro from '../../components/ui/MenuFiltro.jsx'
 import usePerfil from './hooks/usePerfil.js'
 import { coincideArea } from './especialidades.js'
@@ -23,6 +22,7 @@ import useProyectoActual from '../../hooks/useProyectoActual.js'
 import Cargando from '../../components/ui/Cargando.jsx'
 import DescargarPdfPerfil from './components/DescargarPdfPerfil.jsx'
 import ProximosEventos from './components/ProximosEventos.jsx'
+import BotonFlotante from '../../components/ui/BotonFlotante.jsx'
 
 
 export default function PerfilPage() {
@@ -151,10 +151,10 @@ export default function PerfilPage() {
       </div>
 
       {puedeCrear && (
-        <Boton onClick={alAgregar} tamano="chico" className="shrink-0">
-          <Plus size={18} aria-hidden="true" />
-          {textoBoton}
-        </Boton>
+        <BotonFlotante
+          texto={textoBoton}
+          onClick={alAgregar}
+        />
       )}
     </div>
   )
@@ -166,7 +166,6 @@ function encabezadoCompleto({
   alAgregar,
   puedeCrear,
   filtros,
-  categorias,
 }) {
   return (
     <div className="mb-5 space-y-4">
@@ -178,8 +177,6 @@ function encabezadoCompleto({
       )}
 
       {filtros}
-
-      {categorias}
     </div>
   )
 }
@@ -192,7 +189,9 @@ function encabezadoCompleto({
       <main
         id="contenido-perfil"
         tabIndex={-1}
-        className="mx-auto max-w-6xl px-4 pb-6 sm:px-8 sm:pb-10"
+        className={`mx-auto max-w-6xl px-4 sm:px-8 ${
+          seccion ? 'pb-6 md:pb-10' : 'pb-6 sm:pb-10'
+        }`}
       >
         {slug && !seccion ? (
           <div className="space-y-4">
@@ -380,6 +379,7 @@ function encabezadoCompleto({
                       )
                     }
 
+                    
                     if (item.tipo === 'COMUNICACION') {
                       return encabezadoCompleto({
                         titulo: 'Comunicación',
@@ -402,46 +402,26 @@ function encabezadoCompleto({
                             setSoloMios={setSoloMios}
                             placeholder="Buscar en comunicación…"
                             ariaBusqueda="Buscar en comunicación"
+                            selectorCategoria={
+                              <MenuFiltro
+                                etiqueta="Categoría"
+                                Icono={SquaresFour}
+                                valor={categoria}
+                                opciones={[
+                                  ['', 'Todas'],
+                                  ...CATEGORIAS_COMUNICACION,
+                                ]}
+                                onCambiar={setCategoria}
+                                mostrarEtiqueta
+                                iconos={ICONOS_COMUNICACION}
+                                tonos={TONOS_COMUNICACION}
+                              />
+                            }
                           />
-                        ),
-
-                        categorias: (
-                          <div
-                            className="flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible"
-                            aria-label="Categorías de comunicación"
-                          >
-                          <button
-                              type="button"
-                              onClick={() => setCategoria('')}
-                              aria-pressed={!categoria}
-                              className={`min-h-11 shrink-0 rounded-full border px-4 py-2 ${
-                                !categoria
-                                  ? 'border-primario bg-primario text-superficie'
-                                  : 'border-borde bg-superficie text-secundario'
-                              }`}
-                            >
-                              Todos
-                            </button>
-
-                            {CATEGORIAS_COMUNICACION.map(([valor, etiqueta]) => {
-                              const Icono = ICONOS_COMUNICACION[valor]
-                              const activa = categoria === valor
-
-                              return (
-                                <ChipFiltro
-                                  key={valor}
-                                  activo={activa}
-                                  etiqueta={etiqueta}
-                                  Icono={Icono}
-                                  tono={TONOS_COMUNICACION[valor]}
-                                  onClick={() => setCategoria(activa ? '' : valor)}
-                                />
-                              )
-                            })}
-                          </div>
                         ),
                       })
                     }
+
 
                     if (item.tipo === 'SENSORIAL') {
                       return encabezadoCompleto({
@@ -465,52 +445,35 @@ function encabezadoCompleto({
                             setSoloMios={setSoloMios}
                             placeholder="Buscar en perfil sensorial…"
                             ariaBusqueda="Buscar en perfil sensorial"
+                            selectorCategoria={
+                              <MenuFiltro
+                                etiqueta="Categoría"
+                                Icono={SquaresFour}
+                                valor={categoria}
+                                opciones={[['', 'Todas'], ...CATEGORIAS_SENSORIALES]}
+                                onCambiar={setCategoria}
+                                mostrarEtiqueta
+                                iconos={ICONOS_SENSORIALES}
+                                tonos={TONOS_SENSORIALES}
+                              />
+                            }
                             extra={
                               <MenuFiltro
                                 etiqueta="Lista"
                                 Icono={ListBullets}
                                 valor={listaSensorial}
-                                opciones={[['', 'Ambas listas'], ['AYUDA', 'Le ayuda'], ['CUESTA', 'Le cuesta']]}
+                                opciones={[
+                                  ['', 'Ambas listas'],
+                                  ['AYUDA', 'Le ayuda'],
+                                  ['CUESTA', 'Le cuesta'],
+                                ]}
                                 onCambiar={setListaSensorial}
+                                expandidoEnMobile
                               />
                             }
+                            extraActivo={Boolean(listaSensorial)}
+                            alLimpiarExtra={() => setListaSensorial('')}
                           />
-                        ),
-
-                        categorias: (
-                          <div
-                            className="flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible"
-                            aria-label="Categorías sensoriales"
-                          >
-                            <button
-                              type="button"
-                              onClick={() => setCategoria('')}
-                              aria-pressed={!categoria}
-                              className={`min-h-11 shrink-0 rounded-full border px-4 py-2 ${
-                                !categoria
-                                  ? 'border-primario bg-primario text-superficie'
-                                  : 'border-borde bg-superficie text-secundario'
-                              }`}
-                            >
-                              Todos
-                            </button>
-
-                            {CATEGORIAS_SENSORIALES.map(([valor, etiqueta]) => {
-                              const Icono = ICONOS_SENSORIALES[valor]
-                              const activa = categoria === valor
-
-                              return (
-                                <ChipFiltro
-                                  key={valor}
-                                  activo={activa}
-                                  etiqueta={etiqueta}
-                                  Icono={Icono}
-                                  tono={TONOS_SENSORIALES[valor]}
-                                  onClick={() => setCategoria(activa ? '' : valor)}
-                                />
-                              )
-                            })}
-                          </div>
                         ),
                       })
                     }
@@ -537,40 +500,39 @@ function encabezadoCompleto({
                             setSoloMios={setSoloMios}
                             placeholder="Buscar en estrategias…"
                             ariaBusqueda="Buscar en estrategias"
+                            selectorCategoria={
+                              <MenuFiltro
+                                etiqueta="Categoría"
+                                Icono={SquaresFour}
+                                valor={categoria}
+                                opciones={[
+                                  ['', 'Todas'],
+                                  ...CATEGORIAS_ESTRATEGIA.filter(([valor]) => valor !== ''),
+                                ]}
+                                onCambiar={setCategoria}
+                                mostrarEtiqueta
+                                iconos={ICONOS_ESTRATEGIA}
+                                tonos={TONOS_ESTRATEGIA}
+                              />
+                            }
                             extra={
                               <MenuFiltro
                                 etiqueta="Resultado"
                                 Icono={Target}
                                 valor={resultadoEstrategia}
-                                opciones={[['', 'Todos los resultados'], ...RESULTADOS_ESTRATEGIA]}
+                                opciones={[
+                                  ['', 'Todos los resultados'],
+                                  ...RESULTADOS_ESTRATEGIA,
+                                ]}
                                 onCambiar={setResultadoEstrategia}
+                                expandidoEnMobile
                               />
                             }
+                            extraActivo={Boolean(resultadoEstrategia)}
+                            alLimpiarExtra={() => setResultadoEstrategia('')}
                           />
                         ),
 
-                        categorias: (
-                          <div
-                            className="flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible"
-                            aria-label="Categorías de estrategias"
-                          >
-                            {CATEGORIAS_ESTRATEGIA.map(([valor, etiqueta]) => {
-                              const Icono = ICONOS_ESTRATEGIA[valor]
-                              const activa = categoria === valor
-
-                              return (
-                                <ChipFiltro
-                                  key={valor}
-                                  activo={activa}
-                                  etiqueta={etiqueta}
-                                  Icono={Icono}
-                                  tono={TONOS_ESTRATEGIA[valor]}
-                                  onClick={() => setCategoria(activa ? '' : valor)}
-                                />
-                              )
-                            })}
-                          </div>
-                        ),
                       })
                     }
 
@@ -596,43 +558,19 @@ function encabezadoCompleto({
                             setSoloMios={setSoloMios}
                             placeholder="Buscar en desregulación…"
                             ariaBusqueda="Buscar en desregulación"
+                            selectorCategoria={
+                              <MenuFiltro
+                                etiqueta="Categoría"
+                                Icono={SquaresFour}
+                                valor={categoria}
+                                opciones={[['', 'Todas'], ...CATEGORIAS_DESREGULACION]}
+                                onCambiar={setCategoria}
+                                mostrarEtiqueta
+                                iconos={ICONOS_DESREGULACION}
+                                tonos={TONOS_DESREGULACION}
+                              />
+                            }
                           />
-                        ),
-
-                        categorias: (
-                          <div
-                            className="flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible"
-                            aria-label="Categorías de desregulación"
-                          >
-                            <button
-                              type="button"
-                              onClick={() => setCategoria('')}
-                              aria-pressed={!categoria}
-                              className={`min-h-11 shrink-0 rounded-full border px-4 py-2 ${
-                                !categoria
-                                  ? 'border-primario bg-primario text-superficie'
-                                  : 'border-borde bg-superficie text-secundario'
-                              }`}
-                            >
-                              Todos
-                            </button>
-
-                            {CATEGORIAS_DESREGULACION.map(([valor, etiqueta]) => {
-                              const Icono = ICONOS_DESREGULACION[valor]
-                              const activa = categoria === valor
-
-                              return (
-                                <ChipFiltro
-                                  key={valor}
-                                  activo={activa}
-                                  etiqueta={etiqueta}
-                                  Icono={Icono}
-                                  tono={TONOS_DESREGULACION[valor]}
-                                  onClick={() => setCategoria(activa ? '' : valor)}
-                                />
-                              )
-                            })}
-                          </div>
                         ),
                       })
                     }
@@ -680,7 +618,7 @@ function encabezadoCompleto({
             {seccion && (
               <Link
                 to={`/proyectos/${id}`}
-                className="mt-6 inline-flex min-h-11 items-center rounded-sm font-semibold text-primario underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primario"
+                className="mt-3 md:mt-6 inline-flex min-h-11 items-center rounded-sm font-semibold text-primario underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primario"
               >
                 Volver al perfil
               </Link>
