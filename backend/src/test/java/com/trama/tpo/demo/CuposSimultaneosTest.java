@@ -33,6 +33,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.context.annotation.Import;
 
 import com.trama.tpo.demo.config.JwtService;
 import com.trama.tpo.demo.entity.invitacion.EstadoInvitacion;
@@ -57,6 +58,7 @@ import com.trama.tpo.demo.repository.UsuarioRepository;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@Import(PagoTestHelper.class)
 class CuposSimultaneosTest {
 
     private static final String RUTA = "/api/institucion";
@@ -69,6 +71,7 @@ class CuposSimultaneosTest {
     @Autowired private InvitacionRepository invitacionRepository;
     @Autowired private InstitucionRepository institucionRepository;
     @Autowired private PaqueteRepository paqueteRepository;
+    @Autowired private PagoTestHelper pagoTestHelper;
 
     private Usuario responsable;
     private Usuario tutora;
@@ -84,6 +87,7 @@ class CuposSimultaneosTest {
     @AfterEach
     void limpiarDatos() {
         institucionRepository.findByResponsableId(responsable.getId()).ifPresent(institucionRepository::delete);
+        pagoTestHelper.limpiarPagos(responsable.getId());
         for (Proyecto proyecto : proyectos) {
             invitacionRepository.deleteAll(invitacionRepository.findAll().stream()
                     .filter(i -> i.getProyecto().getId().equals(proyecto.getId())).toList());
@@ -160,14 +164,26 @@ class CuposSimultaneosTest {
         }
     }
 
-    private void contratar(String paquete) throws Exception {
-        UUID paqueteId = paqueteRepository.findAllByOrderByPrecioAsc().stream()
-                .filter(p -> p.getNombre().equals(paquete)).map(Paquete::getId).findFirst().orElseThrow();
-        mockMvc.perform(post(RUTA)
-                        .header("Authorization", token(responsable))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"nombre\":\"Centro Ficticio\",\"paqueteId\":\"" + paqueteId + "\"}"))
-                .andExpect(status().isCreated());
+    private void contratar(String paquete) {
+
+        Paquete paqueteSeleccionado = paqueteRepository
+                .findAllByOrderByPrecioAsc()
+                .stream()
+                .filter(p -> p.getNombre().equals(paquete))
+                .findFirst()
+                .orElseThrow();
+
+        pagoTestHelper.aprobarInstitucion(
+                responsable.getId(),
+                paqueteSeleccionado,
+                "Centro Ficticio"
+        );
+
+        assertThat(
+                institucionRepository.findByResponsableId(
+                        responsable.getId()
+                )
+        ).isPresent();
     }
 
     private void asociar(Usuario profesional) throws Exception {
