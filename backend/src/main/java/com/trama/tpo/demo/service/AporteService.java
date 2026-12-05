@@ -279,6 +279,16 @@ public class AporteService {
 
         Aporte aporte = obtenerParaEditar(proyectoId, aporteId);
 
+        // P20: la fila ya está bloqueada, así que la versión leída es la última guardada.
+        // Si la persona editó una versión vieja (otra pestaña u otro dispositivo), no se pisa.
+        if (request.version() != null && !request.version().equals(aporte.getVersion())) {
+            throw new ApiException(
+                    "EDICION_EN_CONFLICTO",
+                    "Este aporte cambió desde que lo abriste. Recargá para ver la última versión y volvé a intentar",
+                    HttpStatus.CONFLICT
+            );
+        }
+
         if (Boolean.TRUE.equals(aporte.getArchivado())) {
             throw new ApiException(
                     "APORTE_ARCHIVADO",
@@ -521,7 +531,8 @@ public class AporteService {
                 revisionPendiente,
                 revisionPendienteId,
                 aporte.getAutor().getFotoRuta() != null,
-                comentarios.getOrDefault(aporte.getId(), 0)
+                comentarios.getOrDefault(aporte.getId(), 0),
+                aporte.getVersion()
         );
     }
 

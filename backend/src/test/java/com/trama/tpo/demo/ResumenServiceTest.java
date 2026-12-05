@@ -111,7 +111,10 @@ class ResumenServiceTest {
                 false,
 
                 // 6.2: sin comentarios.
-                0
+                0,
+
+                // P20: versión guardada (no importa para el resumen).
+                0L
         );
 }
 }
