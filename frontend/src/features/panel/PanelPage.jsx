@@ -3,17 +3,14 @@ import { MagnifyingGlass } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
 import Boton from '../../components/ui/Boton.jsx'
 import Campo from '../../components/ui/Campo.jsx'
-import InicioSidebar from '../inicio/InicioSidebar.jsx'
 import TarjetaPanelNino from './components/TarjetaPanelNino.jsx'
 import usePanel from './hooks/usePanel.js'
-import useAuth from '../../hooks/useAuth.js'
 
 /**
  * 7.1: Panel de profesionales.
  * Permite ver todos los niños asignados con sus novedades semanales, estado freemium y acceso en 1 toque.
  */
 export default function PanelPage() {
-  const { cerrarSesion } = useAuth()
   const { ninos, error, noAutorizado, cargando, reintentar } = usePanel()
   const [busqueda, setBusqueda] = useState('')
 
@@ -25,11 +22,10 @@ export default function PanelPage() {
     ) ?? []
 
   return (
-    <div className="min-h-svh bg-fondo text-texto lg:flex">
+    <div className="min-h-svh bg-fondo text-texto">
       <a href="#contenido-panel" className="skip-link">
         Saltar al contenido
       </a>
-      <InicioSidebar cerrarSesion={cerrarSesion} />
       <main
         id="contenido-panel"
         tabIndex={-1}

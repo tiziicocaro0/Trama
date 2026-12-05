@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AuthContext from '../auth/AuthContext.js'
 import InicioPage from './InicioPage.jsx'
@@ -8,6 +8,7 @@ import { obtenerMisProyectos } from '../../api/proyectos.js'
 import { listarEventos } from '../../api/eventos.js'
 import { hoyIso } from '../../utils/fechas.js'
 import { sumarDias } from '../calendario/utils/periodo.js'
+import LayoutGlobal from '../../components/layout/LayoutGlobal.jsx'
 
 vi.mock('../calendario/CalendarioUsuarioPage.jsx', () => ({ default: () => <section><h2>Calendario</h2><p>Agenda del usuario autenticado</p></section> }))
 vi.mock('../../api/proyectos.js', () => ({ obtenerMisProyectos: vi.fn() }))
@@ -44,13 +45,19 @@ beforeEach(() => {
 
 function abrir(ruta = '/inicio') {
   const cerrarSesion = vi.fn()
+
   render(
     <MemoryRouter initialEntries={[ruta]}>
       <AuthContext.Provider value={{ usuario, cerrarSesion }}>
-        <InicioPage />
+        <Routes>
+          <Route element={<LayoutGlobal />}>
+            <Route path="/inicio" element={<InicioPage />} />
+          </Route>
+        </Routes>
       </AuthContext.Provider>
     </MemoryRouter>,
   )
+
   return { cerrarSesion }
 }
 
@@ -139,7 +146,7 @@ describe('Inicio de TRAMA', () => {
     abrir()
     const nav = screen.getByRole('navigation', { name: 'Navegación principal' })
     expect(
-      within(nav).getByRole('link', { name: 'Acompañamientos' }),
+      within(nav).getByRole('link', { name: 'Inicio', exact: true }),
     ).toHaveAttribute('aria-current', 'page')
     within(nav).getByRole('link', { name: 'Calendario' }).focus()
     await user.keyboard('{Enter}')
@@ -194,32 +201,37 @@ describe('Inicio de TRAMA', () => {
     ).toHaveAttribute('href', '/acompanamientos')
   })
 
-  it('en el celular el menú se abre con la hamburguesa y se cierra con la X, Escape o al elegir', async () => {
+  it('permite acceder al calendario desde la barra inferior sin hamburguesa', async () => {
     const user = userEvent.setup()
     abrir()
-    const hamburguesa = screen.getByRole('button', { name: 'Abrir menú' })
-    const menu = document.getElementById('menu-principal')
-    expect(hamburguesa).toHaveAttribute('aria-controls', 'menu-principal')
-    expect(hamburguesa).toHaveAttribute('aria-expanded', 'false')
-    expect(menu).toHaveClass('hidden')
 
-    await user.click(hamburguesa)
-    expect(hamburguesa).toHaveAttribute('aria-expanded', 'true')
-    expect(menu).not.toHaveClass('hidden')
-    expect(screen.getByRole('button', { name: 'Cerrar menú' })).toHaveFocus()
-    await user.click(screen.getByRole('button', { name: 'Cerrar menú' }))
-    expect(menu).toHaveClass('hidden')
-    expect(hamburguesa).toHaveFocus()
+    expect(
+      screen.queryByRole('button', { name: 'Abrir menú' }),
+    ).not.toBeInTheDocument()
 
-    await user.click(hamburguesa)
-    await user.keyboard('{Escape}')
-    expect(menu).toHaveClass('hidden')
-    expect(hamburguesa).toHaveFocus()
+    const nav = screen.getByRole('navigation', {
+      name: 'Navegación principal móvil',
+    })
 
-    await user.click(hamburguesa)
-    await user.click(within(menu).getByRole('link', { name: 'Calendario' }))
-    expect(menu).toHaveClass('hidden')
-    expect(screen.getByText('Agenda del usuario autenticado')).toBeInTheDocument()
+    expect(
+      within(nav).getByRole('link', { name: 'Inicio' }),
+    ).toHaveAttribute('aria-current', 'page')
+
+    await user.click(
+      within(nav).getByRole('link', { name: 'Calendario' }),
+    )
+
+    expect(
+      screen.getByText('Agenda del usuario autenticado'),
+    ).toBeInTheDocument()
+
+    expect(
+      within(nav).getByRole('link', { name: 'Calendario' }),
+    ).toHaveAttribute('aria-current', 'page')
+
+    expect(
+      within(nav).getAllByRole('link', { current: 'page' }),
+    ).toHaveLength(1)
   })
 
   it('reutiliza el cierre de sesión desde el único botón del sidebar', async () => {
