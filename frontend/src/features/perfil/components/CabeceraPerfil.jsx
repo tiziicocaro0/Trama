@@ -1,6 +1,6 @@
 import { ArrowLeft } from '@phosphor-icons/react'
 import { useCallback, useContext, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 import AuthContext from '../../auth/AuthContext.js'
 import { calcularEdad } from '../perfil.js'
 import AvisoPlanGratuito from '../../plan/AvisoPlanGratuito.jsx'
@@ -19,6 +19,7 @@ export default function CabeceraPerfil({ proyecto, seccion, puedeEditarFoto = fa
   // El buscador y los datos rápidos no pueden estar abiertos al mismo tiempo.
   const [buscando, setBuscando] = useState(false)
   const [datosAbiertos, setDatosAbiertos] = useState(false)
+  const { sidebarEnTransicion = false } = useOutletContext() ?? {}
 
   const alCambiarDatos = useCallback((abierto) => {
     setDatosAbiertos(abierto)
@@ -39,7 +40,7 @@ export default function CabeceraPerfil({ proyecto, seccion, puedeEditarFoto = fa
   // 7.0: en la vista simple no van las pestañas ni el buscador, solo los botones grandes
   const vistaSimple = Boolean(useContext(AuthContext)?.usuario?.vistaSimple)
   return (
-    <header className="mb-6">
+    <header className="@container/perfil mb-6">
       <Link
         to={seccion ? `/proyectos/${proyecto.id}` : '/acompanamientos'}
         className="mb-2 inline-flex min-h-11 items-center gap-2 rounded-md text-sm text-secundario hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primario print:hidden"
@@ -47,31 +48,67 @@ export default function CabeceraPerfil({ proyecto, seccion, puedeEditarFoto = fa
         <ArrowLeft size={18} aria-hidden="true" className="text-primario" />
         {seccion ? `Volver al perfil de ${proyecto.nombre}` : 'Volver a acompañamientos'}
       </Link>
-      <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div className="flex min-w-0 grow basis-auto items-center gap-4 md:flex-none">
-          <FotoNinoCabecera proyecto={proyecto} editable={puedeEditarFoto} onCambio={onCambioFoto} />
+      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3 @3xl/perfil:flex-nowrap">
+
+        {/* Foto, nombre y edad */}
+        <div className="flex min-w-0 flex-1 items-center gap-4 @3xl/perfil:flex-none">
+          <FotoNinoCabecera
+            proyecto={proyecto}
+            editable={puedeEditarFoto}
+            onCambio={onCambioFoto}
+          />
+
           <div className="min-w-0">
             <h1 className="break-words font-display text-h1 leading-tight text-secundario">
               {proyecto.nombre}
             </h1>
+
             <p className="text-sm text-texto-suave">
-              {edad === null ? 'Edad no disponible' : `${edad} ${edad === 1 ? 'año' : 'años'}`}
-              <span className="sr-only">{`. Perfil del niño${seccion ? `, ${seccion.titulo}` : ''}`}</span>
+              {edad === null
+                ? 'Edad no disponible'
+                : `${edad} ${edad === 1 ? 'año' : 'años'}`}
+
+              <span className="sr-only">
+                {`. Perfil del niño${seccion ? `, ${seccion.titulo}` : ''}`}
+              </span>
             </p>
           </div>
         </div>
-        <div aria-hidden="true" className="hidden h-14 w-px bg-borde md:block" />
-          <div className="order-last min-w-0 max-w-full basis-full md:order-none md:basis-auto">
-            <DesplegableHorizontal texto="Ver datos" abierto={datosAbiertos} alCambiar={alCambiarDatos}>
-              <DatosRapidosNino
-                proyecto={proyecto}
-                compacto={false}
-              />
-            </DesplegableHorizontal>
-          </div>
+
+        {/* Línea divisoria */}
+        <div
+          aria-hidden="true"
+          className="hidden h-14 w-px shrink-0 bg-borde @3xl/perfil:block"
+        />
+
+        {/* Datos rápidos */}
+        <div className="order-last min-w-0 max-w-full basis-full @3xl/perfil:order-none @3xl/perfil:basis-auto">
+          <DesplegableHorizontal
+            texto="Ver datos"
+            abierto={datosAbiertos}
+            alCambiar={alCambiarDatos}
+            enTransicion={sidebarEnTransicion}
+          >
+            <DatosRapidosNino
+              proyecto={proyecto}
+              compacto={false}
+            />
+          </DesplegableHorizontal>
+        </div>
+
+        {/* Buscador */}
         {!vistaSimple && (
-          <div className={`flex justify-end md:order-last ${buscando ? 'basis-full sm:basis-auto' : ''}`}>
-            <BuscadorPerfil key={proyecto.id} proyectoId={proyecto.id} abierto={buscando} alCambiar={alCambiarBuscador} />
+          <div
+            className={`ml-auto flex min-w-0 shrink-0 justify-end
+              @3xl/perfil:ml-0 @3xl/perfil:order-last
+              ${buscando ? 'basis-full sm:basis-auto' : ''}`}
+          >
+            <BuscadorPerfil
+              key={proyecto.id}
+              proyectoId={proyecto.id}
+              abierto={buscando}
+              alCambiar={alCambiarBuscador}
+            />
           </div>
         )}
       </div>

@@ -75,4 +75,70 @@ describe('Perfil del niño con cabecera fija', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
     expect(await screen.findByRole('heading', { name: 'Pepe', level: 1 })).toBeInTheDocument()
   })
+
+  it('mantiene abiertos los datos rápidos al contraer y expandir el sidebar', async () => {
+    const user = userEvent.setup()
+    abrir()
+
+    await screen.findByRole('heading', {
+      name: 'Pepe',
+      level: 1,
+    })
+
+    await user.click(
+      screen.getByRole('button', { name: 'Ver datos' }),
+    )
+
+    const botonDatos = screen.getByRole('button', {
+      name: 'Ocultar: Ver datos',
+    })
+
+    expect(botonDatos).toHaveAttribute('aria-expanded', 'true')
+
+    await user.click(
+      screen.getByRole('button', { name: 'Contraer menú' }),
+    )
+
+    expect(botonDatos).toHaveAttribute('aria-expanded', 'true')
+
+    await user.click(
+      screen.getByRole('button', { name: 'Expandir menú' }),
+    )
+
+    expect(botonDatos).toHaveAttribute('aria-expanded', 'true')
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Ocultar: Ver datos',
+      }),
+    ).toBe(botonDatos)
+  })
+
+  it('no abre los datos rápidos al contraer o expandir el sidebar', async () => {
+    const user = userEvent.setup()
+    abrir()
+
+    await screen.findByRole('heading', {
+      name: 'Pepe',
+      level: 1,
+    })
+
+    const botonDatos = screen.getByRole('button', {
+      name: 'Ver datos',
+    })
+
+    expect(botonDatos).toHaveAttribute('aria-expanded', 'false')
+
+    await user.click(
+      screen.getByRole('button', { name: 'Contraer menú' }),
+    )
+
+    expect(botonDatos).toHaveAttribute('aria-expanded', 'false')
+
+    await user.click(
+      screen.getByRole('button', { name: 'Expandir menú' }),
+    )
+
+    expect(botonDatos).toHaveAttribute('aria-expanded', 'false')
+  })
 })
