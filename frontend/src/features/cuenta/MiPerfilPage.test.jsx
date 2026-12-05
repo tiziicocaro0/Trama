@@ -37,14 +37,26 @@ const profesional = {
   matricula: 'MN 45.123',
 }
 
-function abrir(usuario, confirmarSesion = vi.fn().mockResolvedValue(usuario)) {
+function abrir(
+  usuario,
+  confirmarSesion = vi.fn().mockResolvedValue(usuario),
+  cerrarSesion = vi.fn(),
+) {
   render(
     <MemoryRouter initialEntries={['/perfil']}>
-      <AuthContext.Provider value={{ usuario, estado: 'autenticado', confirmarSesion }}>
+      <AuthContext.Provider
+        value={{
+          usuario,
+          estado: 'autenticado',
+          confirmarSesion,
+          cerrarSesion,
+        }}
+      >
         <AppRoutes />
       </AuthContext.Provider>
     </MemoryRouter>,
   )
+
   return confirmarSesion
 }
 
@@ -234,5 +246,25 @@ describe('Mi perfil', () => {
       'No pudimos guardar tus datos. Intentá nuevamente.',
     )
     expect(screen.getByRole('form', { name: 'Editar mis datos' })).toBeInTheDocument()
+  })
+
+  it('permite cerrar sesión desde el contenido de Mi perfil en mobile', async () => {
+    const user = userEvent.setup()
+    const cerrarSesion = vi.fn()
+
+    abrir(profesional, vi.fn(), cerrarSesion)
+
+    const contenido = screen.getByRole('main')
+
+    const boton = within(contenido).getByRole('button', {
+      name: 'Cerrar sesión',
+    })
+
+    expect(boton).toHaveAttribute('type', 'button')
+
+    await user.click(boton)
+
+    expect(cerrarSesion).toHaveBeenCalledTimes(1)
+    expect(cerrarSesion).toHaveBeenCalledWith()
   })
 })

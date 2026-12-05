@@ -3,8 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import Boton from '../../components/ui/Boton.jsx'
 import CampoFormulario from '../../components/ui/CampoFormulario.jsx'
 import CasillaOvillo from '../../components/ui/CasillaOvillo.jsx'
-import InicioSidebar from '../inicio/InicioSidebar.jsx'
-import useAuth from '../../hooks/useAuth.js'
 import { crearProyecto } from '../../api/proyectos.js'
 import { calcularEdad } from '../perfil/perfil.js'
 import CampoDatoNino from '../perfil/components/CampoDatoNino.jsx'
@@ -40,7 +38,6 @@ const campos = [
 ]
 
 export default function NuevoAcompanamientoPage() {
-  const { cerrarSesion } = useAuth()
   const navegar = useNavigate()
   const [valores, setValores] = useState({
     nombre: '',
@@ -110,11 +107,10 @@ export default function NuevoAcompanamientoPage() {
   }
 
   return (
-    <div className="min-h-svh bg-fondo text-texto lg:flex">
+    <div className="min-h-svh bg-fondo text-texto">
       <a href="#contenido-nuevo-acompanamiento" className="skip-link">
         Saltar al contenido
       </a>
-      <InicioSidebar cerrarSesion={cerrarSesion} />
       <main
         id="contenido-nuevo-acompanamiento"
         tabIndex={-1}

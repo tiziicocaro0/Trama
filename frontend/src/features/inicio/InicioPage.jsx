@@ -1,24 +1,22 @@
 import { useSearchParams } from 'react-router-dom'
 import useAuth from '../../hooks/useAuth.js'
-import InicioSidebar from './InicioSidebar.jsx'
 import { Acompanamientos, Eventos } from './InicioSecciones.jsx'
 import HiloInicio from './HiloInicio.jsx'
 import useResumenInicio from './useResumenInicio.js'
 import CalendarioUsuarioPage from '../calendario/CalendarioUsuarioPage.jsx'
 
 export default function InicioPage() {
-  const { usuario, cerrarSesion } = useAuth()
+  const { usuario } = useAuth()
   const [params] = useSearchParams()
   const seleccion = params.get('seccion')
   // Con el calendario abierto, el resumen no hace falta.
   const resumen = useResumenInicio(seleccion !== 'calendario')
 
   return (
-    <div className="min-h-svh bg-bienvenida-papel text-texto lg:flex">
+    <div className="min-h-svh bg-bienvenida-papel text-texto">
       <a href="#contenido-inicio" className="skip-link">
         Saltar al contenido
       </a>
-      <InicioSidebar cerrarSesion={cerrarSesion} />
       <main
         id="contenido-inicio"
         tabIndex={-1}

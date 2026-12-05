@@ -56,7 +56,10 @@ describe('Recorrido Dashboard → Acompañamientos → Perfil', () => {
     async (entrada) => {
       const user = userEvent.setup()
       abrir('/inicio')
-      await user.click(screen.getByRole('link', { name: entrada, exact: true }))
+      const enlace = entrada === 'Acompañamientos' ? within(
+        screen.getByRole('navigation', {name: 'Navegación principal',}),).getByRole('link', {name: entrada,exact: true,}): screen.getByRole('link', {name: entrada,exact: true,})
+
+      await user.click(enlace)
       expect(
         await screen.findByRole('heading', { name: 'Luz ficticia' }),
       ).toBeInTheDocument()
