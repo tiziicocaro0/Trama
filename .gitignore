@@ -16,3 +16,14 @@ backend/uploads/
 
 # Backups cifrados de la base y los archivos (0.3)
 backups/
+
+# Produccion: certificados, claves y secretos privados
+.env.*
+!.env.example
+!.env.prod.example
+deploy/private/
+openbao/tls/
+*.key
+*.pem
+*.p12
+*.pfx
