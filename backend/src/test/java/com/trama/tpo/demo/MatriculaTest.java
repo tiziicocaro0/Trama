@@ -2,6 +2,8 @@ package com.trama.tpo.demo;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import java.time.Instant;
@@ -159,6 +161,30 @@ class MatriculaTest {
         mvc.perform(get("/api/proyectos/" + proyecto.getId() + "/miembros").header("Authorization", token(tutora)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.rol == 'SALUD')].matricula").value("MN 45.123"));
+    }
+
+    // P24: la matrícula vive solo en la cuenta. Antes la red mostraba primero una copia vieja
+    // guardada en la membresía, así que un cambio en Mi perfil no llegaba a la red.
+    @Test
+    void siLaCambiaEnMiPerfilLaRedVeLaNueva() throws Exception {
+        Usuario tutora = usuario(TipoCuenta.FAMILIA, null);
+        Usuario psicologa = usuario(TipoCuenta.PROFESIONAL, "MN 45.123");
+        Proyecto proyecto = proyectos.save(Proyecto.builder().nombre("Luz").apellido("Ejemplo")
+                .fechaNacimiento(LocalDate.of(2018, 5, 12)).escuela("Escuela ficticia").grado("2.º grado")
+                .consentimientoFecha(Instant.now()).build());
+        membresias.save(Membresia.builder().proyecto(proyecto).usuario(tutora)
+                .rol(Rol.TUTOR).esAdmin(true).build());
+        membresias.save(Membresia.builder().proyecto(proyecto).usuario(psicologa)
+                .rol(Rol.SALUD).esAdmin(false).build());
+        String red = "/api/proyectos/" + proyecto.getId() + "/miembros";
+
+        cambiarMatricula(psicologa, "{\"matricula\":\"MP 778\"}", 200);
+        mvc.perform(get(red).header("Authorization", token(tutora)))
+                .andExpect(jsonPath("$[?(@.rol == 'SALUD')].matricula").value("MP 778"));
+
+        cambiarMatricula(psicologa, "{\"matricula\":\"\"}", 200);
+        mvc.perform(get(red).header("Authorization", token(tutora)))
+                .andExpect(jsonPath("$[?(@.rol == 'SALUD')].matricula").value(contains(nullValue())));
     }
 
     // ---- Comprobante opcional de la matrícula ----

@@ -45,10 +45,8 @@ public class MiembroResponse {
                 .rol(membresia.getRol())
                 .esAdmin(membresia.getEsAdmin())
                 .especialidades(items)
-                // La de la cuenta del profesional; la de la membresía queda por compatibilidad.
-                .matricula(membresia.getMatricula() != null
-                        ? membresia.getMatricula()
-                        : membresia.getUsuario().getMatricula())
+                // P24: la matrícula es de la persona (Mi perfil), la misma en todos sus niños
+                .matricula(membresia.getUsuario().getMatricula())
                 .tieneComprobanteMatricula(membresia.getUsuario().getMatriculaComprobanteRuta() != null)
                 .tieneFoto(membresia.getUsuario().getFotoRuta() != null)
                 .fechaAlta(membresia.getFechaAlta())

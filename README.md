@@ -366,7 +366,7 @@ Hacer un backup (MySQL y OpenBao tienen que estar levantados):
 docker compose --profile backup run --rm backup
 ```
 
-Queda en `backups/trama-AAAAMMDD-HHMMSS.tar.gz.gpg`, carpeta ignorada por git.
+Queda en `backups/trama-AAAAMMDD-HHMMSS.tar.gz.gpg`, carpeta ignorada por git. Se guardan solo los últimos 7 (`BACKUPS_A_MANTENER` en el `.env`): después de cada backup exitoso se borran los más viejos. Si `BACKUP_COPIA_DIR` apunta a otro disco o a una carpeta sincronizada fuera del servidor, cada backup se copia también ahí y se rota igual. Como van cifrados, se pueden guardar en cualquier lado.
 
 Restaurar en una base de **prueba** (`trama_restaurada`), sin tocar los datos reales:
 
@@ -378,6 +378,8 @@ docker compose --profile backup run --rm --entrypoint sh backup \
 Para restaurar sobre la base y los archivos **reales**, agregar `--sobrescribir-real` al final.
 
 ⚠️ Guardar las claves **fuera** de los backups: sin `TRAMA_BACKUP_KEY` el backup no se puede abrir, y sin `TRAMA_CRYPTO_KEY` los campos sensibles de la base restaurada no se pueden leer.
+
+**Disco lleno.** Si el disco se llena, MySQL deja de guardar y TRAMA no se recupera sola. Los logs de Docker rotan solos (5 archivos de 10 MB por servicio) y MySQL guarda 7 días de binlogs. En el servidor, `scripts/alerta-disco.sh` revisa el disco de Docker y el de `backups/` y, si alguno pasa el 80 %, manda un mail a `ALERTA_DISCO_EMAIL` (del `.env`) con el SMTP de TRAMA. Se programa con cron, por ejemplo cada hora: `0 * * * * sh /ruta/a/trama/scripts/alerta-disco.sh >> /var/log/trama-disco.log 2>&1`.
 
 ### 8. Actualizar los contenedores
 
@@ -391,7 +393,7 @@ Los contenedores se recrean con la configuración nueva y los datos de los volú
 
 ### 9. OpenBao (claves de cifrado)
 
-OpenBao es el KMS de TRAMA: guarda `TRAMA_CRYPTO_KEY` y `TRAMA_BACKUP_KEY` y se las entrega al backend en Docker y al backup. Cómo está armado y cómo funciona: [docs/plan-openbao.md](docs/plan-openbao.md).
+OpenBao es el KMS de TRAMA: guarda `TRAMA_CRYPTO_KEY`, `TRAMA_BACKUP_KEY`, `JWT_SECRET` y la contraseña del correo, y se los entrega al backend en Docker y al backup. Cómo está armado y cómo funciona: [docs/plan-openbao.md](docs/plan-openbao.md).
 
 **La primera vez** (una sola vez por entorno):
 
@@ -409,6 +411,15 @@ sh openbao/abrir.sh
 ```
 
 También renueva el token del backend por 32 días. El backend arranca solo cuando OpenBao queda abierto.
+
+**Si ya tenías OpenBao de antes, o si cambiás `JWT_SECRET` o `SPRING_MAIL_PASSWORD` en el `.env`** (P21):
+
+```bash
+sh openbao/actualizar-secretos.sh
+docker compose --profile app up -d --force-recreate backend
+```
+
+Nunca toca `TRAMA_CRYPTO_KEY` ni `TRAMA_BACKUP_KEY`.
 
 **Si `abrir.sh` avisa que el token venció** (pasó más de un mes sin abrirlo):
 

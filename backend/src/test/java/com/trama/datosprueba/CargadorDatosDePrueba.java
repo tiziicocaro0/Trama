@@ -170,12 +170,12 @@ public class CargadorDatosDePrueba implements CommandLineRunner {
                 .consentimientoFecha(Instant.now())
                 .build());
 
-        crearMembresia(laura, valen, Rol.TUTOR, true, null, null);
-        crearMembresia(pablo, valen, Rol.TUTOR, true, null, null);
-        crearMembresia(elena, valen, Rol.FAMILIAR, false, null, null);
-        crearMembresia(maria, valen, Rol.EDUCACION, false, Especialidad.DOCENTE_PRIMARIO, null);
-        crearMembresia(diego, valen, Rol.SALUD, false, Especialidad.PSICOLOGIA, "MN 12345");
-        crearMembresia(sofia, valen, Rol.SALUD, false, Especialidad.TERAPIA_OCUPACIONAL, "MN 67890");
+        crearMembresia(laura, valen, Rol.TUTOR, true, null);
+        crearMembresia(pablo, valen, Rol.TUTOR, true, null);
+        crearMembresia(elena, valen, Rol.FAMILIAR, false, null);
+        crearMembresia(maria, valen, Rol.EDUCACION, false, Especialidad.DOCENTE_PRIMARIO);
+        crearMembresia(diego, valen, Rol.SALUD, false, Especialidad.PSICOLOGIA);
+        crearMembresia(sofia, valen, Rol.SALUD, false, Especialidad.TERAPIA_OCUPACIONAL);
 
         new AportesDeValen(this, valen.getId(), laura, pablo, elena, maria, diego, sofia).cargar();
         new EventosDeValen(this, valen.getId(), laura, pablo, elena, maria, diego, sofia).cargar();
@@ -332,13 +332,12 @@ public class CargadorDatosDePrueba implements CommandLineRunner {
     }
 
     private void crearMembresia(Usuario usuario, Proyecto proyecto, Rol rol, boolean esAdmin,
-            Especialidad especialidad, String matricula) {
+            Especialidad especialidad) {
         Membresia membresia = membresiaRepository.save(Membresia.builder()
                 .usuario(usuario)
                 .proyecto(proyecto)
                 .rol(rol)
                 .esAdmin(esAdmin)
-                .matricula(matricula)
                 .build());
         // Si tiene especialidad, agregar a la tabla de especialidades
         if (especialidad != null) {

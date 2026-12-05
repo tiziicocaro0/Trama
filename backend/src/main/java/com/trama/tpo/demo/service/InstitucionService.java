@@ -5,9 +5,16 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.trama.tpo.demo.entity.dto.AsociarProfesionalRequest;
 import com.trama.tpo.demo.entity.dto.ContratarPaqueteRequest;
@@ -36,12 +43,16 @@ import com.trama.tpo.demo.repository.UsuarioRepository;
 @Service
 public class InstitucionService {
 
+    private static final Logger log = LoggerFactory.getLogger(InstitucionService.class);
+
     private final InstitucionRepository institucionRepository;
     private final PaqueteRepository paqueteRepository;
     private final LicenciaProfesionalRepository licenciaRepository;
     private final UsuarioRepository usuarioRepository;
     private final UsuarioActual usuarioActual;
     private final NotificacionService notificacionService;
+    // P20: cada revisión de cupos después de aceptar una invitación va en su propia transacción
+    private final TransactionTemplate transaccionNueva;
 
     public InstitucionService(
             InstitucionRepository institucionRepository,
@@ -49,13 +60,16 @@ public class InstitucionService {
             LicenciaProfesionalRepository licenciaRepository,
             UsuarioRepository usuarioRepository,
             UsuarioActual usuarioActual,
-            NotificacionService notificacionService) {
+            NotificacionService notificacionService,
+            PlatformTransactionManager transactionManager) {
         this.institucionRepository = institucionRepository;
         this.paqueteRepository = paqueteRepository;
         this.licenciaRepository = licenciaRepository;
         this.usuarioRepository = usuarioRepository;
         this.usuarioActual = usuarioActual;
         this.notificacionService = notificacionService;
+        this.transaccionNueva = new TransactionTemplate(transactionManager);
+        this.transaccionNueva.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
     @Transactional(readOnly = true)
@@ -143,7 +157,10 @@ public class InstitucionService {
 
     @Transactional
     public InstitucionResponse asociar(AsociarProfesionalRequest request) {
-        Institucion institucion = miInstitucion();
+        // P20: primera lectura y con bloqueo, para que dos altas a la vez se cuenten en orden
+        Institucion institucion = institucionRepository.findByResponsableIdParaActualizar(usuarioActual.obtenerId())
+                .orElseThrow(() -> new ApiException("SIN_INSTITUCION",
+                        "No sos responsable de ninguna institución", HttpStatus.NOT_FOUND));
         String email = request.email().trim().toLowerCase(Locale.ROOT);
 
         Usuario profesional = usuarioRepository.findByEmail(email)
@@ -179,10 +196,34 @@ public class InstitucionService {
 
     // 9.3: un profesional con licencia sumó un niño (aceptó una invitación): se revisan los
     // cupos de cada institución que lo cubre.
-    @Transactional
+    // P20: se revisa cuando la aceptación ya quedó guardada, cada institución en una transacción
+    // nueva que empieza bloqueándola. Así cuenta también las altas que llegaron a la vez.
     public void revisarCuposDe(UUID profesionalId) {
-        licenciaRepository.vigentesDe(profesionalId, LocalDate.now())
-                .forEach(licencia -> revisarCupos(licencia.getInstitucion()));
+        List<UUID> instituciones = licenciaRepository.vigentesDe(profesionalId, LocalDate.now()).stream()
+                .map(licencia -> licencia.getInstitucion().getId())
+                .distinct()
+                .toList();
+        // La invitación ya está aceptada: si la revisión falla, queda en el log y no se le
+        // devuelve un error a quien aceptó. La próxima alta de esa institución la vuelve a revisar.
+        Runnable revisar = () -> instituciones.forEach(id -> {
+            try {
+                transaccionNueva.executeWithoutResult(estado ->
+                        institucionRepository.findByIdParaActualizar(id).ifPresent(this::revisarCupos));
+            } catch (RuntimeException e) {
+                log.error("No se pudieron revisar los cupos de la institución {}", id, e);
+            }
+        });
+
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    revisar.run();
+                }
+            });
+        } else {
+            revisar.run();
+        }
     }
 
     // 9.3: si se supera el cupo de niños o de profesionales, la institución pasa sola al

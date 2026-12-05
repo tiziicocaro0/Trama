@@ -1,7 +1,16 @@
+# Rotación de los logs de Docker (P3): cada servicio guarda como máximo 5 archivos de 10 MB.
+# Sin esto crecen sin límite y, con el disco lleno, TRAMA se cae entera.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   mysql:
     image: mysql:8.0
     container_name: trama-mysql
+    logging: *logging
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: trama
@@ -12,8 +21,11 @@ services:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_0900_ai_ci
       - --default-time-zone=+00:00
+      # Binlogs (P3): 7 días, igual que los 7 backups que se guardan. Por defecto son 30 y llenan el disco.
+      - --binlog-expire-logs-seconds=604800
     ports:
-      - "3307:3306"
+      # Solo en esta máquina (P5): Docker se saltea el firewall, así que en un VPS quedaría abierto a internet
+      - "127.0.0.1:3307:3306"
     volumes:
       - trama-mysql-data:/var/lib/mysql
       - ./bd/init:/docker-entrypoint-initdb.d
@@ -30,6 +42,7 @@ services:
       context: ./backend
     image: trama-backend:local
     container_name: trama-backend
+    logging: *logging
     restart: unless-stopped
     depends_on:
       mysql:
@@ -41,8 +54,8 @@ services:
       DB_URL: jdbc:mysql://mysql:3306/trama
       DB_USERNAME: trama
       DB_PASSWORD: ${MYSQL_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET}
-      # KMS (0.3): TRAMA_CRYPTO_KEY ya no viene del .env, el backend la pide a OpenBao.
+      # KMS (0.3 y P21): TRAMA_CRYPTO_KEY, JWT_SECRET y SPRING_MAIL_PASSWORD no vienen del .env,
+      # el backend las pide a OpenBao. Si estuvieran acá, Spring las usaría antes que las de OpenBao.
       OPENBAO_URI: http://openbao:8200
       OPENBAO_TOKEN: ${OPENBAO_TOKEN}
       SERVER_PORT: 8080
@@ -54,7 +67,6 @@ services:
       SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-}
       SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-587}
       SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
-      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
       SPRING_MAIL_SMTP_AUTH: ${SPRING_MAIL_SMTP_AUTH:-false}
       SPRING_MAIL_SMTP_STARTTLS: ${SPRING_MAIL_SMTP_STARTTLS:-false}
 
@@ -65,11 +77,13 @@ services:
       - trama-uploads:/app/uploads
 
     ports:
-      - "4002:8080"
+      # Solo en esta máquina (P5): Docker se saltea el firewall, así que en un VPS quedaría abierto a internet
+      - "127.0.0.1:4002:8080"
   # Servidor de correo local para desarrollo
   mailpit:
     image: axllent/mailpit:latest
     container_name: trama-mailpit
+    logging: *logging
     profiles: ["mail"]
     restart: unless-stopped
     ports:
@@ -80,6 +94,7 @@ services:
   backup:
     image: mysql:8.0
     profiles: ["backup"]
+    logging: *logging
     depends_on:
       mysql:
         condition: service_healthy
@@ -91,15 +106,21 @@ services:
       # KMS (0.3): la clave de los backups se pide a OpenBao.
       OPENBAO_URI: http://openbao:8200
       OPENBAO_TOKEN: ${OPENBAO_TOKEN}
+      # P4: cuántos backups se guardan y, si está en el .env, dónde va la copia fuera del servidor
+      BACKUPS_A_MANTENER: ${BACKUPS_A_MANTENER:-7}
+      BACKUP_COPIA: ${BACKUP_COPIA_DIR:-}
     volumes:
       - ./backup:/scripts:ro
       - ./backups:/backups
+      # Sin BACKUP_COPIA_DIR se monta una carpeta vacía dentro de backups/ y no se usa
+      - ${BACKUP_COPIA_DIR:-./backups/.sin-copia}:/copia
       - trama-uploads:/uploads
     entrypoint: ["sh", "/scripts/backup.sh"]
   # KMS de TRAMA (0.3): guarda TRAMA_CRYPTO_KEY y TRAMA_BACKUP_KEY. Ver docs/plan-openbao.md.
   openbao:
     image: openbao/openbao:2.7.2
     container_name: trama-openbao
+    logging: *logging
     profiles: ["app", "backup"]
     restart: unless-stopped
     # La imagen ya agrega -config=/openbao/config al arrancar en modo servidor.
@@ -129,6 +150,7 @@ services:
       context: ./backend
     image: trama-backend:local
     container_name: trama-backend-demo
+    logging: *logging
     restart: unless-stopped
     depends_on:
       mysql:
@@ -161,6 +183,7 @@ services:
       context: ./frontend
     image: trama-frontend:local
     container_name: trama-frontend-demo
+    logging: *logging
     restart: unless-stopped
     environment:
       # Back en Docker (por defecto) o el de Windows con mvnw:
@@ -172,6 +195,7 @@ services:
     image: ngrok/ngrok:latest
     profiles: ["demo"]
     container_name: trama-ngrok
+    logging: *logging
     restart: unless-stopped
     depends_on:
       - frontend-demo

@@ -5,6 +5,8 @@
 #   docker compose --profile backup run --rm backup
 #
 # Deja el resultado en backups/trama-AAAAMMDD-HHMMSS.tar.gz.gpg (en la raíz del repo).
+# Guarda solo los últimos 7 (BACKUPS_A_MANTENER) y, si BACKUP_COPIA_DIR está en el .env,
+# copia cada backup también ahí: otro disco o una carpeta sincronizada fuera del servidor (P4).
 set -eu
 
 : "${MYSQL_PASSWORD:?Falta MYSQL_PASSWORD}"
@@ -42,3 +44,32 @@ tar -czf - -C "$TMP" base.sql uploads \
 
 ARCHIVOS=$(find "$TMP/uploads" -type f | wc -l)
 echo "Backup listo: backups/$(basename "$DESTINO") ($ARCHIVOS archivos adjuntos)"
+
+# Rotación (P4): cada backup copia todos los adjuntos, así que sin borrar los viejos el disco
+# se llena. Solo se toca después de un backup exitoso, y solo los trama-*.tar.gz.gpg (no las
+# carpetas restauracion-* de restaurar.sh). El nombre lleva la fecha: ordenarlo es ordenar por fecha.
+MANTENER="${BACKUPS_A_MANTENER:-7}"
+case "$MANTENER" in ''|*[!0-9]*|0) echo "BACKUPS_A_MANTENER tiene que ser un número mayor que 0" >&2; exit 1 ;; esac
+
+rotar() {
+    ls "$1"/trama-*.tar.gz.gpg 2>/dev/null | sort -r | tail -n +"$((MANTENER + 1))" \
+        | while read -r VIEJO; do
+            rm -f "$VIEJO"
+            echo "Borrado por antiguo: $VIEJO"
+        done
+}
+rotar /backups
+
+# Copia fuera del servidor (P4). Si falla, el backup local ya quedó: se avisa con error
+# para que cron lo registre.
+if [ -n "${BACKUP_COPIA:-}" ]; then
+    COPIA="/copia/$(basename "$DESTINO")"
+    if cp "$DESTINO" /copia/ \
+            && [ "$(sha256sum < "$DESTINO")" = "$(sha256sum < "$COPIA")" ]; then
+        echo "Copia lista en $BACKUP_COPIA"
+        rotar /copia
+    else
+        echo "No se pudo copiar el backup a $BACKUP_COPIA. ¿Está montado ese disco?" >&2
+        exit 1
+    fi
+fi

@@ -83,4 +83,10 @@ public class Aporte {
     @UpdateTimestamp
     @Column(name = "actualizado_en", nullable = false)
     private Instant actualizadoEn;
+
+    // P20: sube en cada cambio. Al editar, el front puede mandar la versión que tenía abierta:
+    // si otra pestaña o dispositivo ya guardó, se responde 409 en lugar de pisar el cambio.
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
 }

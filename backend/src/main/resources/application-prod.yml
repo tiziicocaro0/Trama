@@ -7,6 +7,11 @@ spring:
   jpa:
     show-sql: false
 
+  # P21: la contraseña del correo también viene de OpenBao (secret/trama). JWT_SECRET no necesita
+  # nada acá: JwtService usa ${JWT_SECRET} y Spring la encuentra en lo que leyó de OpenBao.
+  mail:
+    password: ${SPRING_MAIL_PASSWORD:}
+
   # KMS (0.3): las claves de cifrado vienen de OpenBao (secret/trama), no de variables de entorno.
   config:
     import: vault://secret/trama
