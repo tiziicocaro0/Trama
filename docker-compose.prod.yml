@@ -109,6 +109,30 @@ services:
     networks:
       - web
 
+  backup:
+    image: mysql:8.0
+    profiles: ["backup"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      openbao:
+        condition: service_healthy
+    environment:
+      MYSQL_PASSWORD: ${PROD_MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${PROD_MYSQL_ROOT_PASSWORD}
+      OPENBAO_URI: https://openbao:8200
+      OPENBAO_TOKEN: ${PROD_BACKUP_TOKEN:-}
+      OPENBAO_BACKUP_PATH: secret/data/backups
+      CURL_CA_BUNDLE: /certs/ca.crt
+    volumes:
+      - ./backup:/scripts:ro
+      - ./backups:/backups
+      - uploads_data:/uploads:ro
+      - ./deploy/private/openbao/ca.crt:/certs/ca.crt:ro
+    networks:
+      - private
+    entrypoint: ["sh", "/scripts/backup.sh"]
+
 networks:
   private:
     internal: true
