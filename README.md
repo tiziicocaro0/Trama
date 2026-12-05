@@ -366,7 +366,7 @@ Hacer un backup (MySQL y OpenBao tienen que estar levantados):
 docker compose --profile backup run --rm backup
 ```
 
-Queda en `backups/trama-AAAAMMDD-HHMMSS.tar.gz.gpg`, carpeta ignorada por git.
+Queda en `backups/trama-AAAAMMDD-HHMMSS.tar.gz.gpg`, carpeta ignorada por git. Se guardan solo los últimos 7 (`BACKUPS_A_MANTENER` en el `.env`): después de cada backup exitoso se borran los más viejos. Si `BACKUP_COPIA_DIR` apunta a otro disco o a una carpeta sincronizada fuera del servidor, cada backup se copia también ahí y se rota igual. Como van cifrados, se pueden guardar en cualquier lado.
 
 Restaurar en una base de **prueba** (`trama_restaurada`), sin tocar los datos reales:
 
