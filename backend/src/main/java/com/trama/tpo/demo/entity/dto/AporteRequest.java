@@ -26,7 +26,11 @@ public record AporteRequest(
 
         Visibilidad visibilidad,
 
-        List<UUID> archivoIds
+        List<UUID> archivoIds,
+
+        // P20: opcional, solo al editar. La versión del aporte que la persona tenía abierta:
+        // si no coincide con la guardada, alguien ya lo cambió y se responde 409.
+        Long version
 ) {
 
     public AporteRequest(
@@ -35,6 +39,16 @@ public record AporteRequest(
             String contenido,
             String datos,
             Visibilidad visibilidad) {
-        this(tipo, titulo, contenido, datos, visibilidad, null);
+        this(tipo, titulo, contenido, datos, visibilidad, null, null);
+    }
+
+    public AporteRequest(
+            TipoAporte tipo,
+            String titulo,
+            String contenido,
+            String datos,
+            Visibilidad visibilidad,
+            List<UUID> archivoIds) {
+        this(tipo, titulo, contenido, datos, visibilidad, archivoIds, null);
     }
 }

@@ -3,11 +3,11 @@ import { Link } from 'react-router-dom'
 import { PencilSimple, UserCircle } from '@phosphor-icons/react'
 import useAuth from '../../hooks/useAuth.js'
 import SeccionMatricula from './SeccionMatricula.jsx'
+import SeccionVistaSimple from './SeccionVistaSimple.jsx'
 import FormularioMisDatos from './FormularioMisDatos.jsx'
 import { subirFotoUsuario } from '../../api/fotos.js'
 import EditorFoto from '../../components/ui/EditorFoto.jsx'
 import useFotoUsuario from './useFotoUsuario.js'
-import InicioSidebar from '../inicio/InicioSidebar.jsx'
 import { nombreTipoCuenta } from '../auth/registro/tipoCuenta.js'
 import { nombreEspecialidad } from '../perfil/especialidades.js'
 
@@ -52,11 +52,10 @@ export default function MiPerfilPage() {
   ]
 
   return (
-    <div className="min-h-svh bg-fondo text-texto lg:flex">
+    <div className="min-h-svh bg-fondo text-texto">
       <a href="#contenido-mi-perfil" className="skip-link">
         Saltar al contenido
       </a>
-      <InicioSidebar cerrarSesion={cerrarSesion} />
       <main
         id="contenido-mi-perfil"
         tabIndex={-1}
@@ -135,6 +134,8 @@ export default function MiPerfilPage() {
             <SeccionMatricula usuario={usuario} onCambio={() => confirmarSesion?.().catch(() => {})} />
           )}
 
+          <SeccionVistaSimple usuario={usuario} onCambio={() => confirmarSesion?.().catch(() => {})} />
+
           <nav aria-label="Más opciones de tu cuenta" className="flex flex-wrap gap-x-6 gap-y-2">
             <Link to="/cuenta/notificaciones" className="font-semibold text-primario underline">
               Avisos por mail
@@ -143,6 +144,22 @@ export default function MiPerfilPage() {
               Mi plan
             </Link>
           </nav>
+          <div className="flex justify-center pt-4 lg:hidden">
+            <button
+              type="button"
+              aria-label="Cerrar sesión"
+              onClick={() => cerrarSesion()}
+              className="h-12 w-48 cursor-pointer rounded-md bg-decoracion/80 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primario motion-reduce:transition-none"
+            >
+              <img
+                src="/assets/branding/cerrar sesion.png"
+                alt=""
+                width="2172"
+                height="724"
+                className="block h-full w-full object-contain"
+              />
+            </button>
+          </div>
         </div>
       </main>
     </div>

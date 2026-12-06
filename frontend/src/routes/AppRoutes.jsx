@@ -16,8 +16,12 @@ import NuevoAcompanamientoPage from '../features/acompanamientos/NuevoAcompanami
 import MiPerfilPage from '../features/cuenta/MiPerfilPage.jsx'
 import RedPage from '../features/perfil/RedPage.jsx'
 import DatosPersonalesPage from '../features/perfil/DatosPersonalesPage.jsx'
+import BusquedaPage from '../features/perfil/BusquedaPage.jsx'
+import RecursosPage from '../features/perfil/RecursosPage.jsx'
 import ConoceloPage from '../features/perfil/ConoceloPage.jsx'
 import BitacoraPage from '../features/bitacora/BitacoraPage.jsx'
+import EnCasaPage from '../features/perfil/EnCasaPage.jsx'
+import { PortadaSegunVista } from '../features/perfil/PortadaSimple.jsx'
 import CalendarioPage from '../features/calendario/CalendarioPage.jsx'
 import VistaDiaPage from '../features/calendario/VistaDiaPage.jsx'
 import PlanPage from '../features/plan/PlanPage.jsx'
@@ -25,9 +29,7 @@ import PreferenciasNotificacionesPage from '../features/notificaciones/Preferenc
 import InstitucionPage from '../features/institucion/InstitucionPage.jsx'
 import AceptarInvitacionPage from '../features/invitaciones/AceptarInvitacionPage.jsx'
 import VerificarEmailPage from '../features/auth/verificar/VerificarEmailPage.jsx'
-import { Layout } from '../components/layout/Layout.jsx'
-import { ConBarraIconos } from '../components/layout/BarraIconos.jsx'
-import { Tarjeta } from '../components/ui/Tarjeta.jsx'
+import LayoutGlobal from '../components/layout/LayoutGlobal.jsx'
 import { Componentes } from '../pages/Componentes.jsx'
 
 const titles = {
@@ -40,17 +42,12 @@ const titles = {
   '/acompanamientos': 'Acompañamientos',
   '/panel': 'Panel de profesionales',
   '/acompanamientos/nuevo': 'Nuevo acompañamiento',
-  '/recursos': 'Recursos',
   '/calendario': 'Calendario',
   '/perfil': 'Mi perfil',
   '/cuenta/plan': 'Mi plan',
   '/cuenta/notificaciones': 'Notificaciones',
   '/institucion': 'Institución',
   '/componentes': 'Componentes',
-}
-
-function Proximamente({ titulo }) {
-  return <Tarjeta titulo={titulo}>Próximamente</Tarjeta>
 }
 
 export default function AppRoutes() {
@@ -64,7 +61,10 @@ export default function AppRoutes() {
       red: 'Red',
       miembros: 'Red',
       'datos-personales': 'Datos personales',
+      recursos: 'Recursos',
+      buscar: 'Buscar en el perfil',
       notas: 'Notas',
+      'en-casa': 'En casa',
       bitacora: 'Bitácora',
       calendario: 'Calendario',
       hoy: 'Mostrarle el día',
@@ -78,7 +78,8 @@ export default function AppRoutes() {
         : null
     const invitacion = pathname.startsWith('/invitaciones/') ? 'Invitación' : null
     document.title = `TRAMA · ${titles[pathname] ?? tituloPerfil ?? invitacion ?? 'Página no encontrada'}`
-    document.querySelector('main')?.focus()
+    // El foco va al contenido (lectores de pantalla) sin mover la página
+    document.querySelector('main')?.focus({ preventScroll: true })
   }, [pathname])
 
   return (
@@ -131,89 +132,36 @@ export default function AppRoutes() {
           </Acceso>
         }
       />
+      {/* Pantallas privadas con navegación global compartida */}
       <Route
-        path="/inicio"
         element={
           <Acceso privado>
-            <InicioPage />
-          </Acceso>
-        }
-      />
-      <Route
-        path="/acompanamientos"
-        element={
-          <Acceso privado>
-            <AcompanamientosPage />
-          </Acceso>
-        }
-      />
-      <Route
-        path="/panel"
-        element={
-          <Acceso privado>
-            <PanelPage />
-          </Acceso>
-        }
-      />
-      <Route
-        path="/acompanamientos/nuevo"
-        element={
-          <Acceso privado>
-            <NuevoAcompanamientoPage />
-          </Acceso>
-        }
-      />
-      <Route
-        path="/cuenta/plan"
-        element={
-          <Acceso privado>
-            <PlanPage />
-          </Acceso>
-        }
-      />
-      <Route
-        path="/perfil"
-        element={
-          <Acceso privado>
-            <MiPerfilPage />
-          </Acceso>
-        }
-      />
-      <Route
-        path="/cuenta/notificaciones"
-        element={
-          <Acceso privado>
-            <PreferenciasNotificacionesPage />
-          </Acceso>
-        }
-      />
-      <Route
-        path="/institucion"
-        element={
-          <Acceso privado>
-            <InstitucionPage />
-          </Acceso>
-        }
-      />
-      {/* Perfil del niño: PerfilLayout carga el proyecto una vez y deja fija la cabecera;
-          al cambiar de sección solo se cambia el contenido de abajo. */}
-      <Route
-        path="/proyectos/:id"
-        element={
-          <Acceso privado>
-            <ConBarraIconos>
-              <PerfilLayout />
-            </ConBarraIconos>
+            <LayoutGlobal />
           </Acceso>
         }
       >
-        <Route index element={<PerfilPage />} />
-        <Route path="conocelo" element={<ConoceloPage />} />
-        <Route path="red" element={<RedPage />} />
-        <Route path="datos-personales" element={<DatosPersonalesPage />} />
-        <Route path="bitacora" element={<BitacoraPage />} />
-        <Route path="calendario" element={<CalendarioPage />} />
-        <Route path=":seccion" element={<PerfilPage />} />
+        <Route path="/inicio" element={<InicioPage />} />
+        <Route path="/acompanamientos" element={<AcompanamientosPage />} />
+        <Route path="/panel" element={<PanelPage />} />
+        <Route path="/acompanamientos/nuevo" element={<NuevoAcompanamientoPage />} />
+        <Route path="/cuenta/plan" element={<PlanPage />} />
+        <Route path="/perfil" element={<MiPerfilPage />} />
+        <Route path="/cuenta/notificaciones" element={<PreferenciasNotificacionesPage />} />
+        <Route path="/institucion" element={<InstitucionPage />} />
+
+        {/* Perfil del niño: conserva su cabecera y sus secciones */}
+        <Route path="/proyectos/:id" element={<PerfilLayout />}>
+          <Route index element={<PortadaSegunVista />} />
+          <Route path="conocelo" element={<ConoceloPage />} />
+          <Route path="red" element={<RedPage />} />
+          <Route path="datos-personales" element={<DatosPersonalesPage />} />
+          <Route path="recursos" element={<RecursosPage />} />
+          <Route path="buscar" element={<BusquedaPage />} />
+          <Route path="bitacora" element={<BitacoraPage />} />
+          <Route path="en-casa" element={<EnCasaPage />} />
+          <Route path="calendario" element={<CalendarioPage />} />
+          <Route path=":seccion" element={<PerfilPage />} />
+        </Route>
       </Route>
       {/* "Mostrarle el día" es a pantalla completa: sin cabecera ni barra */}
       <Route
@@ -231,10 +179,15 @@ export default function AppRoutes() {
         element={<Navigate to="/acompanamientos/nuevo" replace />}
       />
       {import.meta.env.DEV && <Route path="/componentes" element={<Componentes />} />}
-      <Route element={<Acceso privado><Layout /></Acceso>}>
-        <Route path="/recursos" element={<Proximamente titulo="Recursos" />} />
-        <Route path="/calendario" element={<CalendarioPage />} />
-      </Route>
+      {/* Compatibilidad con la antigua ruta del calendario */}
+      <Route
+        path="/calendario"
+        element={
+          <Acceso privado>
+            <Navigate to="/inicio?seccion=calendario" replace />
+          </Acceso>
+        }
+      />
       <Route
         path="*"
         element={<PaginaTemporal title="Página no encontrada" />}

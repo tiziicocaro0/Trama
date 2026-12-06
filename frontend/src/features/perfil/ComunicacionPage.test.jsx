@@ -1,10 +1,16 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AppRoutes from '../../routes/AppRoutes.jsx'
 import AuthContext from '../auth/AuthContext.js'
 import cliente from '../../api/cliente.js'
+
+// Las acciones de una tarjeta (editar, archivar, historial) están en sus tres puntitos
+async function abrirOpciones(titulo) {
+  const boton = await screen.findByRole('button', { name: `Más opciones: ${titulo}` })
+  if (boton.getAttribute('aria-expanded') !== 'true') await userEvent.click(boton)
+}
 
 vi.mock('../../api/cliente.js', () => ({ default: { defaults: { baseURL: '/api' }, get: vi.fn(), post: vi.fn(), put: vi.fn() } }))
 
@@ -36,12 +42,19 @@ describe('Comunicación', () => {
   it('carga la ruta, filtra datos reales y muestra autor y fecha', async () => {
     abrir()
     expect(await screen.findByRole('heading', { name: 'Usa imágenes' })).toBeInTheDocument()
-    expect(screen.getByText(/Cargado por: Persona ficticia/)).toBeInTheDocument()
+    expect(screen.getByText(/Persona ficticia/)).toBeInTheDocument()
     expect(screen.getByText(/Frases cortas/)).toBeInTheDocument()
     await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar en comunicación' }), 'sin coincidencias')
     expect(screen.queryByRole('heading', { name: 'Usa imágenes' })).not.toBeInTheDocument()
     await userEvent.clear(screen.getByRole('searchbox', { name: 'Buscar en comunicación' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Comprensión' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: /^Categoría/ })
+    )
+
+    await userEvent.click(
+      within(screen.getByRole('group', { name: 'Categoría' }))
+        .getByRole('button', { name: 'Comprensión', exact: true })
+    )
     expect(screen.queryByRole('heading', { name: 'Usa imágenes' })).not.toBeInTheDocument()
   })
 
@@ -54,11 +67,13 @@ describe('Comunicación', () => {
     await userEvent.click(within(formulario).getByRole('button', { name: 'Guardar aporte' }))
     expect(screen.getByText('Contanos cuál es la otra forma.')).toBeInTheDocument()
     expect(cliente.post).not.toHaveBeenCalled()
-    await userEvent.click(within(formulario).getByRole('radio', { name: 'Expresión' }))
+    await userEvent.click(within(formulario).getByRole('button', {name: 'Seleccioná una categoría',}))
+    await userEvent.click(within(formulario).getByRole('button', {name: 'Expresión',exact: true,}))
     await userEvent.click(within(formulario).getByRole('checkbox', { name: 'Verbal' }))
     await userEvent.type(within(formulario).getByRole('textbox', { name: 'Otra forma de comunicación' }), 'Tablero')
     await userEvent.type(within(formulario).getByRole('textbox', { name: '¿Cómo conviene hablarle?' }), 'Con calma')
     await userEvent.type(within(formulario).getByRole('textbox', { name: '¿Qué evitar?' }), 'Apurarlo')
+    await userEvent.type(within(formulario).getByRole('textbox', { name: 'Descripción' }), 'Usa un tablero')
     await userEvent.click(within(formulario).getByRole('button', { name: 'Guardar aporte' }))
     expect(cliente.post).toHaveBeenCalledWith(`/proyectos/${id}/aportes`, expect.objectContaining({ datos: expect.stringContaining('"OTRA"') }))
     expect(await screen.findByRole('heading', { name: 'Nuevo aporte' })).toBeInTheDocument()
@@ -66,15 +81,19 @@ describe('Comunicación', () => {
 
   it('edita, archiva y consulta historial real', async () => {
     abrir()
+    await abrirOpciones('Usa imágenes')
     await userEvent.click(await screen.findByRole('button', { name: 'Editar aporte: Usa imágenes' }))
     const formulario = screen.getByRole('form', { name: 'Editar aporte en Comunicación' })
     await userEvent.clear(within(formulario).getByRole('textbox', { name: '¿Qué evitar?' }))
     await userEvent.type(within(formulario).getByRole('textbox', { name: '¿Qué evitar?' }), 'Gritar')
     await userEvent.click(within(formulario).getByRole('button', { name: 'Guardar aporte' }))
     expect(cliente.put).toHaveBeenCalledWith(`/proyectos/${id}/aportes/a1`, expect.any(Object))
+    await waitFor(() => {expect(formulario).not.toBeInTheDocument()})
+    await abrirOpciones('Usa imágenes')
     await userEvent.click(await screen.findByRole('button', { name: 'Ver historial del aporte: Usa imágenes' }))
     expect(await screen.findByRole('list', { name: 'Versiones del aporte' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar modal' }))
+    await abrirOpciones('Usa imágenes')
     await userEvent.click(screen.getByRole('button', { name: 'Archivar aporte: Usa imágenes' }))
     expect(cliente.post).toHaveBeenCalledWith(`/proyectos/${id}/aportes/a1/archivar`)
   })

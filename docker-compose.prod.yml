@@ -1,0 +1,144 @@
+name: trama-prod
+
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: trama
+      MYSQL_USER: trama
+      MYSQL_PASSWORD: ${PROD_MYSQL_PASSWORD:?Falta PROD_MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${PROD_MYSQL_ROOT_PASSWORD:?Falta PROD_MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - private
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -u trama -p\"$${MYSQL_PASSWORD}\" trama -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  openbao:
+    image: openbao/openbao:2.7.2
+    restart: unless-stopped
+    command: ["server"]
+    cap_add:
+      - IPC_LOCK
+    environment:
+      BAO_ADDR: https://openbao:8200
+      BAO_CACERT: /openbao/tls/ca.crt
+    volumes:
+      - ./openbao/config.prod.hcl:/openbao/config/config.hcl:ro
+      - ./deploy/private/openbao:/openbao/tls:ro
+      - openbao_data:/openbao/file
+    networks:
+      - private
+    healthcheck:
+      test: ["CMD-SHELL", "bao status >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+    image: trama-backend:prod
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      openbao:
+        condition: service_healthy
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - ': "$${OPENBAO_TOKEN:?Falta OPENBAO_TOKEN}"; exec java -jar /app/app.jar'
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: "8080"
+      DB_URL: jdbc:mysql://mysql:3306/trama
+      DB_USERNAME: trama
+      DB_PASSWORD: ${PROD_MYSQL_PASSWORD:?Falta PROD_MYSQL_PASSWORD}
+      JWT_SECRET: ${PROD_JWT_SECRET:?Falta PROD_JWT_SECRET}
+      OPENBAO_URI: https://openbao:8200
+      OPENBAO_TOKEN: ${PROD_OPENBAO_TOKEN:-}
+      SPRING_CLOUD_VAULT_SSL_TRUST_STORE: file:/app/certs/openbao-truststore.p12
+      SPRING_CLOUD_VAULT_SSL_TRUST_STORE_TYPE: PKCS12
+      SPRING_CLOUD_VAULT_SSL_TRUST_STORE_PASSWORD: ${PROD_OPENBAO_TRUSTSTORE_PASSWORD:?Falta PROD_OPENBAO_TRUSTSTORE_PASSWORD}
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      UPLOADS_DIR: /app/uploads
+      APP_URL: ${PROD_APP_URL:?Falta PROD_APP_URL}
+      INVITACION_URL_BASE: ${PROD_INVITACION_URL_BASE:?Falta PROD_INVITACION_URL_BASE}
+      MAIL_FROM: ${PROD_MAIL_FROM:-}
+      SPRING_MAIL_HOST: ${PROD_SPRING_MAIL_HOST:-}
+      SPRING_MAIL_PORT: ${PROD_SPRING_MAIL_PORT:-587}
+      SPRING_MAIL_USERNAME: ${PROD_SPRING_MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${PROD_SPRING_MAIL_PASSWORD:-}
+      SPRING_MAIL_SMTP_AUTH: ${PROD_SPRING_MAIL_SMTP_AUTH:-true}
+      SPRING_MAIL_SMTP_STARTTLS: ${PROD_SPRING_MAIL_SMTP_STARTTLS:-true}
+    volumes:
+      - uploads_data:/app/uploads
+      - ./deploy/private/openbao/truststore.p12:/app/certs/openbao-truststore.p12:ro
+    networks:
+      - private
+      - web
+
+  frontend:
+    build:
+      context: ./frontend
+    image: trama-frontend:prod
+    restart: unless-stopped
+    environment:
+      DEMO_BACKEND_URL: http://backend:8080
+    networks:
+      - web
+
+  proxy:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    depends_on:
+      - frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx.prod.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/private/https:/etc/nginx/tls:ro
+    networks:
+      - web
+
+  backup:
+    image: mysql:8.0
+    profiles: ["backup"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      openbao:
+        condition: service_healthy
+    environment:
+      MYSQL_PASSWORD: ${PROD_MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${PROD_MYSQL_ROOT_PASSWORD}
+      OPENBAO_URI: https://openbao:8200
+      OPENBAO_TOKEN: ${PROD_BACKUP_TOKEN:-}
+      OPENBAO_BACKUP_PATH: secret/data/backups
+      CURL_CA_BUNDLE: /certs/ca.crt
+    volumes:
+      - ./backup:/scripts:ro
+      - ./backups:/backups
+      - uploads_data:/uploads:ro
+      - ./deploy/private/openbao/ca.crt:/certs/ca.crt:ro
+    networks:
+      - private
+    entrypoint: ["sh", "/scripts/backup.sh"]
+
+networks:
+  private:
+    internal: true
+  web:
+
+volumes:
+  mysql_data:
+  uploads_data:
+  openbao_data:

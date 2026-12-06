@@ -28,12 +28,20 @@ public interface LicenciaProfesionalRepository extends JpaRepository<LicenciaPro
 
     Optional<LicenciaProfesional> findByIdAndInstitucionId(UUID id, UUID institucionId);
 
-    /** Licencia vigente del profesional (para PlanService y la página Mi plan). */
-    @Query("""
-            select l from LicenciaProfesional l join fetch l.institucion
-            where l.usuario.id = :usuarioId and (l.hasta is null or l.hasta >= :hoy)
-            """)
-    List<LicenciaProfesional> vigentesDe(@Param("usuarioId") UUID usuarioId, @Param("hoy") LocalDate hoy);
+    /** Licencias vigentes de instituciones con cobertura activa. */
+        @Query("""
+                select l from LicenciaProfesional l
+                join fetch l.institucion i
+                where l.usuario.id = :usuarioId
+                and l.desde <= :hoy
+                and (l.hasta is null or l.hasta >= :hoy)
+                and (i.desde is null or i.desde <= :hoy)
+                and (i.hasta is null or i.hasta >= :hoy)
+                """)
+        List<LicenciaProfesional> vigentesDe(
+                @Param("usuarioId") UUID usuarioId,
+                @Param("hoy") LocalDate hoy
+        );
 
     @Query("""
             select count(l) from LicenciaProfesional l

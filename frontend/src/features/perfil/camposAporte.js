@@ -1,6 +1,6 @@
 import { TIPOS_NOTA } from './perfil.js'
 import { hoyIso } from '../../utils/fechas.js'
-import { Ear, Eye, Footprints, ForkKnife, Hand, HandHeart, HandPalm, Image, ListNumbers, MoonStars, PauseCircle, PersonSimple, PersonSimpleRun, PersonSimpleWalk, Shower, SlidersHorizontal, Sparkle, SquaresFour, TShirt, Toilet, ChatCircle, HandPointing, Hourglass, UsersThree, WaveSine } from '@phosphor-icons/react'
+import { Ear, FirstAidKit, GraduationCap, House, MapPin, MapTrifold, SoccerBall, Eye, Footprints, ForkKnife, Hand, HandHeart, HandPalm, Image, ListNumbers, MoonStars, PauseCircle, PersonSimple, PersonSimpleRun, PersonSimpleWalk, Shower, SlidersHorizontal, Sparkle, SquaresFour, TShirt, Toilet, ChatCircle, HandPointing, Hourglass, UsersThree, WaveSine, Backpack, GameController, ArrowsLeftRight } from '@phosphor-icons/react'
 
 export const textosPorTipo = {
   COMUNICACION: {
@@ -53,7 +53,7 @@ export const textosPorTipo = {
     introduccion:
       'Compartí una observación concreta, con palabras cotidianas y sin diagnósticos.',
     aclaracion:
-      'La descripción y el archivo son opcionales.',
+      'El archivo es opcional.',
   },
 }
 
@@ -131,11 +131,6 @@ export const TONOS_DESREGULACION = {
   EVITAR: 'bg-miel/20 text-miel',
 }
 
-export const HOVER_CRUZ_DESREGULACION = {
-  SENALES: 'hover:bg-agua/30',
-  AYUDA: 'hover:bg-secundario/20',
-  EVITAR: 'hover:bg-miel/30',
-}
 
 export function validarCamposSensoriales(extra, titulo) {
   return {
@@ -181,9 +176,41 @@ export const CATEGORIAS_RUTINA = [
   ['USO_BANO', 'Uso del baño'],
   ['SUENO_DESCANSO', 'Sueño y descanso'],
   ['MOVILIDAD_AUTONOMIA', 'Movilidad y autonomía'],
+  ['ORGANIZACION_PREPARACION', 'Organización y preparación'],
+  ['TAREAS_HOGAR', 'Tareas del hogar'],
+  ['ACTIVIDADES_ESCOLARES', 'Actividades escolares'],
+  ['JUEGO_TIEMPO_LIBRE', 'Juego y tiempo libre'],
+  ['TRANSICIONES', 'Transiciones'],
+  ['OTRAS_RUTINAS', 'Otras rutinas'],
 ]
-export const ICONOS_RUTINA = { ALIMENTACION: ForkKnife, HIGIENE_CUIDADO_PERSONAL: Shower, VESTIDO: TShirt, USO_BANO: Toilet, SUENO_DESCANSO: MoonStars, MOVILIDAD_AUTONOMIA: PersonSimpleWalk }
-export const TONOS_RUTINA = { ALIMENTACION: 'bg-miel/20 text-secundario', HIGIENE_CUIDADO_PERSONAL: 'bg-agua/20 text-secundario', VESTIDO: 'bg-primario/15 text-primario', USO_BANO: 'bg-miel/15 text-secundario', SUENO_DESCANSO: 'bg-agua/15 text-secundario', MOVILIDAD_AUTONOMIA: 'bg-secundario/15 text-secundario' }
+export const ICONOS_RUTINA = {
+  ALIMENTACION: ForkKnife,
+  HIGIENE_CUIDADO_PERSONAL: Shower,
+  VESTIDO: TShirt,
+  USO_BANO: Toilet,
+  SUENO_DESCANSO: MoonStars,
+  MOVILIDAD_AUTONOMIA: PersonSimpleWalk,
+  ORGANIZACION_PREPARACION: Backpack,
+  TAREAS_HOGAR: House,
+  ACTIVIDADES_ESCOLARES: GraduationCap,
+  JUEGO_TIEMPO_LIBRE: GameController,
+  TRANSICIONES: ArrowsLeftRight,
+  OTRAS_RUTINAS: SquaresFour,
+}
+export const TONOS_RUTINA = {
+  ALIMENTACION: 'bg-miel/20 text-secundario',
+  HIGIENE_CUIDADO_PERSONAL: 'bg-agua/20 text-secundario',
+  VESTIDO: 'bg-primario/15 text-primario',
+  USO_BANO: 'bg-miel/15 text-secundario',
+  SUENO_DESCANSO: 'bg-agua/15 text-secundario',
+  MOVILIDAD_AUTONOMIA: 'bg-secundario/15 text-secundario',
+  ORGANIZACION_PREPARACION: 'bg-miel/20 text-secundario',
+  TAREAS_HOGAR: 'bg-agua/20 text-secundario',
+  ACTIVIDADES_ESCOLARES: 'bg-primario/15 text-primario',
+  JUEGO_TIEMPO_LIBRE: 'bg-miel/15 text-secundario',
+  TRANSICIONES: 'bg-agua/15 text-secundario',
+  OTRAS_RUTINAS: 'bg-secundario/15 text-secundario',
+}
 export const CONTEXTOS_RUTINA = [
   ['CASA', 'Casa'], ['ESCUELA', 'Escuela'], ['CONSULTORIO', 'Consultorio'],
   ['DISTINTOS_CONTEXTOS', 'En distintos contextos'], ['OTRO', 'Otro'],
@@ -204,9 +231,7 @@ export function etiquetaCategoriaRutina(datos) {
 
 export function validarCamposRutina(extra, titulo, contenido, visibilidad) {
   return {
-    ...(!(CATEGORIAS_RUTINA.some(([valor]) => valor === extra.categoria) || extra.categoria === CATEGORIA_RUTINA_PERSONALIZADA) ? { categoria: 'Elegí una actividad o escribí una categoría.' } : {}),
-    ...(extra.categoria === CATEGORIA_RUTINA_PERSONALIZADA && !extra.categoriaNombre?.trim() ? { categoriaNombre: 'Escribí el nombre de la categoría.' } : {}),
-    ...(extra.categoria === CATEGORIA_RUTINA_PERSONALIZADA && extra.categoriaNombre?.trim().length > 60 ? { categoriaNombre: 'Usá hasta 60 caracteres.' } : {}),
+    ...(!CATEGORIAS_RUTINA.some(([valor]) => valor === extra.categoria)  ? { categoria: 'Elegí una categoría.' } : {}),
     ...(!titulo.trim() ? { titulo: 'Escribí un título para el aporte.' } : {}),
     ...(!contenido.trim() ? { contenido: 'Contá brevemente cómo realiza la actividad.' } : {}),
     ...(!['TODOS', 'PROFESIONALES', 'SOLO_TUTORES'].includes(visibilidad) ? { visibilidad: 'Elegí quién puede ver este aporte.' } : {}),
@@ -315,4 +340,42 @@ export function datosSinVacios(datos) {
       .map(([clave, valor]) => [clave, typeof valor === 'string' ? valor.trim() : valor])
       .filter(([, valor]) => valor !== ''),
   )
+}
+
+// Al elegir «Otro» se puede escribir cuál, así no queda solo "Otro" (campo del back terminado en Otro/Otra).
+// Es opcional: Fortalezas e Intereses arrancan en «Otro» para no frenar la carga.
+export const LARGO_DETALLE_OTRO = 60
+export const DETALLES_OTRO = {
+  FORTALEZA: { campo: 'contexto', detalle: 'contextoOtro' },
+  INTERES: { campo: 'categoria', detalle: 'categoriaOtra' },
+  SENSORIAL: { campo: 'contexto', detalle: 'contextoOtro' },
+  ESTRATEGIA: { campo: 'contextos', detalle: 'contextoOtro' },
+  RUTINA: { campo: 'contextos', detalle: 'contextoOtro' },
+}
+
+export function eligioOtro(valor) {
+  return Array.isArray(valor) ? valor.includes('OTRO') : valor === 'OTRO'
+}
+
+// Si ya no está elegido «Otro», el detalle no se guarda
+export function sinDetalleSobrante(tipo, extra) {
+  const regla = DETALLES_OTRO[tipo]
+  if (!regla || eligioOtro(extra[regla.campo])) return extra
+  return { ...extra, [regla.detalle]: '' }
+}
+
+// Para mostrar: en «Otro» va lo que escribió la persona
+export function etiquetaOpcion(opciones, valor, detalle) {
+  if (valor === 'OTRO' && typeof detalle === 'string' && detalle.trim()) return detalle.trim()
+  return opciones.find(([codigo]) => codigo === valor)?.[1]
+}
+
+// Ícono de dónde pasa algo (casa, escuela, consultorio…): va chico en la tarjeta, junto a los tres puntitos
+export const ICONOS_LUGAR = {
+  CASA: House,
+  ESCUELA: GraduationCap,
+  CONSULTORIO: FirstAidKit,
+  ACTIVIDAD_EXTRACURRICULAR: SoccerBall,
+  DISTINTOS_CONTEXTOS: MapTrifold,
+  OTRO: MapPin,
 }

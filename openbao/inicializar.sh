@@ -4,7 +4,8 @@
 #   docker compose --profile app up -d openbao
 #   sh openbao/inicializar.sh
 #
-# Carga TRAMA_CRYPTO_KEY y TRAMA_BACKUP_KEY del .env en OpenBao y deja en el .env
+# Carga del .env en OpenBao las claves de cifrado (TRAMA_CRYPTO_KEY, TRAMA_BACKUP_KEY) y
+# los demás secretos del backend (JWT_SECRET y, si está, SPRING_MAIL_PASSWORD; P21). Deja en el .env
 # la clave de apertura, el token de administrador y el token de solo lectura del backend.
 # Ver docs/plan-openbao.md.
 set -eu
@@ -16,8 +17,9 @@ leer() { grep "^$1=" "$ENV" | head -1 | cut -d= -f2-; }
 
 CRYPTO=$(leer TRAMA_CRYPTO_KEY)
 BACKUP=$(leer TRAMA_BACKUP_KEY)
-[ -n "$CRYPTO" ] && [ -n "$BACKUP" ] \
-    || { echo "Faltan TRAMA_CRYPTO_KEY o TRAMA_BACKUP_KEY en el .env" >&2; exit 1; }
+JWT=$(leer JWT_SECRET)
+[ -n "$CRYPTO" ] && [ -n "$BACKUP" ] && [ -n "$JWT" ] \
+    || { echo "Faltan TRAMA_CRYPTO_KEY, TRAMA_BACKUP_KEY o JWT_SECRET en el .env" >&2; exit 1; }
 
 if grep -q '^OPENBAO_' "$ENV"; then
     echo "El .env ya tiene datos de OpenBao: no se vuelve a inicializar." >&2
@@ -49,6 +51,8 @@ echo "3/5 Cargando las claves de TRAMA..."
 admin secrets enable -path=secret kv-v2 > /dev/null
 printf '{"TRAMA_CRYPTO_KEY":"%s","TRAMA_BACKUP_KEY":"%s"}' "$CRYPTO" "$BACKUP" \
     | admin kv put secret/trama - > /dev/null
+# P21: JWT_SECRET y la contraseña del correo, con el mismo script que los actualiza después
+OPENBAO_ROOT_TOKEN="$ROOT" sh openbao/actualizar-secretos.sh --sin-verificar > /dev/null
 
 echo "4/5 Creando el permiso de solo lectura y el token del backend..."
 printf 'path "secret/data/trama" {\n  capabilities = ["read"]\n}\n' \

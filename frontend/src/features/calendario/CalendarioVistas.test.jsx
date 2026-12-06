@@ -32,7 +32,8 @@ beforeEach(() => {
 it('abre en vista semanal, consulta el rango real y cambia a mensual con un clic', async () => {
   abrir()
   expect(await screen.findByRole('button', { name: 'Ver evento: Terapia ocupacional' })).toBeInTheDocument()
-  expect(within(screen.getByRole('navigation', { name: 'Navegación principal' })).getByRole('link', { name: 'Calendario' })).toHaveAttribute('href', `/proyectos/${proyectoId}/calendario`)
+  expect(within(screen.getByRole('navigation', {name: 'Navegación principal',}),).getByRole('link', { name: 'Calendario' }),
+).toHaveAttribute('href', '/inicio?seccion=calendario')
   expect(screen.getByRole('button', { name: 'Semanal' })).toHaveAttribute('aria-pressed', 'true')
   expect(cliente.get).toHaveBeenCalledWith(`/proyectos/${proyectoId}/eventos`, expect.objectContaining({ params: { desde: '2026-10-19', hasta: '2026-10-25' } }))
   await userEvent.click(screen.getByRole('button', { name: 'Mensual' }))

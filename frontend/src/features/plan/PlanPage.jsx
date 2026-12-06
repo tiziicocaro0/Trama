@@ -1,12 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import useAuth from '../../hooks/useAuth.js'
 import Boton from '../../components/ui/Boton.jsx'
 import { Modal } from '../../components/ui/Modal.jsx'
 import { Tarjeta } from '../../components/ui/Tarjeta.jsx'
 import { formatearFechaCalendario } from '../../utils/fechas.js'
 import { cancelarSuscripcion, suscribirse } from '../../api/planes.js'
-import InicioSidebar from '../inicio/InicioSidebar.jsx'
 import PagoSimulado from './components/PagoSimulado.jsx'
 import useMiPlan from './hooks/useMiPlan.js'
 import { NOMBRES_PLAN, describirPeriodo, formatearPesos } from './planes.js'
@@ -15,7 +13,6 @@ import Cargando from '../../components/ui/Cargando.jsx'
 
 // 9.1: /cuenta/plan. Las familias solo ven que Trama es gratis: nunca precios ni pagos.
 export default function PlanPage() {
-  const { cerrarSesion } = useAuth()
   const { plan, error, cargando, reintentar, actualizar } = useMiPlan()
   const [elegido, setElegido] = useState(null)
   const [confirmarBaja, setConfirmarBaja] = useState(false)
@@ -40,11 +37,10 @@ export default function PlanPage() {
   }
 
   return (
-    <div className="min-h-svh bg-fondo text-texto lg:flex">
+    <div className="min-h-svh bg-fondo text-texto">
       <a href="#contenido-plan" className="skip-link">
         Saltar al contenido
       </a>
-      <InicioSidebar cerrarSesion={cerrarSesion} />
       <main
         id="contenido-plan"
         tabIndex={-1}

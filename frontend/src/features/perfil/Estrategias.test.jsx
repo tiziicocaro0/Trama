@@ -1,10 +1,45 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, expect, it, vi } from 'vitest'
 import AppRoutes from '../../routes/AppRoutes.jsx'
 import AuthContext from '../auth/AuthContext.js'
 import cliente from '../../api/cliente.js'
+
+// Filtros compactos: se abre el menú del ícono y se elige la opción
+  async function elegirFiltro(etiqueta, opcion) {
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: new RegExp(`^${etiqueta}`),
+      })
+    )
+
+    const menu = screen.getByRole('group', {
+      name: etiqueta,
+    })
+
+    const elemento =
+      within(menu).queryByRole('menuitemradio', {
+        name: opcion,
+        exact: true,
+      }) ??
+      within(menu).getByRole('button', {
+        name: opcion,
+        exact: true,
+      })
+
+    await userEvent.click(elemento)
+  }
+import { limpiarAvisos, obtenerAvisos } from '../../components/avisos/avisosFlotantes.js'
+
+// Las acciones de una tarjeta (editar, archivar, historial) están en sus tres puntitos
+async function abrirOpciones(titulo) {
+  const boton = await screen.findByRole('button', { name: `Más opciones: ${titulo}` })
+  if (boton.getAttribute('aria-expanded') !== 'true') await userEvent.click(boton)
+}
+
+// Los avisos flotantes viven fuera de AppRoutes: se leen del registro de avisos
+const textosDeAvisos = () => obtenerAvisos().map((aviso) => aviso.texto)
 
 vi.mock('../../api/cliente.js', () => ({ default: { defaults: { baseURL: '/api' }, get: vi.fn(), post: vi.fn(), put: vi.fn() } }))
 
@@ -23,6 +58,7 @@ function abrir() {
 }
 
 beforeEach(() => {
+  limpiarAvisos()
   lista = []
   cliente.get.mockReset().mockImplementation(async (ruta) => ({ data: ruta.endsWith('/aportes') ? lista : { id, nombre: 'Niño ficticio', fechaNacimiento: '2018-05-12', puedeCargar: true } }))
   cliente.post.mockReset().mockImplementation(async (ruta, datos) => {
@@ -48,7 +84,8 @@ it.each([['FUNCIONO', 'Funcionó'], ['FUNCIONO_EN_PARTE', 'Funcionó en parte'],
   expect(screen.getByText('Describí en qué situación se aplicó.')).toBeInTheDocument()
   expect(screen.getByText('Elegí el resultado.')).toBeInTheDocument()
   expect(cliente.post).not.toHaveBeenCalled()
-  await userEvent.click(screen.getByRole('radio', { name: 'Anticipación y secuenciación' }))
+  await userEvent.click(screen.getByRole('button', {name: 'Seleccioná una categoría',}))
+  await userEvent.click(screen.getByRole('button', {name: 'Anticipación y secuenciación',exact: true,}))
   fireEvent.change(screen.getByRole('textbox', { name: 'Título del aporte' }), { target: { value: 'Anticipa los pasos' } })
   fireEvent.change(screen.getByRole('textbox', { name: 'Qué se hizo' }), { target: { value: 'Muestra una secuencia visual' } })
   fireEvent.change(screen.getByRole('textbox', { name: 'En qué situación' }), { target: { value: 'Antes de salir' } })
@@ -71,14 +108,14 @@ it('combina resultado, categoría, búsqueda, especialidad, autor y visibilidad 
   ]
   abrir()
   await screen.findByRole('heading', { name: 'Secuencia de pasos' })
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Resultado' }), 'FUNCIONO')
-  await userEvent.click(screen.getByRole('button', { name: 'Anticipación y secuenciación' }))
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Especialidad' }), 'PSICOLOGIA')
+  await elegirFiltro('Resultado', 'Funcionó')
+  await elegirFiltro('Categoría', 'Anticipación y secuenciación')
+  await elegirFiltro('Especialidad', 'Profesional de salud')
   await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar en estrategias' }), 'Secuencia')
   await userEvent.click(screen.getByRole('switch', { name: 'Solo mis aportes' }))
   expect(screen.getAllByRole('article')).toHaveLength(1)
   expect(screen.getByRole('heading', { name: 'Secuencia de pasos' })).toBeInTheDocument()
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Visibilidad' }), 'SOLO_TUTORES')
+  await elegirFiltro('Visibilidad', 'Solo tutores')
   expect(screen.queryByRole('article')).not.toBeInTheDocument()
 })
 
@@ -91,23 +128,39 @@ it('precarga, edita, muestra historial y archiva solo aportes propios', async ()
   abrir()
   await screen.findByRole('heading', { name: 'Secuencia de pasos' })
   expect(screen.queryByRole('button', { name: 'Editar aporte: Pausa breve' })).not.toBeInTheDocument()
+  await abrirOpciones('Secuencia de pasos')
   await userEvent.click(screen.getByRole('button', { name: 'Editar aporte: Secuencia de pasos' }))
   expect(screen.getByRole('textbox', { name: 'En qué situación' })).toHaveValue('Antes de salir')
   await userEvent.click(screen.getByRole('radio', { name: 'Funcionó en parte' }))
   await userEvent.click(screen.getByRole('button', { name: 'Guardar aporte' }))
-  expect(cliente.put).toHaveBeenCalledWith(`/proyectos/${id}/aportes/propio`, expect.objectContaining({ tipo: 'ESTRATEGIA', datos: expect.stringContaining('FUNCIONO_EN_PARTE') }))
+
+  expect(cliente.put).toHaveBeenCalledWith(
+    `/proyectos/${id}/aportes/propio`,
+    expect.objectContaining({
+      tipo: 'ESTRATEGIA',
+      datos: expect.stringContaining('FUNCIONO_EN_PARTE'),
+    })
+  )
+
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  await abrirOpciones('Secuencia de pasos')
   await userEvent.click(await screen.findByRole('button', { name: 'Ver historial del aporte: Secuencia de pasos' }))
   expect(await screen.findByRole('list', { name: 'Versiones del aporte' })).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Cerrar modal' }))
+  await abrirOpciones('Secuencia de pasos')
   await userEvent.click(screen.getByRole('button', { name: 'Archivar aporte: Secuencia de pasos' }))
   await waitFor(() => expect(cliente.post).toHaveBeenCalledWith(`/proyectos/${id}/aportes/propio/archivar`))
-  expect(await screen.findByText('Aporte archivado.')).toBeInTheDocument()
+  await waitFor(() => expect(textosDeAvisos()).toContain('Listo. Tu aporte se archivó.'))
 })
 
 it('adjunta un archivo real al guardar la estrategia', async () => {
   abrir()
   await userEvent.click(await screen.findByRole('button', { name: 'Agregar aporte' }))
-  await userEvent.click(screen.getByRole('radio', { name: 'Regulación y pausas' }))
+  await userEvent.click(screen.getByRole('button', {name: 'Seleccioná una categoría',}))
+  await userEvent.click(screen.getByRole('button', {name: 'Regulación y pausas',exact: true,}))
   await userEvent.type(screen.getByRole('textbox', { name: 'Título del aporte' }), 'Pausa breve')
   await userEvent.type(screen.getByRole('textbox', { name: 'Qué se hizo' }), 'Ofreció una pausa')
   await userEvent.type(screen.getByRole('textbox', { name: 'En qué situación' }), 'Después de jugar')

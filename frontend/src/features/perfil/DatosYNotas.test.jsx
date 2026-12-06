@@ -1,11 +1,21 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AppRoutes from '../../routes/AppRoutes.jsx'
 import AuthContext from '../auth/AuthContext.js'
 import cliente from '../../api/cliente.js'
+import { limpiarAvisos, obtenerAvisos } from '../../components/avisos/avisosFlotantes.js'
+
+// Los avisos flotantes viven fuera de AppRoutes: se leen del registro de avisos
+const textosDeAvisos = () => obtenerAvisos().map((aviso) => aviso.texto)
 import { hoyIso } from '../../utils/fechas.js'
+
+// Las acciones de una tarjeta (editar, archivar, historial) están en sus tres puntitos
+async function abrirOpciones(titulo) {
+  const boton = await screen.findByRole('button', { name: `Más opciones: ${titulo}` })
+  if (boton.getAttribute('aria-expanded') !== 'true') await userEvent.click(boton)
+}
 
 vi.mock('../../api/cliente.js', () => ({
   default: {
@@ -57,6 +67,7 @@ function abrir(slug = '', autenticado = true) {
   )
 }
 beforeEach(() => {
+  limpiarAvisos()
   aportes = []
   puedeCrear = true
   cliente.get.mockReset().mockImplementation(async (ruta) => ({
@@ -79,22 +90,78 @@ beforeEach(() => {
 })
 
 describe('Datos personales y navegación compartida', () => {
-  it('agrega los botones juntos, con la vista general primero, y permite recorrer los datos guardados', async () => {
+  it('mantiene el orden de las secciones, agrupa las restantes en Más y permite recorrer los datos guardados', async () => {
     abrir()
+
     const nav = await screen.findByRole('navigation', {
       name: 'Espacios del perfil',
     })
+
+    const botonMas = within(nav).getByRole('button', {
+      name: 'Más',
+      exact: true,
+    })
+
+    // Las primeras siete secciones están visibles.
     expect(
       within(nav)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Vista general', 'Red', 'Datos personales', 'Notas'])
+    ).toEqual([
+      'Información general',
+      'Fortalezas',
+      'Intereses',
+      'Comunicación',
+      'Perfil sensorial',
+      'Estrategias',
+      'Rutinas',
+    ])
+
+    expect(botonMas).toHaveAttribute('aria-expanded', 'false')
+
+    // Las demás secciones están agrupadas en Más.
+    await userEvent.click(botonMas)
+
+    expect(botonMas).toHaveAttribute('aria-expanded', 'true')
+
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual([
+      'Información general',
+      'Fortalezas',
+      'Intereses',
+      'Comunicación',
+      'Perfil sensorial',
+      'Estrategias',
+      'Rutinas',
+      'Si se desregula',
+      'Notas',
+      'Bitácora',
+      'En casa',
+      'Red',
+      'Datos personales',
+      'Recursos',
+    ])
+
+    // La bitácora conserva su ruta.
+    expect(
+      within(nav).getByRole('link', { name: 'Bitácora' })
+    ).toHaveAttribute(
+      'href',
+      expect.stringMatching(/\/proyectos\/[^/]+\/bitacora$/),
+    )
+
     await userEvent.click(
       within(nav).getByRole('link', { name: 'Datos personales' }),
     )
+
     const datos = await screen.findByRole('region', {
       name: 'Datos personales',
     })
+
+    // Comprueba que se mantienen los datos guardados.
     for (const valor of [
       'Luz ficticia',
       'Ejemplo',
@@ -105,20 +172,48 @@ describe('Datos personales y navegación compartida', () => {
       '2.º',
     ])
       expect(within(datos).getByText(valor)).toBeInTheDocument()
+
     expect(document.title).toBe('TRAMA · Datos personales')
+
+    // El menú se cierra al navegar.
+    expect(botonMas).toHaveAttribute('aria-expanded', 'false')
+
+    await userEvent.click(botonMas)
+
+    // Datos personales sigue marcado como sección activa.
     expect(
-      screen.getByRole('link', { name: 'Datos personales', current: 'page' }),
+      within(nav).getByRole('link', {
+        name: 'Datos personales',
+        current: 'page',
+      }),
     ).toBeInTheDocument()
+
     await userEvent.click(
-      screen.getByRole('link', { name: 'Red', exact: true }),
+      within(nav).getByRole('link', {
+        name: 'Red',
+        exact: true,
+      }),
     )
+
     await screen.findByRole('heading', { name: 'Red', level: 2 })
+
+    expect(botonMas).toHaveAttribute('aria-expanded', 'false')
+
+    await userEvent.click(botonMas)
+
     expect(
-      screen.getByRole('link', { name: 'Notas', exact: true }),
+      within(nav).getByRole('link', {
+        name: 'Notas',
+        exact: true,
+      }),
     ).toBeInTheDocument()
+
+    await userEvent.click(botonMas)
+
     await userEvent.click(
-      screen.getByRole('link', { name: 'Volver al perfil' }),
+      screen.getByRole('link', { name: /^Volver al perfil de / }),
     )
+
     expect(
       await screen.findByRole('heading', { name: 'Fortalezas' }),
     ).toBeInTheDocument()
@@ -213,8 +308,22 @@ describe('Datos personales y navegación compartida', () => {
 describe('Notas con fecha y hora', () => {
   it('permite escribir una nota y muestra el instante devuelto por el servidor', async () => {
     abrir()
+    const nav = await screen.findByRole('navigation', {
+      name: 'Espacios del perfil',
+    })
+
     await userEvent.click(
-      await screen.findByRole('link', { name: 'Notas', exact: true }),
+      within(nav).getByRole('button', {
+        name: 'Más',
+        exact: true,
+      }),
+    )
+
+    await userEvent.click(
+      within(nav).getByRole('link', {
+        name: 'Notas',
+        exact: true,
+      }),
     )
     expect(
       await screen.findByText('Todavía no hay notas. ¡Escribí la primera!'),
@@ -224,7 +333,7 @@ describe('Notas con fecha y hora', () => {
       target: { value: 'Nota ficticia nueva' },
     })
     fireEvent.change(
-      screen.getByRole('textbox', { name: 'Texto de la nota (opcional)' }),
+      screen.getByRole('textbox', { name: 'Texto de la nota' }),
       { target: { value: 'Texto ficticio nuevo' } },
     )
     await userEvent.click(screen.getByRole('button', { name: 'Guardar nota' }))
@@ -234,7 +343,7 @@ describe('Notas con fecha y hora', () => {
     const articulo = screen.getByRole('article')
     expect(articulo.querySelector('time')).toHaveAttribute('datetime', instante)
     expect(articulo.querySelector('time')).toHaveTextContent(
-      /\d{2}\/\d{2}\/\d{4}.*\d{2}:\d{2}:\d{2}/,
+      /\d{2}\/\d{2}\/\d{4}.*\d{2}:\d{2}$/,
     )
     expect(within(articulo).getByText(/Creada:/)).toBeInTheDocument()
     expect(screen.queryByText(/Última edición:/)).not.toBeInTheDocument()
@@ -254,21 +363,24 @@ describe('Notas con fecha y hora', () => {
   it('edita una nota propia conservando fecha original y mostrando la última edición', async () => {
     aportes = [nota]
     abrir('notas')
+    await abrirOpciones('Nota ficticia')
     await userEvent.click(
       await screen.findByRole('button', { name: 'Editar nota: Nota ficticia' }),
     )
     fireEvent.change(
-      screen.getByRole('textbox', { name: 'Texto de la nota (opcional)' }),
+      screen.getByRole('textbox', { name: 'Texto de la nota' }),
       { target: { value: 'Texto ficticio editado' } },
     )
     await userEvent.click(screen.getByRole('button', { name: 'Guardar nota' }))
     expect(
       await screen.findByText('Texto ficticio editado'),
     ).toBeInTheDocument()
-    const tiempos = screen.getByRole('article').querySelectorAll('time')
-    expect(tiempos).toHaveLength(2)
-    expect(tiempos[0]).toHaveAttribute('datetime', instante)
-    expect(tiempos[1]).toHaveAttribute('datetime', '2026-10-18T16:05:06Z')
+    await waitFor(() => {
+      const tiempos = screen.getByRole('article').querySelectorAll('time')
+      expect(tiempos).toHaveLength(2)
+      expect(tiempos[0]).toHaveAttribute('datetime', instante)
+      expect(tiempos[1]).toHaveAttribute('datetime', '2026-10-18T16:05:06Z')
+    })
     expect(cliente.put).toHaveBeenCalledTimes(1)
   })
   it('mantiene las notas fuera de las seis secciones de la portada', async () => {
@@ -306,6 +418,6 @@ describe('Notas con fecha y hora', () => {
     expect(screen.getByRole('textbox', { name: 'Título' })).toHaveValue(
       'Nota pendiente',
     )
-    expect(screen.queryByText('Nota guardada.')).not.toBeInTheDocument()
+    expect(textosDeAvisos()).toHaveLength(0)
   })
 })

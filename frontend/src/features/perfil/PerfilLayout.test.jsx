@@ -35,18 +35,34 @@ describe('Perfil del niño con cabecera fija', () => {
     abrir()
     const nombre = await screen.findByRole('heading', { name: 'Pepe', level: 1 })
     const botonera = screen.getByRole('navigation', { name: 'Espacios del perfil' })
-    expect(within(botonera).getByRole('link', { name: 'Vista general' })).toHaveAttribute('aria-current', 'page')
+    expect(within(botonera).getByRole('link', { name: 'Información general' })).toHaveAttribute('aria-current', 'page')
 
+    await user.click(
+      within(botonera).getByRole('button', { name: 'Más' })
+    )
     await user.click(within(botonera).getByRole('link', { name: 'Red' }))
     expect(await screen.findByRole('heading', { name: 'Red', level: 2 })).toBeInTheDocument()
 
     // Es el mismo elemento: la cabecera quedó montada y solo cambió el botón marcado
     expect(screen.getByRole('heading', { name: 'Pepe', level: 1 })).toBe(nombre)
-    expect(within(botonera).getByRole('link', { name: 'Red' })).toHaveAttribute('aria-current', 'page')
-    expect(within(botonera).getByRole('link', { name: 'Vista general' })).not.toHaveAttribute('aria-current')
+    const botonMas = within(botonera).getByRole('button', { name: 'Más' })
+
+    expect(botonMas).toHaveAttribute('aria-expanded', 'false')
+
+    await user.click(botonMas)
+
+    expect(
+      within(botonera).getByRole('link', { name: 'Red' })
+    ).toHaveAttribute('aria-current', 'page')
+
+    await user.click(botonMas)
+    expect(within(botonera).getByRole('link', { name: 'Información general' })).not.toHaveAttribute('aria-current')
     const pedidosDelPerfil = cliente.get.mock.calls.filter(([ruta]) => ruta === `/proyectos/${id}`)
     expect(pedidosDelPerfil).toHaveLength(1)
 
+    await user.click(
+      within(botonera).getByRole('button', { name: 'Más' })
+    )
     await user.click(within(botonera).getByRole('link', { name: 'Datos personales' }))
     expect(await screen.findByRole('heading', { name: 'Datos personales', level: 2 })).toBeInTheDocument()
     expect(cliente.get.mock.calls.filter(([ruta]) => ruta === `/proyectos/${id}`)).toHaveLength(1)
@@ -58,5 +74,71 @@ describe('Perfil del niño con cabecera fija', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('No tenés permiso para ver este proyecto.')
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
     expect(await screen.findByRole('heading', { name: 'Pepe', level: 1 })).toBeInTheDocument()
+  })
+
+  it('mantiene abiertos los datos rápidos al contraer y expandir el sidebar', async () => {
+    const user = userEvent.setup()
+    abrir()
+
+    await screen.findByRole('heading', {
+      name: 'Pepe',
+      level: 1,
+    })
+
+    await user.click(
+      screen.getByRole('button', { name: 'Ver datos' }),
+    )
+
+    const botonDatos = screen.getByRole('button', {
+      name: 'Ocultar: Ver datos',
+    })
+
+    expect(botonDatos).toHaveAttribute('aria-expanded', 'true')
+
+    await user.click(
+      screen.getByRole('button', { name: 'Contraer menú' }),
+    )
+
+    expect(botonDatos).toHaveAttribute('aria-expanded', 'true')
+
+    await user.click(
+      screen.getByRole('button', { name: 'Expandir menú' }),
+    )
+
+    expect(botonDatos).toHaveAttribute('aria-expanded', 'true')
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Ocultar: Ver datos',
+      }),
+    ).toBe(botonDatos)
+  })
+
+  it('no abre los datos rápidos al contraer o expandir el sidebar', async () => {
+    const user = userEvent.setup()
+    abrir()
+
+    await screen.findByRole('heading', {
+      name: 'Pepe',
+      level: 1,
+    })
+
+    const botonDatos = screen.getByRole('button', {
+      name: 'Ver datos',
+    })
+
+    expect(botonDatos).toHaveAttribute('aria-expanded', 'false')
+
+    await user.click(
+      screen.getByRole('button', { name: 'Contraer menú' }),
+    )
+
+    expect(botonDatos).toHaveAttribute('aria-expanded', 'false')
+
+    await user.click(
+      screen.getByRole('button', { name: 'Expandir menú' }),
+    )
+
+    expect(botonDatos).toHaveAttribute('aria-expanded', 'false')
   })
 })

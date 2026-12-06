@@ -19,6 +19,7 @@ import com.trama.tpo.demo.exceptions.ApiException;
 import com.trama.tpo.demo.repository.AporteRepository;
 import com.trama.tpo.demo.repository.AporteVersionRepository;
 import com.trama.tpo.demo.repository.ArchivoRepository;
+import com.trama.tpo.demo.repository.ComentarioRepository;
 import com.trama.tpo.demo.repository.MembresiaRepository;
 import com.trama.tpo.demo.repository.ProyectoRepository;
 import com.trama.tpo.demo.repository.UsuarioRepository;
@@ -42,7 +43,9 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -60,6 +63,7 @@ public class AporteService {
     private final ConfirmacionAporteService confirmacionAporteService;
     private final AvisoNotaService avisoNotaService;
     private final SolicitudRevisionRepository solicitudRevisionRepository;
+    private final ComentarioRepository comentarioRepository;
     // Lee el JSON "datos" de cada tipo de aporte (fechas incluidas).
     private final ObjectMapper mapper = new ObjectMapper().findAndRegisterModules();
 
@@ -75,7 +79,8 @@ public class AporteService {
             RegistroAccionService registroAccionService,
             ConfirmacionAporteService confirmacionAporteService,
             AvisoNotaService avisoNotaService,
-            SolicitudRevisionRepository solicitudRevisionRepository) {
+            SolicitudRevisionRepository solicitudRevisionRepository,
+            ComentarioRepository comentarioRepository) {
 
         this.aporteRepository = aporteRepository;
         this.aporteVersionRepository = aporteVersionRepository;
@@ -89,6 +94,7 @@ public class AporteService {
         this.confirmacionAporteService = confirmacionAporteService;
         this.avisoNotaService = avisoNotaService;
         this.solicitudRevisionRepository = solicitudRevisionRepository;
+        this.comentarioRepository = comentarioRepository;
     }
 
     // CREAR APORTE
@@ -97,19 +103,26 @@ public class AporteService {
 
         permisoService.verificarMiembro(proyectoId);
         permisoService.verificarPuedeEditar(proyectoId);
-        // 4.2 y 4.4: las notas profesionales y los registros ABC solo los cargan educación y salud
+        // 4.2, 4.4 y 7.2: las notas profesionales, los registros ABC y las sugerencias para casa
+        // solo los cargan educación y salud
         if (request.tipo() == TipoAporte.NOTA_PROFESIONAL
-                || request.tipo() == TipoAporte.ABC) {
+                || request.tipo() == TipoAporte.ABC
+                || request.tipo() == TipoAporte.SUGERENCIA) {
             permisoService.verificarPuedeCargarNotas(proyectoId);
         }
         validarInteres(request);
         validarFortaleza(request);
+        validarDetallesOtro(request);
         validarObservacion(request);
         validarNota(request);
         validarComunicacion(request);
         validarSensorial(request);
         validarEstrategia(request);
+        ValidadorPasosRutina.validar(request, mapper);
+        ValidadorSugerencia.validar(request, mapper, interesId -> aporteRepository
+                .findByIdAndProyectoId(interesId, proyectoId).map(Aporte::getTipo).orElse(null));
         validarAbc(request);
+        validarContenido(request);
 
         UUID usuarioId = usuarioActual.obtenerId();
 
@@ -158,51 +171,30 @@ public class AporteService {
                 true,
                 especialidadesPorAutor(proyectoId),
                 List.of(),
+                Map.of(),
                 Map.of()
         );
     }
 
+    // Los mismos permisos y filtros se usan para listar y buscar aportes.
+    @Transactional(readOnly = true)
+    public List<Aporte> obtenerVisibles(UUID proyectoId, TipoAporte tipo, Boolean archivados) {
+        permisoService.verificarMiembro(proyectoId);
+        UUID usuarioId = usuarioActual.obtenerId();
+        Rol rol = membresiaRepository.findRol(usuarioId, proyectoId)
+                .orElseThrow(() -> new AccessDeniedException("No tenés acceso a este proyecto"));
+        TipoAporte tipoOculto = permisoService.ocultaNotasProfesionales(proyectoId)
+                ? TipoAporte.NOTA_PROFESIONAL : null;
+        return aporteRepository.buscarAportesVisibles(proyectoId, Boolean.TRUE.equals(archivados),
+                tipo, PermisoService.visibilidadesPermitidas(rol), tipoOculto);
+    }
+
     // LISTAR APORTES
     @Transactional(readOnly = true)
-    public List<AporteResponse> listar(
-            UUID proyectoId,
-            TipoAporte tipo,
-            Boolean archivados) {
-
-        permisoService.verificarMiembro(proyectoId);
-
-        UUID usuarioId = usuarioActual.obtenerId();
-
-        Rol rol = membresiaRepository
-                .findRol(usuarioId, proyectoId)
-                .orElseThrow(() -> new AccessDeniedException(
-                        "No tenés acceso a este proyecto"
-                ));
-
-        boolean incluirArchivados = Boolean.TRUE.equals(archivados);
-
-        // Determinar qué aportes puede ver el usuario según su rol
-        List<Visibilidad> visibilidadesPermitidas =
-                PermisoService.visibilidadesPermitidas(rol);
-
-        // 1.8: un familiar sin permiso no recibe las notas profesionales
-        TipoAporte tipoOculto = permisoService.ocultaNotasProfesionales(proyectoId)
-                ? TipoAporte.NOTA_PROFESIONAL
-                : null;
-
-        // Filtrar directamente desde la base de datos
-        List<Aporte> aportes = aporteRepository.buscarAportesVisibles(
-                proyectoId,
-                incluirArchivados,
-                tipo,
-                visibilidadesPermitidas,
-                tipoOculto
-        );
-
-        // Se calcula una sola vez: si el usuario puede cargar en este proyecto
+    public List<AporteResponse> listar(UUID proyectoId, TipoAporte tipo, Boolean archivados) {
+        List<Aporte> aportes = obtenerVisibles(proyectoId, tipo, archivados);
         boolean puedeCargar = permisoService.puedeEditar(proyectoId);
-        Map<UUID, List<EspecialidadItemResponse>> especialidades =
-                especialidadesPorAutor(proyectoId);
+        Map<UUID, List<EspecialidadItemResponse>> especialidades = especialidadesPorAutor(proyectoId);
 
         if (tipo == TipoAporte.OBSERVACION) {
                 aportes.sort(
@@ -262,13 +254,18 @@ public class AporteService {
                                 .toList()
                 );
 
+        // 6.2: cuántos comentarios tiene cada aporte, también en una sola consulta
+        Map<UUID, Integer> comentarios =
+                contarComentarios(aportes.stream().map(Aporte::getId).toList());
+
         return aportes.stream()
                 .map(aporte -> convertirRespuesta(
                         aporte,
                         puedeCargar,
                         especialidades,
                         confirmantes.getOrDefault(aporte.getId(), List.of()),
-                        revisionesPendientes
+                        revisionesPendientes,
+                        comentarios
                 ))
                 .toList();
     }
@@ -310,6 +307,16 @@ public class AporteService {
 
         Aporte aporte = obtenerParaEditar(proyectoId, aporteId);
 
+        // P20: la fila ya está bloqueada, así que la versión leída es la última guardada.
+        // Si la persona editó una versión vieja (otra pestaña u otro dispositivo), no se pisa.
+        if (request.version() != null && !request.version().equals(aporte.getVersion())) {
+            throw new ApiException(
+                    "EDICION_EN_CONFLICTO",
+                    "Este aporte cambió desde que lo abriste. Recargá para ver la última versión y volvé a intentar",
+                    HttpStatus.CONFLICT
+            );
+        }
+
         if (Boolean.TRUE.equals(aporte.getArchivado())) {
             throw new ApiException(
                     "APORTE_ARCHIVADO",
@@ -329,12 +336,17 @@ public class AporteService {
         // Validar los datos específicos del aporte
         validarInteres(request);
         validarFortaleza(request);
+        validarDetallesOtro(request);
         validarObservacion(request);
         validarNota(request);
         validarComunicacion(request);
         validarSensorial(request);
         validarEstrategia(request);
+        ValidadorPasosRutina.validar(request, mapper);
+        ValidadorSugerencia.validar(request, mapper, interesId -> aporteRepository
+                .findByIdAndProyectoId(interesId, proyectoId).map(Aporte::getTipo).orElse(null));
         validarAbc(request);
+        validarContenido(request);
 
         // Guardar la versión anterior antes de editar
         AporteVersion version = AporteVersion.builder()
@@ -375,19 +387,21 @@ public class AporteService {
                 especialidadesPorAutor(proyectoId),
                 confirmacionAporteService.confirmantesPorAporte(List.of(guardado.getId()))
                         .getOrDefault(guardado.getId(), List.of()),
-                obtenerRevisionesPendientes(List.of(guardado.getId()))
+                obtenerRevisionesPendientes(List.of(guardado.getId())),
+                contarComentarios(List.of(guardado.getId()))
         );
     }
 
     // OBTENER APORTE PARA EDITAR
-    @Transactional(readOnly = true)
+    // Bloquea la fila hasta el final de la transacción: otra edición del mismo aporte espera.
+    @Transactional
     public Aporte obtenerParaEditar(UUID proyectoId, UUID aporteId) {
 
         permisoService.verificarMiembro(proyectoId);
         permisoService.verificarPuedeEditar(proyectoId);
 
         Aporte aporte = aporteRepository
-                .findByIdAndProyectoId(aporteId, proyectoId)
+                .findByIdAndProyectoIdForUpdate(aporteId, proyectoId)
                 .orElseThrow(() -> new ApiException(
                         "APORTE_NO_ENCONTRADO",
                         "El aporte no existe",
@@ -498,7 +512,8 @@ public class AporteService {
         boolean puedeCargar,
         Map<UUID, List<EspecialidadItemResponse>> especialidades,
         List<ConfirmacionAporteService.Confirmante> confirmantes,
-        Map<UUID, UUID> revisionesPendientes) {
+        Map<UUID, UUID> revisionesPendientes,
+        Map<UUID, Integer> comentarios) {
 
         boolean esAutor = aporte.getAutor().getId()
                 .equals(usuarioActual.obtenerId());
@@ -542,8 +557,21 @@ public class AporteService {
                 confirmantes.stream().anyMatch(c -> c.usuarioId().equals(usuarioActual.obtenerId())),
                 confirmantes.stream().map(ConfirmacionAporteService.Confirmante::nombre).toList(),
                 revisionPendiente,
-                revisionPendienteId
+                revisionPendienteId,
+                aporte.getAutor().getFotoRuta() != null,
+                comentarios.getOrDefault(aporte.getId(), 0),
+                aporte.getVersion()
         );
+    }
+
+    private Map<UUID, Integer> contarComentarios(List<UUID> aporteIds) {
+        if (aporteIds.isEmpty()) {
+            return Map.of();
+        }
+        return comentarioRepository.contarPorAporte(aporteIds).stream()
+                .collect(Collectors.toMap(
+                        fila -> (UUID) fila[0],
+                        fila -> ((Number) fila[1]).intValue()));
     }
 
     private static String nombreCompleto(Usuario usuario) {
@@ -702,6 +730,55 @@ public class AporteService {
                         HttpStatus.BAD_REQUEST
                 );
         }
+    }
+
+    // Las secciones del perfil y las notas profesionales necesitan descripción.
+    // La bitácora (observaciones, ABC) y las sugerencias tienen sus propios campos.
+    static final Set<TipoAporte> TIPOS_CON_DESCRIPCION = EnumSet.of(
+            TipoAporte.INTERES, TipoAporte.FORTALEZA, TipoAporte.COMUNICACION, TipoAporte.SENSORIAL,
+            TipoAporte.ESTRATEGIA, TipoAporte.RUTINA, TipoAporte.DESREGULACION, TipoAporte.NOTA_PROFESIONAL);
+
+    private void validarContenido(AporteRequest request) {
+        if (TIPOS_CON_DESCRIPCION.contains(request.tipo())
+                && (request.contenido() == null || request.contenido().isBlank())) {
+            throw new ApiException(
+                    "CONTENIDO_OBLIGATORIO",
+                    "La descripción es obligatoria",
+                    HttpStatus.BAD_REQUEST
+            );
+        }
+    }
+
+    // Al elegir «Otro» se aclara cuál (contextoOtro, categoriaOtra…): texto corto, como una etiqueta
+    static final int LARGO_DETALLE_OTRO = 60;
+
+    private void validarDetallesOtro(AporteRequest request) {
+        if (request.datos() == null || request.datos().isBlank()) {
+            return;
+        }
+        JsonNode datos;
+        try {
+            datos = mapper.readTree(request.datos());
+        } catch (JsonProcessingException e) {
+            return; // el validador de cada tipo ya avisa que los datos no son válidos
+        }
+        if (datos == null || !datos.isObject()) {
+            return;
+        }
+        datos.fields().forEachRemaining(campo -> {
+            String nombre = campo.getKey();
+            if (!nombre.endsWith("Otro") && !nombre.endsWith("Otra")) {
+                return;
+            }
+            JsonNode valor = campo.getValue();
+            if (!valor.isTextual() || valor.asText().length() > LARGO_DETALLE_OTRO) {
+                throw new ApiException(
+                        "DETALLE_OTRO_INVALIDO",
+                        "Lo que escribas en «Otro» puede tener hasta " + LARGO_DETALLE_OTRO + " caracteres",
+                        HttpStatus.BAD_REQUEST
+                );
+            }
+        });
     }
 
     private void validarFortaleza(AporteRequest request) {

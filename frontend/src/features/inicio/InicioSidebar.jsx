@@ -1,139 +1,162 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, useLocation, useSearchParams } from 'react-router-dom'
-import { List, X } from '@phosphor-icons/react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { ArrowLeft, SignOut } from '@phosphor-icons/react'
 import Logo from '../../components/ui/Logo.jsx'
 import HiloInicio from './HiloInicio.jsx'
 import useAuth from '../../hooks/useAuth.js'
-import { navegacionPara } from './navegacion.js'
+import { navegacionPara, obtenerSeccionActiva } from './navegacion.js'
 
-// Secciones con página propia: se marcan por la ruta, no por ?seccion=.
-// 9.2: la institución se abre desde Mi plan; los avisos por mail, desde Mi perfil.
-const RUTAS_PROPIAS = {
-  plan: ['/cuenta/plan', '/institucion'],
-  perfil: ['/perfil', '/cuenta/notificaciones'],
-  panel: ['/panel'],
-}
-const TODAS_LAS_RUTAS_PROPIAS = Object.values(RUTAS_PROPIAS).flat()
-
-export default function InicioSidebar({ cerrarSesion }) {
-  const [params] = useSearchParams()
-  const { pathname } = useLocation()
+export default function InicioSidebar({
+  cerrarSesion,
+  expandido = true,
+  alAlternar,
+  alCambiarTransicion,
+}) {
+  const { pathname, search } = useLocation()
   const { usuario } = useAuth()
   const navegacion = navegacionPara(usuario)
-  const seleccion = params.get('seccion') ?? ''
-  const actual = ['guias', 'estrategias', 'comunidad'].includes(seleccion)
-    ? 'recursos'
-    : seleccion
-  // En el celular el menú se abre con la hamburguesa; en pantallas grandes está siempre.
-  const [abierto, setAbierto] = useState(false)
-  const botonMenu = useRef(null)
-  const botonCerrar = useRef(null)
+  const seccionActiva = obtenerSeccionActiva(pathname, search)
 
-  function cerrar() {
-    setAbierto(false)
-    botonMenu.current?.focus()
+  function alIniciarTransicion(evento) {
+    if (
+      evento.target === evento.currentTarget &&
+      evento.propertyName === 'width'
+    ) {
+      alCambiarTransicion?.(true)
+    }
   }
 
-  useEffect(() => {
-    if (!abierto) return undefined
-    botonCerrar.current?.focus()
-    function alTeclear(event) {
-      if (event.key === 'Escape') {
-        setAbierto(false)
-        botonMenu.current?.focus()
-      }
+  function alFinalizarTransicion(evento) {
+    if (
+      evento.target === evento.currentTarget &&
+      evento.propertyName === 'width'
+    ) {
+      alCambiarTransicion?.(false)
     }
-    document.addEventListener('keydown', alTeclear)
-    return () => document.removeEventListener('keydown', alTeclear)
-  }, [abierto])
-
+  }
   return (
-    <>
-      {/* Celular: hamburguesa, logo al centro y la campana (fija, de NotificacionesGlobales) a la derecha */}
-      <header className="sticky top-0 z-20 flex h-20 items-center justify-center border-b border-borde/40 bg-superficie lg:hidden">
-        <button
-          ref={botonMenu}
-          type="button"
-          aria-label="Abrir menú"
-          aria-expanded={abierto}
-          aria-controls="menu-principal"
-          onClick={() => setAbierto(true)}
-          className="absolute left-4 flex size-11 items-center justify-center rounded-md text-primario hover:bg-decoracion focus-visible:outline-2 focus-visible:outline-primario"
-        >
-          <List size={28} aria-hidden="true" />
-        </button>
-        <NavLink
-          to="/inicio"
-          aria-label="TRAMA · Inicio"
-          className="block w-28 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primario"
-        >
-          <Logo />
-        </NavLink>
-      </header>
-      {abierto && (
-        <div
-          aria-hidden="true"
-          onClick={cerrar}
-          className="fixed inset-0 z-40 bg-texto/40 lg:hidden"
-        />
-      )}
-      <aside
-        id="menu-principal"
-        aria-label="Menú"
-        className={`${abierto ? 'fixed inset-y-0 left-0 z-50 flex w-72 max-w-full overflow-y-auto shadow-lg' : 'hidden'} flex-col bg-superficie py-6 lg:sticky lg:top-0 lg:z-auto lg:flex lg:min-h-svh lg:w-64 lg:max-w-none lg:shrink-0 lg:self-start lg:overflow-visible lg:pt-10 lg:pb-5 lg:shadow-none xl:w-72 xl:pt-12`}
+    <aside
+      id="menu-principal"
+      aria-label="Menú"
+      onTransitionRun={alIniciarTransicion}
+      onTransitionEnd={alFinalizarTransicion}
+      onTransitionCancel={alFinalizarTransicion}
+      className={`relative hidden flex-col bg-superficie py-6
+        duration-300 ease-in-out transicion-ancho
+        motion-reduce:transition-none
+        lg:sticky lg:top-0 lg:flex lg:min-h-svh
+        lg:shrink-0 lg:self-start lg:pt-10 lg:pb-5 xl:pt-12
+        ${expandido ? 'lg:w-64 xl:w-72' : 'lg:w-24'}`}
+    >
+      {/* Botón para expandir o contraer el sidebar */}
+      <button
+        type="button"
+        aria-label={expandido ? 'Contraer menú' : 'Expandir menú'}
+        aria-expanded={expandido}
+        aria-controls="navegacion-desktop"
+        onClick={alAlternar}
+        className="absolute right-0 top-1/2 z-20
+          flex size-11 translate-x-1/2 -translate-y-1/2
+          cursor-pointer items-center justify-center
+          rounded-full border-0 bg-decoracion
+          text-primario transition-colors
+          hover:bg-borde/60
+          focus-visible:outline-2
+          focus-visible:outline-primario
+          motion-reduce:transition-none"
       >
-      <div className="flex justify-end px-4 lg:hidden">
-        <button
-          ref={botonCerrar}
-          type="button"
-          aria-label="Cerrar menú"
-          onClick={cerrar}
-          className="flex size-11 items-center justify-center rounded-md text-primario hover:bg-decoracion focus-visible:outline-2 focus-visible:outline-primario"
-        >
-          <X size={28} aria-hidden="true" />
-        </button>
-      </div>
-      <div className="hidden justify-center px-6 lg:flex">
+        <ArrowLeft
+          size={20}
+          aria-hidden="true"
+          className={`transition-transform duration-300 ease-in-out
+            motion-reduce:transition-none
+            ${expandido ? 'rotate-0' : 'rotate-180'}`}
+        />
+      </button>
+
+      {/* Logo */}
+      <div
+        className={`flex justify-center ${
+          expandido ? 'px-6' : 'pl-3 pr-7'
+        }`}
+      >
         <NavLink
           to="/inicio"
           aria-label="TRAMA · Inicio"
-          className="block w-28 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primario xl:w-32"
+          className={`block focus-visible:outline-2
+            focus-visible:outline-offset-4
+            focus-visible:outline-primario
+            ${expandido ? 'w-28 xl:w-32' : 'w-14 shrink-0'}`}
         >
           <Logo />
         </NavLink>
       </div>
+
+      {/* Navegación principal */}
       <nav
+        id="navegacion-desktop"
         aria-label="Navegación principal"
-        className="mt-2 px-5 lg:mt-10 lg:px-6 xl:px-7"
+        className={`mt-10
+          ${expandido ? 'px-6 xl:px-7' : 'pl-3 pr-7'}`}
       >
         <ul className="grid grid-cols-1 gap-1 xl:gap-1.5">
           {navegacion.map((item) => {
             const { id, titulo, icon: Icon, to } = item
-            const enRutaPropia = TODAS_LAS_RUTAS_PROPIAS.includes(pathname)
-            const seleccionada = RUTAS_PROPIAS[id]
-              ? RUTAS_PROPIAS[id].includes(pathname)
-              : id
-                ? !enRutaPropia && actual === id
-                : !enRutaPropia &&
-                  !navegacion.some((item) => item.id && item.id === actual)
+            const seleccionada = id === seccionActiva
+
             return (
               <li key={titulo}>
                 <Link
                   to={to}
-                  onClick={() => setAbierto(false)}
-                  aria-current={seleccionada ? 'page' : false}
-                  className={`flex min-h-12 items-center gap-3 rounded-md px-3 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario lg:text-sm xl:min-h-13 xl:px-4 xl:text-base ${seleccionada ? 'bg-decoracion font-semibold text-primario' : 'text-texto-suave hover:bg-decoracion/60'}`}
+                  aria-label={titulo}
+                  title={expandido ? undefined : titulo}
+                  aria-current={seleccionada ? 'page' : undefined}
+                  className={`flex min-h-12 items-center overflow-hidden rounded-md
+                    py-3 text-sm focus-visible:outline-2
+                    focus-visible:outline-offset-2
+                    focus-visible:outline-primario
+                    xl:min-h-13 xl:text-base
+                    ${
+                      expandido
+                        ? 'gap-3 px-3 xl:px-4'
+                        : 'justify-center'
+                    }
+                    ${
+                      seleccionada
+                        ? 'bg-decoracion font-semibold text-primario'
+                        : 'text-texto-suave hover:bg-decoracion/60'
+                    }`}
                 >
                   <Icon
                     size={24}
                     aria-hidden="true"
-                    className="size-6 shrink-0 lg:size-5 xl:size-6"
+                    className="size-6 shrink-0"
                   />
-                  <span>{titulo}</span>
+
+                  <span
+                    aria-hidden="true"
+                    className={`shrink-0 whitespace-nowrap
+                      transition-opacity duration-150 ease-out
+                      motion-reduce:transition-none
+                      ${
+                        expandido
+                          ? 'opacity-100 delay-300'
+                          : 'w-0 overflow-hidden opacity-0'
+                      }`}
+                  >
+                    {titulo}
+                  </span>
+
                   {seleccionada && (
                     <span
                       aria-hidden="true"
-                      className="ml-auto size-2 shrink-0 rounded-full bg-miel"
+                      className={`shrink-0 rounded-full bg-miel
+                        transition-all duration-150 ease-out
+                        motion-reduce:transition-none
+                        ${
+                          expandido
+                            ? 'ml-auto size-2 scale-100 opacity-100 delay-200'
+                            : 'size-0 scale-0 opacity-0'
+                        }`}
                     />
                   )}
                 </Link>
@@ -142,31 +165,62 @@ export default function InicioSidebar({ cerrarSesion }) {
           })}
         </ul>
       </nav>
-      <div className="mt-6 flex flex-col">
-        <p className="px-8 font-display text-subtitulo leading-6 font-bold text-agua">
-          Distintas miradas,
-          <br />
-          una misma persona.
-        </p>
-        <HiloInicio lateral />
-        <div className="mt-6 px-8">
+
+      {/* Identidad visual y cierre de sesión */}
+      <div className="mt-auto flex flex-col pt-6">
+        <div
+          aria-hidden={!expandido}
+          className={`desplegable-contenido duration-300 ease-out
+            motion-reduce:transition-none
+            ${
+              expandido
+                ? 'desplegable-abierto delay-150'
+                : 'desplegable-cerrado'
+            }`}
+        >
+          <div className="min-h-0 min-w-0 overflow-hidden">
+            <div className="w-64 xl:w-72">
+              <p className="whitespace-nowrap px-8 font-display text-subtitulo leading-6 font-bold text-agua">
+                Distintas miradas,
+                <br />
+                una misma persona.
+              </p>
+
+              <HiloInicio lateral />
+            </div>
+          </div>
+        </div>
+
+        <div className={expandido ? 'mt-6 px-8' : 'flex justify-center pl-3 pr-7'}>
           <button
             type="button"
             aria-label="Cerrar sesión"
-            className="block h-11 w-11/12 cursor-pointer rounded-md border-0 bg-decoracion/80 p-0 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primario motion-reduce:transition-none xl:h-12"
+            title={expandido ? undefined : 'Cerrar sesión'}
             onClick={() => cerrarSesion()}
+            className={`cursor-pointer rounded-md border-0
+              transition-colors
+              focus-visible:outline-2 focus-visible:outline-offset-4
+              focus-visible:outline-primario motion-reduce:transition-none
+              ${
+                expandido
+                  ? 'block h-11 w-11/12 bg-decoracion/80 p-0 hover:bg-decoracion xl:h-12'
+                  : 'flex size-11 items-center justify-center text-texto-suave hover:bg-decoracion/60 hover:text-primario'
+              }`}
           >
-            <img
-              src="/assets/branding/cerrar sesion.png"
-              alt=""
-              width="2172"
-              height="724"
-              className="block h-full w-full object-contain"
-            />
+            {expandido ? (
+              <img
+                src="/assets/branding/cerrar sesion.png"
+                alt=""
+                width="2172"
+                height="724"
+                className="block h-full w-full object-contain"
+              />
+            ) : (
+              <SignOut size={24} aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
     </aside>
-    </>
   )
 }
