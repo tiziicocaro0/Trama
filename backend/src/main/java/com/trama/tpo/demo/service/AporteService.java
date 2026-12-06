@@ -287,6 +287,8 @@ public class AporteService {
         Map<UUID, List<ConfirmacionAporteService.Confirmante>> confirmantes =
                 confirmacionAporteService.confirmantesPorAporte(ids);
         Map<UUID, UUID> revisionesPendientes = obtenerRevisionesPendientes(ids);
+        // 6.2: cuántos comentarios tiene cada aporte, también en una sola consulta
+        Map<UUID, Integer> comentarios = contarComentarios(ids);
 
         return aportes.stream()
                 .map(aporte -> convertirRespuesta(
@@ -294,7 +296,8 @@ public class AporteService {
                         puedeCargar,
                         especialidades,
                         confirmantes.getOrDefault(aporte.getId(), List.of()),
-                        revisionesPendientes))
+                        revisionesPendientes,
+                        comentarios))
                 .toList();
     }
 
