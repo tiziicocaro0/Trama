@@ -1,7 +1,5 @@
 import { Link } from 'react-router-dom'
-import useAuth from '../../hooks/useAuth.js'
 import Boton from '../../components/ui/Boton.jsx'
-import InicioSidebar from '../inicio/InicioSidebar.jsx'
 import ContratarPaquete from './components/ContratarPaquete.jsx'
 import PanelInstitucion from './components/PanelInstitucion.jsx'
 import useInstitucion from './hooks/useInstitucion.js'
@@ -9,15 +7,13 @@ import Cargando from '../../components/ui/Cargando.jsx'
 
 // 9.2: /institucion. Cualquier usuario puede contratar un paquete y queda como responsable.
 export default function InstitucionPage() {
-  const { cerrarSesion } = useAuth()
   const { pagina, error, cargando, reintentar, actualizar } = useInstitucion()
 
   return (
-    <div className="min-h-svh bg-fondo text-texto lg:flex">
+    <div className="min-h-svh bg-fondo text-texto">
       <a href="#contenido-institucion" className="skip-link">
         Saltar al contenido
       </a>
-      <InicioSidebar cerrarSesion={cerrarSesion} />
       <main
         id="contenido-institucion"
         tabIndex={-1}

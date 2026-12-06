@@ -1,21 +1,18 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { EnvelopeSimple } from '@phosphor-icons/react'
-import useAuth from '../../hooks/useAuth.js'
 import Boton from '../../components/ui/Boton.jsx'
 import Interruptor from '../../components/ui/Interruptor.jsx'
 import {
   guardarPreferenciasNotificacion,
   obtenerPreferenciasNotificacion,
 } from '../../api/notificaciones.js'
-import InicioSidebar from '../inicio/InicioSidebar.jsx'
 import { TIPOS_AVISO } from './tiposAviso.js'
 import { avisar, avisarError } from '../../components/avisos/avisosFlotantes.js'
 import Cargando from '../../components/ui/Cargando.jsx'
 
 // 6.1: /cuenta/notificaciones. Elegir qué avisos de la campana llegan también por mail.
 export default function PreferenciasNotificacionesPage() {
-  const { cerrarSesion } = useAuth()
   const [intento, setIntento] = useState(0)
   const [resultado, setResultado] = useState(null)
   const [preferencias, setPreferencias] = useState(null)
@@ -58,11 +55,10 @@ export default function PreferenciasNotificacionesPage() {
   }
 
   return (
-    <div className="min-h-svh bg-fondo text-texto lg:flex">
+    <div className="min-h-svh bg-fondo text-texto">
       <a href="#contenido-notificaciones" className="skip-link">
         Saltar al contenido
       </a>
-      <InicioSidebar cerrarSesion={cerrarSesion} />
       <main
         id="contenido-notificaciones"
         tabIndex={-1}

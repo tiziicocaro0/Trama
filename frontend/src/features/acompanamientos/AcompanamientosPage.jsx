@@ -1,16 +1,13 @@
 import { useState } from 'react'
 import { MagnifyingGlass } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
-import useAuth from '../../hooks/useAuth.js'
 import Boton from '../../components/ui/Boton.jsx'
 import Campo from '../../components/ui/Campo.jsx'
-import InicioSidebar from '../inicio/InicioSidebar.jsx'
 import TarjetaProyecto from './components/TarjetaProyecto.jsx'
 import useAcompanamientos from './hooks/useAcompanamientos.js'
 import Cargando from '../../components/ui/Cargando.jsx'
 
 export default function AcompanamientosPage() {
-  const { cerrarSesion } = useAuth()
   const { proyectos, error, cargando, reintentar } = useAcompanamientos()
   const [busqueda, setBusqueda] = useState('')
   const visibles =
@@ -20,11 +17,10 @@ export default function AcompanamientosPage() {
         .includes(busqueda.trim().toLocaleLowerCase('es')),
     ) ?? []
   return (
-    <div className="min-h-svh bg-fondo text-texto lg:flex">
+    <div className="min-h-svh bg-fondo text-texto">
       <a href="#contenido-acompanamientos" className="skip-link">
         Saltar al contenido
       </a>
-      <InicioSidebar cerrarSesion={cerrarSesion} />
       <main
         id="contenido-acompanamientos"
         tabIndex={-1}

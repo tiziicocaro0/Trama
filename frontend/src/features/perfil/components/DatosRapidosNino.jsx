@@ -45,16 +45,19 @@ export default function DatosRapidosNino({
   return (
     <dl
       aria-label={`Datos de ${proyecto.nombre}`}
-      className={`grid grid-cols-2 gap-3 lg:flex lg:items-center ${
-        compacto ? 'lg:gap-x-2' : 'lg:gap-x-4'
-      }`}
+      className={`grid grid-cols-2 gap-x-6 gap-y-3
+        @4xl/perfil:flex @4xl/perfil:items-center ${
+          compacto
+            ? '@4xl/perfil:gap-x-2'
+            : '@4xl/perfil:gap-x-5'
+        }`}
     >
       {datos.map(([Icono, etiqueta, valor, aclaracion]) => (
         <div
           key={etiqueta}
           title={compacto ? `${etiqueta}: ${valor}` : undefined}
           className={`flex min-w-0 items-center gap-2 ${
-            compacto ? 'lg:gap-0' : ''
+            compacto ? '@4xl/perfil:gap-0' : ''
           }`}
         >
           <span className="flex size-8 shrink-0 items-center justify-center rounded-full text-secundario">
@@ -68,16 +71,16 @@ export default function DatosRapidosNino({
                 : 'lg:max-w-48'
             }`}
           >
-            <dt className="text-xs font-semibold text-texto-suave">
+            <dt className="whitespace-nowrap text-xs font-semibold text-texto-suave">
               {etiqueta}
             </dt>
 
-            <dd
-              className="break-words text-sm font-semibold text-texto"
-              title={aclaracion ? `${valor} · ${aclaracion}` : valor}
-            >
-              {valor}
-            </dd>
+           <dd
+            className="whitespace-nowrap text-sm font-semibold text-texto"
+            title={aclaracion ? `${valor} · ${aclaracion}` : valor}
+          >
+            {valor}
+          </dd>
           </div>
         </div>
       ))}
