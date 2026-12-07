@@ -51,6 +51,8 @@ beforeEach(() => {
   cliente.get.mockReset().mockImplementation(async (ruta) => ({
     data: ruta.endsWith('/aportes') ? [nota] : { ...proyecto, ...permisos },
   }))
+  cliente.post.mockReset()
+  cliente.put.mockReset()
 })
 
 describe('Notas profesionales (4.2)', () => {
@@ -85,8 +87,10 @@ describe('Notas profesionales (4.2)', () => {
       await screen.findByRole('button', { name: 'Agregar nota' }),
     )
     expect(
-      screen.getByRole('combobox', { name: 'Tipo de nota' }),
-    ).toHaveValue('ORIENTACION')
+      screen.getByRole('button', {
+        name: 'Seleccioná un tipo de nota',
+      }),
+    ).toBeInTheDocument()
     expect(screen.getByLabelText('Fecha')).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Título' })).toBeInTheDocument()
     expect(
@@ -114,5 +118,37 @@ describe('Notas profesionales (4.2)', () => {
         'Las notas las cargan los profesionales de educación y salud.',
       ),
     ).toBeInTheDocument()
+  })
+
+  it('exige seleccionar el tipo de nota antes de guardar', async () => {
+    abrirNotas()
+
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: 'Agregar nota',
+      }),
+    )
+
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Título' }),
+      'Orientación para el aula',
+    )
+
+    await userEvent.type(
+      screen.getByRole('textbox', {
+        name: 'Texto de la nota',
+      }),
+      'Anticipar los cambios de actividad.',
+    )
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Guardar nota' }),
+    )
+
+    expect(
+      screen.getByText('Elegí un tipo de nota.'),
+    ).toBeInTheDocument()
+
+    expect(cliente.post).not.toHaveBeenCalled()
   })
 })

@@ -1,6 +1,6 @@
 import { TIPOS_NOTA } from './perfil.js'
 import { hoyIso } from '../../utils/fechas.js'
-import { Ear, FirstAidKit, GraduationCap, House, MapPin, MapTrifold, SoccerBall, Eye, Footprints, ForkKnife, Hand, HandHeart, HandPalm, Image, ListNumbers, MoonStars, PauseCircle, PersonSimple, PersonSimpleRun, PersonSimpleWalk, Shower, SlidersHorizontal, Sparkle, SquaresFour, TShirt, Toilet, ChatCircle, HandPointing, Hourglass, UsersThree, WaveSine, Backpack, GameController, ArrowsLeftRight } from '@phosphor-icons/react'
+import { Ear, FirstAidKit, GraduationCap, House, MapPin, MapTrifold, SoccerBall, Eye, Footprints, ForkKnife, Hand, HandHeart, HandPalm, Image, ListNumbers, MoonStars, PauseCircle, PersonSimple, PersonSimpleRun, PersonSimpleWalk, Shower, SlidersHorizontal, Sparkle, SquaresFour, TShirt, Toilet, ChatCircle, HandPointing, Hourglass, UsersThree, WaveSine, Backpack, GameController, ArrowsLeftRight, User, BookOpen, PuzzlePiece, Cube, DotsThree, Compass, FileText, } from '@phosphor-icons/react'
 
 export const textosPorTipo = {
   COMUNICACION: {
@@ -211,6 +211,37 @@ export const TONOS_RUTINA = {
   TRANSICIONES: 'bg-agua/15 text-secundario',
   OTRAS_RUTINAS: 'bg-secundario/15 text-secundario',
 }
+
+export const ICONOS_INTERES = {
+  JUEGO: GameController,
+  PERSONAJE: User,
+  TEMA: BookOpen,
+  ACTIVIDAD: PuzzlePiece,
+  OBJETO: Cube,
+  OTRO: DotsThree,
+}
+
+export const TONOS_INTERES = {
+  JUEGO: 'bg-miel/20 text-secundario',
+  PERSONAJE: 'bg-primario/15 text-primario',
+  TEMA: 'bg-agua/20 text-agua',
+  ACTIVIDAD: 'bg-secundario/15 text-secundario',
+  OBJETO: 'bg-miel/15 text-secundario',
+  OTRO: 'bg-secundario/10 text-secundario',
+}
+
+export const ICONOS_NOTA = {
+  ORIENTACION: Compass,
+  OBSERVACION: Eye,
+  INFORME_BREVE: FileText,
+}
+
+export const TONOS_NOTA = {
+  ORIENTACION: 'bg-secundario/15 text-secundario',
+  OBSERVACION: 'bg-agua/20 text-agua',
+  INFORME_BREVE: 'bg-primario/15 text-primario',
+}
+
 export const CONTEXTOS_RUTINA = [
   ['CASA', 'Casa'], ['ESCUELA', 'Escuela'], ['CONSULTORIO', 'Consultorio'],
   ['DISTINTOS_CONTEXTOS', 'En distintos contextos'], ['OTRO', 'Otro'],
@@ -274,13 +305,16 @@ export function validarCamposDesregulacion(extra, titulo, contenido, visibilidad
 }
 
 // 2.1 y 2.2: campos propios que el back exige en "datos" para estos tipos.
-// Arrancan en un valor neutro para no frenar la carga; se pueden cambiar.
+// Las opciones comienzan sin seleccionar y se validan antes de guardar.
 export const camposPorTipo = {
   INTERES: [
     {
       nombre: 'categoria',
+      control: 'selector',
       etiqueta: 'Categoría',
-      inicial: 'OTRO',
+      iconos: ICONOS_INTERES,
+      tonos: TONOS_INTERES,
+      inicial: '',
       opciones: [
         ['JUEGO', 'Juego'],
         ['PERSONAJE', 'Personaje'],
@@ -292,8 +326,9 @@ export const camposPorTipo = {
     },
     {
       nombre: 'intensidad',
+      control: 'radio',
       etiqueta: 'Intensidad',
-      inicial: 'MEDIA',
+      inicial: '',
       opciones: [
         ['BAJA', 'Baja'],
         ['MEDIA', 'Media'],
@@ -304,8 +339,9 @@ export const camposPorTipo = {
   FORTALEZA: [
     {
       nombre: 'contexto',
+      control: 'radio',
       etiqueta: '¿Dónde lo hace?',
-      inicial: 'OTRO',
+      inicial: '',
       opciones: [
         ['CASA', 'Casa'],
         ['ESCUELA', 'Escuela'],
@@ -325,9 +361,15 @@ export const camposPorTipo = {
   NOTA_PROFESIONAL: [
     {
       nombre: 'tipoNota',
+      control: 'selector',
       etiqueta: 'Tipo de nota',
-      inicial: 'ORIENTACION',
+      iconos: ICONOS_NOTA,
+      tonos: TONOS_NOTA,
+      inicial: '',
       opciones: TIPOS_NOTA,
+      placeholder: 'Seleccioná un tipo de nota',
+      tituloMobile: 'Elegí un tipo de nota',
+      etiquetaCerrar: 'Cerrar selector de tipo de nota',
     },
     { nombre: 'fecha', etiqueta: 'Fecha', tipo: 'fecha', inicial: hoyIso },
   ],
@@ -343,7 +385,7 @@ export function datosSinVacios(datos) {
 }
 
 // Al elegir «Otro» se puede escribir cuál, así no queda solo "Otro" (campo del back terminado en Otro/Otra).
-// Es opcional: Fortalezas e Intereses arrancan en «Otro» para no frenar la carga.
+// El detalle es opcional y solo se solicita cuando se selecciona «Otro».
 export const LARGO_DETALLE_OTRO = 60
 export const DETALLES_OTRO = {
   FORTALEZA: { campo: 'contexto', detalle: 'contextoOtro' },
@@ -378,4 +420,34 @@ export const ICONOS_LUGAR = {
   ACTIVIDAD_EXTRACURRICULAR: SoccerBall,
   DISTINTOS_CONTEXTOS: MapTrifold,
   OTRO: MapPin,
+}
+
+export function validarCamposDinamicos(tipo, extra) {
+  const errores = {}
+
+  if (tipo === 'INTERES') {
+    if (!extra.categoria) {
+      errores.categoria = 'Elegí una categoría.'
+    }
+
+    if (!extra.intensidad) {
+      errores.intensidad = 'Elegí la intensidad del interés.'
+    }
+  }
+
+  if (tipo === 'FORTALEZA' && !extra.contexto) {
+    errores.contexto = 'Elegí en qué contexto observaste esta fortaleza.'
+  }
+
+  if (tipo === 'NOTA_PROFESIONAL') {
+    if (!extra.tipoNota) {
+      errores.tipoNota = 'Elegí un tipo de nota.'
+    }
+
+    if (!extra.fecha) {
+      errores.fecha = 'Indicá la fecha de la nota.'
+    }
+  }
+
+  return errores
 }

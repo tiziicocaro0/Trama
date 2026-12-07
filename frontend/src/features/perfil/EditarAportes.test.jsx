@@ -58,11 +58,12 @@ const aporteOriginal = {
   visibilidad: 'TODOS',
   puedeEditar: true,
 }
-// 2.1 y 2.2: datos que el editor manda por defecto para intereses y fortalezas
-const datosPorDefecto = {
+// Datos elegidos explícitamente durante las pruebas de creación.
+const datosElegidos = {
   FORTALEZA: { datos: '{"contexto":"OTRO"}' },
   INTERES: { datos: '{"categoria":"OTRO","intensidad":"MEDIA"}' },
 }
+
 let lista
 let puedeCrear
 
@@ -122,6 +123,31 @@ describe('Crear y editar aportes de las seis secciones', () => {
         screen.getByRole('textbox', { name: etiquetaContenido }),
         'Nueva descripción ficticia',
       )
+      if (tipo === 'FORTALEZA') {
+        await userEvent.click(
+          screen.getByRole('radio', { name: 'Otro' }),
+        )
+      }
+
+      if (tipo === 'INTERES') {
+        await userEvent.click(
+          screen.getByRole('button', {
+            name: 'Seleccioná una categoría',
+          }),
+        )
+
+        await userEvent.click(
+          screen.getByRole('button', {
+            name: 'Otro',
+            exact: true,
+          }),
+        )
+
+        await userEvent.click(
+          screen.getByRole('radio', { name: 'Media' }),
+        )
+      }
+
       if (tipo === 'RUTINA') {
         const formulario = screen.getByRole('form', {
           name: 'Agregar aporte en Rutinas',
@@ -164,7 +190,7 @@ describe('Crear y editar aportes de las seis secciones', () => {
           contenido: 'Nueva descripción ficticia',
           visibilidad: 'SOLO_TUTORES',
           ...(tipo === 'RUTINA' ? { datos: '{"categoria":"ALIMENTACION","contextos":["CASA"]}' } : {}),
-          ...datosPorDefecto[tipo],
+          ...datosElegidos[tipo],
         },
       )
       expect(
@@ -284,17 +310,27 @@ describe('Crear y editar aportes de las seis secciones', () => {
       'Dinosaurios',
     )
     fireEvent.change(screen.getByRole('textbox', { name: 'Descripción' }), { target: { value: 'Descripción ficticia' } })
-    await userEvent.selectOptions(
-      screen.getByRole('combobox', { name: 'Categoría' }),
-      'TEMA',
+
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: 'Seleccioná una categoría',
+      }),
     )
-    await userEvent.selectOptions(
-      screen.getByRole('combobox', { name: 'Intensidad' }),
-      'ALTA',
+
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: 'Tema',
+        exact: true,
+      }),
+    )
+
+    await userEvent.click(
+      screen.getByRole('radio', { name: 'Alta' }),
     )
     await userEvent.click(
       screen.getByRole('button', { name: 'Guardar aporte' }),
     )
+
     expect(cliente.post).toHaveBeenCalledExactlyOnceWith(
       `/proyectos/${id}/aportes`,
       expect.objectContaining({
@@ -311,9 +347,8 @@ describe('Crear y editar aportes de las seis secciones', () => {
     )
     await userEvent.type(screen.getByRole('textbox', { name: TITULO_FORTALEZA }), 'Arma rompecabezas')
     fireEvent.change(screen.getByRole('textbox', { name: 'Descripción' }), { target: { value: 'Descripción ficticia' } })
-    await userEvent.selectOptions(
-      screen.getByRole('combobox', { name: '¿Dónde lo hace?' }),
-      'CASA',
+    await userEvent.click(
+      screen.getByRole('radio', { name: 'Casa' }),
     )
     await userEvent.type(
       screen.getByRole('textbox', { name: EJEMPLO_FORTALEZA }),
@@ -339,6 +374,9 @@ describe('Crear y editar aportes de las seis secciones', () => {
     expect(screen.getByText('Completó un rompecabezas de animales')).toBeInTheDocument()
     await abrirOpciones('Arma rompecabezas')
     await userEvent.click(screen.getByRole('button', { name: 'Editar aporte: Arma rompecabezas' }))
+    expect(
+      screen.getByRole('radio', { name: 'Casa' }),
+    ).toBeChecked()
     const ejemplo = screen.getByRole('textbox', { name: EJEMPLO_FORTALEZA })
     expect(ejemplo).toHaveValue('Completó un rompecabezas de animales')
     await userEvent.clear(ejemplo)
@@ -358,7 +396,13 @@ describe('Crear y editar aportes de las seis secciones', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Agregar aporte' }))
     await userEvent.type(screen.getByRole('textbox', { name: TITULO_FORTALEZA }), 'Nada con confianza')
     fireEvent.change(screen.getByRole('textbox', { name: 'Descripción' }), { target: { value: 'Descripción ficticia' } })
-    // Arranca en Otro: el campo para decir cuál ya está a la vista
+    expect(
+      screen.queryByRole('textbox', { name: /^¿Cuál\?/ }),
+    ).not.toBeInTheDocument()
+
+    await userEvent.click(
+      screen.getByRole('radio', { name: 'Otro' }),
+    )
     await userEvent.type(screen.getByRole('textbox', { name: /^¿Cuál\?/ }), 'Club de natación')
     await userEvent.click(screen.getByRole('button', { name: 'Guardar aporte' }))
     expect(cliente.post).toHaveBeenCalledWith(
@@ -376,8 +420,13 @@ describe('Crear y editar aportes de las seis secciones', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Agregar aporte' }))
     await userEvent.type(screen.getByRole('textbox', { name: TITULO_FORTALEZA }), 'Ordena sus útiles')
     fireEvent.change(screen.getByRole('textbox', { name: 'Descripción' }), { target: { value: 'Descripción ficticia' } })
+    await userEvent.click(
+      screen.getByRole('radio', { name: 'Otro' }),
+    )
     await userEvent.type(screen.getByRole('textbox', { name: /^¿Cuál\?/ }), 'Biblioteca')
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: '¿Dónde lo hace?' }), 'ESCUELA')
+    await userEvent.click(
+      screen.getByRole('radio', { name: 'Escuela' }),
+    )
     expect(screen.queryByRole('textbox', { name: /^¿Cuál\?/ })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Guardar aporte' }))
     expect(cliente.post).toHaveBeenCalledWith(
@@ -443,7 +492,7 @@ describe('Crear y editar aportes de las seis secciones', () => {
       await screen.findByRole('button', { name: 'Agregar aporte' }),
     )
     expect(screen.getByRole('textbox', { name: TITULO_FORTALEZA })).toBeInTheDocument()
-    expect(screen.getByRole('combobox', { name: '¿Dónde lo hace?' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: '¿Dónde lo hace?' })).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: EJEMPLO_FORTALEZA })).toBeInTheDocument()
   })
 
@@ -523,7 +572,11 @@ describe('Crear y editar aportes de las seis secciones', () => {
         target: { value: 'Título ficticio' },
       })
       fireEvent.change(screen.getByRole('textbox', { name: 'Descripción' }), { target: { value: 'Descripción ficticia' } })
+      await userEvent.click(
+        screen.getByRole('radio', { name: 'Casa' }),
+      )
       fireEvent.submit(screen.getByRole('form'))
+      expect(cliente.post).toHaveBeenCalledTimes(1)
       await screen.findByRole('alert')
       expect(screen.getByRole('textbox', { name: TITULO_FORTALEZA })).toHaveValue(
         'Título ficticio',
@@ -547,6 +600,9 @@ describe('Crear y editar aportes de las seis secciones', () => {
       target: { value: 'Título ficticio' },
     })
     fireEvent.change(screen.getByRole('textbox', { name: 'Descripción' }), { target: { value: 'Descripción ficticia' } })
+    await userEvent.click(
+      screen.getByRole('radio', { name: 'Casa' }),
+    )
     const form = screen.getByRole('form')
     fireEvent.submit(form)
     fireEvent.submit(form)
@@ -569,5 +625,101 @@ describe('Crear y editar aportes de las seis secciones', () => {
     expect(
       screen.queryByRole('button', { name: 'Agregar aporte' }),
     ).not.toBeInTheDocument()
+  })
+
+  it('exige elegir la categoría y la intensidad de un interés', async () => {
+    abrir('intereses')
+
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: 'Agregar aporte',
+      }),
+    )
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Seleccioná una categoría',
+      }),
+    ).toBeInTheDocument()
+
+    const intensidad = screen.getByRole('group', {
+      name: 'Intensidad',
+    })
+
+    within(intensidad).getAllByRole('radio').forEach((radio) => {
+      expect(radio).not.toBeChecked()
+    })
+
+    expect(
+      screen.queryByRole('textbox', { name: /^¿Cuál\?/ }),
+    ).not.toBeInTheDocument()
+
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Título' }),
+      'Dinosaurios',
+    )
+
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Descripción' }),
+      'Disfruta aprender sobre dinosaurios.',
+    )
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Guardar aporte' }),
+    )
+
+    expect(
+      screen.getByText('Elegí una categoría.'),
+    ).toBeInTheDocument()
+
+    expect(
+      screen.getByText('Elegí la intensidad del interés.'),
+    ).toBeInTheDocument()
+
+    expect(cliente.post).not.toHaveBeenCalled()
+  })
+
+  it('exige elegir el contexto de una fortaleza', async () => {
+    abrir('fortalezas')
+
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: 'Agregar aporte',
+      }),
+    )
+
+    const contexto = screen.getByRole('group', {
+      name: '¿Dónde lo hace?',
+    })
+
+    within(contexto).getAllByRole('radio').forEach((radio) => {
+      expect(radio).not.toBeChecked()
+    })
+
+    await userEvent.type(
+      screen.getByRole('textbox', {
+        name: TITULO_FORTALEZA,
+      }),
+      'Organiza sus materiales',
+    )
+
+    await userEvent.type(
+      screen.getByRole('textbox', {
+        name: DESCRIPCION_FORTALEZA,
+      }),
+      'Prepara sus materiales sin ayuda.',
+    )
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Guardar aporte' }),
+    )
+
+    expect(
+      screen.getByText(
+        'Elegí en qué contexto observaste esta fortaleza.',
+      ),
+    ).toBeInTheDocument()
+
+    expect(cliente.post).not.toHaveBeenCalled()
   })
 })

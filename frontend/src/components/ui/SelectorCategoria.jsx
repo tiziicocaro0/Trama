@@ -12,6 +12,8 @@ export default function SelectorCategoria({
   disabled = false,
   error,
   placeholder = 'Seleccioná una categoría',
+  tituloMobile = 'Elegí una categoría',
+  etiquetaCerrar = 'Cerrar selector de categoría',
 }) {
   const id = useId()
   const [abierto, setAbierto] = useState(false)
@@ -220,10 +222,10 @@ useEffect(() => {
             <div className="flex shrink-0 items-center justify-between gap-3 border-b border-borde p-4">
                 <div>
                 <h3
-                    id={`${id}-titulo-mobile`}
-                    className="font-display text-h2 text-secundario"
+                  id={`${id}-titulo-mobile`}
+                  className="font-display text-h2 text-secundario"
                 >
-                    Elegí una categoría
+                  {tituloMobile}
                 </h3>
 
                 <p className="text-sm text-texto-suave">
@@ -234,7 +236,7 @@ useEffect(() => {
                 <button
                 type="button"
                 onClick={cerrarMobile}
-                aria-label="Cerrar selector de categoría"
+                aria-label={etiquetaCerrar}
                 className="flex size-11 shrink-0 items-center justify-center rounded-md text-primario focus-visible:outline-2 focus-visible:outline-primario"
                 >
                 <X size={24} aria-hidden="true" />

@@ -4,6 +4,8 @@ import SelectorCategoria from '../../../components/ui/SelectorCategoria.jsx'
 import {
   CATEGORIAS_COMUNICACION,
   FORMAS_COMUNICACION,
+  ICONOS_COMUNICACION,
+  TONOS_COMUNICACION,
 } from '../camposAporte.js'
 
 export default function CamposComunicacion({
@@ -25,6 +27,8 @@ export default function CamposComunicacion({
       <SelectorCategoria
         etiqueta="¿Sobre qué aspecto querés aportar?"
         opciones={CATEGORIAS_COMUNICACION}
+        iconos={ICONOS_COMUNICACION}
+        tonos={TONOS_COMUNICACION}
         valor={extra.categoria}
         onCambiar={(valor) => cambiarCampo('categoria', valor)}
         disabled={disabled}

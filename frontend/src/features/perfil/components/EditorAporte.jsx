@@ -3,7 +3,7 @@ import Campo from '../../../components/ui/Campo.jsx'
 import CampoFormulario from '../../../components/ui/CampoFormulario.jsx'
 import { guardarAporte } from '../../../api/aportes.js'
 import { leerDatosAporte } from '../perfil.js'
-import { camposPorTipo, datosSinVacios, sinDetalleSobrante, textosPorTipo, validarCamposSensoriales, validarCamposEstrategia, validarCamposRutina, validarCamposDesregulacion, } from '../camposAporte.js'
+import { camposPorTipo, datosSinVacios, sinDetalleSobrante, textosPorTipo, validarCamposSensoriales, validarCamposEstrategia, validarCamposRutina, validarCamposDesregulacion, validarCamposDinamicos } from '../camposAporte.js'
 import CamposSensoriales from './CamposSensoriales.jsx'
 import CamposEstrategia from './CamposEstrategia.jsx'
 import CamposRutina from './CamposRutina.jsx'
@@ -93,6 +93,19 @@ export default function EditorAporte({
     // La descripción es obligatoria en todas las secciones: su aviso se muestra junto con los demás
     const errorContenido = contenido.trim() ? '' : esNota ? 'Escribí el texto de la nota.' : 'Escribí una descripción.'
     const conContenido = (errores) => (errorContenido && !errores.contenido ? { ...errores, contenido: errorContenido } : errores)
+        if (['INTERES', 'FORTALEZA', 'NOTA_PROFESIONAL'].includes(seccion.tipo)) {
+      const errores = conContenido(
+        validarCamposDinamicos(seccion.tipo, extra),
+      )
+
+      if (!titulo.trim() || titulo.trim().length > 150) {
+        errores.titulo = 'Escribí un título de hasta 150 caracteres.'
+      }
+
+      setErroresCampos(errores)
+
+      if (Object.keys(errores).length) return
+    }
     if (esComunicacion) {
       const errores = {
         ...(!extra.categoria ? { categoria: 'Elegí una categoría.' } : {}),
