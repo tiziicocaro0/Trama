@@ -44,12 +44,32 @@ export const textosPorTipo = {
   },
 
   RUTINA: {
-    titulo: 'Título del aporte',
+    titulo: 'Título',
+    hintTitulo:
+      'Identificá la rutina con un nombre breve y fácil de reconocer.',
+    placeholderTitulo:
+      'Ej. Prepararse para ir a la escuela',
+
     contenido: 'Descripción',
+    hintContenido:
+      'Contá cómo realiza la actividad, qué logra de manera autónoma y qué suele ayudarle.',
+    placeholderContenido:
+      'Ej. Prepara su mochila siguiendo una secuencia de imágenes. Puede guardar sus materiales solo, pero necesita ayuda para recordar el orden de los pasos.',
+
+    orientacion:
+      'Compartí cómo participa en sus rutinas, qué puede hacer por sí mismo y qué apoyos necesita.',
+
     introduccion:
       'Compartí una observación sobre cómo participa en una actividad cotidiana y qué suele ayudarle.',
     aclaracion:
-      'Todos los campos son obligatorios, salvo el contexto y el archivo adjunto.',
+      'El contexto, los pasos de la rutina y los archivos adjuntos son opcionales.',
+
+    leyendaVisibilidad:
+      '¿Quién puede ver esta rutina?',
+    ayudaVisibilidad:
+      'Elegí con quién querés compartir esta información. Los tutores siempre tendrán acceso.',
+
+    sustantivoGuardar: 'rutina',
   },
 
   DESREGULACION: {

@@ -110,7 +110,7 @@ describe('Crear y editar aportes de las seis secciones', () => {
   it.each([
     ['fortalezas', 'FORTALEZA', TITULO_FORTALEZA, DESCRIPCION_FORTALEZA],
     ['intereses', 'INTERES', 'Título', 'Descripción'],
-    ['rutinas', 'RUTINA', 'Título del aporte', 'Descripción'],
+    ['rutinas', 'RUTINA', 'Título', 'Descripción'],
   ])(
     'agrega un aporte en %s y lo muestra al volver a consultar el servidor',
     async (slug, tipo, etiquetaTitulo, etiquetaContenido) => {
@@ -188,7 +188,9 @@ describe('Crear y editar aportes de las seis secciones', () => {
             ? GUARDAR_FORTALEZA
             : tipo === 'INTERES'
               ? GUARDAR_INTERES
-              : 'Guardar aporte',
+              : tipo === 'RUTINA'
+                ? 'Guardar rutina'
+                : 'Guardar aporte',
         }),
       )
       expect(cliente.post).toHaveBeenCalledExactlyOnceWith(
@@ -215,7 +217,7 @@ describe('Crear y editar aportes de las seis secciones', () => {
   it('valida los campos obligatorios de Rutinas antes de llamar a la API', async () => {
     abrir('rutinas')
     await userEvent.click(await screen.findByRole('button', { name: 'Agregar aporte' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Guardar aporte' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar rutina' }))
     expect(screen.getByText('Elegí una categoría.')).toBeInTheDocument()
     expect(screen.getByText('Escribí un título para el aporte.')).toBeInTheDocument()
     expect(screen.getByText('Contá brevemente cómo realiza la actividad.')).toBeInTheDocument()
@@ -229,10 +231,10 @@ describe('Crear y editar aportes de las seis secciones', () => {
     const formulario = await screen.findByRole('form', {name: 'Agregar aporte en Rutinas',})
     await userEvent.click(within(formulario).getByRole('button', {name: 'Seleccioná una categoría',}))
     await userEvent.click(within(formulario).getByRole('button', {name: 'Otras rutinas',exact: true,}))
-    await userEvent.type(within(formulario).getByRole('textbox', {name: 'Título del aporte',}),'Prepara su mochila')
+    await userEvent.type(within(formulario).getByRole('textbox', {name: 'Título',}),'Prepara su mochila')
     await userEvent.type(within(formulario).getByRole('textbox', {name: 'Descripción',}),'Revisa sus cosas con una lista visual')
     await userEvent.click(within(formulario).getByRole('checkbox', {name: /^Toda la red/,}))
-    await userEvent.click(within(formulario).getByRole('button', {name: 'Guardar aporte',}))
+    await userEvent.click(within(formulario).getByRole('button', {name: 'Guardar rutina',}))
     expect(cliente.post).toHaveBeenCalledWith(`/proyectos/${id}/aportes`,expect.objectContaining({tipo: 'RUTINA',datos: '{"categoria":"OTRAS_RUTINAS"}',}))
     expect(await screen.findByRole('heading', {name: 'Prepara su mochila',})).toBeInTheDocument()
   })

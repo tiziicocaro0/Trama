@@ -78,7 +78,7 @@ export default function EditorAporte({
   const permiteAdjuntos = SECCIONES_CON_ADJUNTOS.includes(seccion.tipo)
   const sustantivo = esNota ? 'nota' : 'aporte'
   const textos = textosPorTipo[seccion.tipo] ?? {}
-  const etiquetaTitulo = esRutina ? 'Título del aporte' : textos.titulo ?? 'Título'
+  const etiquetaTitulo = textos.titulo ?? 'Título'
 
   useEffect(() => {
     formulario.current
@@ -353,7 +353,6 @@ export default function EditorAporte({
               }`}
             />
           </CampoFormulario>
-          {esRutina && <p className="text-sm text-texto-suave">Contá lo que ya puede hacer, dónde necesita apoyo o qué lo ayuda. Si querés, abajo la podés armar paso a paso.</p>}
           {esEstrategia && <CamposEstrategia extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />}
           {esRutina && <CamposRutina extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />}
           {esRutina && <PasosRutina proyectoId={proyectoId} pasos={pasos} onChange={setPasos} error={erroresCampos.pasos} disabled={enviando} />}
