@@ -21,6 +21,8 @@ export default function SubirArchivo({
   // Recursos del niño: sube el archivo con esta visibilidad en vez de como adjunto
   visibilidad,
   etiqueta = 'Archivos adjuntos (opcional)',
+  ayuda,
+  opcional = false,
 }) {
   const inputId = useId()
   const inputRef = useRef(null)
@@ -90,12 +92,29 @@ export default function SubirArchivo({
 
   return (
     <div className="space-y-3">
-      <label
-        htmlFor={inputId}
-        className="block font-semibold text-texto"
-      >
-        {etiqueta}
-      </label>
+      <div className="space-y-1">
+        <label
+          htmlFor={inputId}
+          className="block font-semibold text-texto"
+        >
+          {etiqueta}
+
+          {opcional && (
+            <span className="ml-2 text-sm font-normal text-texto-suave">
+              Opcional
+            </span>
+          )}
+        </label>
+
+        {ayuda && (
+          <p
+            id={`${inputId}-ayuda`}
+            className="text-sm text-texto-suave"
+          >
+            {ayuda}
+          </p>
+        )}
+      </div>
 
       <div
         onDragOver={manejarDragOver}
@@ -124,6 +143,7 @@ export default function SubirArchivo({
           accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
           onChange={manejarSeleccion}
           disabled={disabled || subiendo}
+          aria-describedby={ayuda ? `${inputId}-ayuda` : undefined}
           className="sr-only"
         />
         <Boton

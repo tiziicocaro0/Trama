@@ -245,7 +245,9 @@ describe('SubirArchivo y adjuntos en aportes (Tarea 4.3)', () => {
       )
 
       expect(
-        screen.getByText('Archivos adjuntos (opcional)'),
+        screen.getByLabelText(/Archivos adjuntos/i, {
+          selector: 'input[type="file"]',
+        }),
       ).toBeInTheDocument()
 
       const archivoJpg = new File(['imagen'], 'agenda-visual.jpg', {
@@ -270,6 +272,20 @@ describe('SubirArchivo y adjuntos en aportes (Tarea 4.3)', () => {
         await userEvent.click(screen.getByRole('checkbox', { name: 'Pictogramas' }))
         await userEvent.type(screen.getByRole('textbox', { name: '¿Cómo conviene hablarle?' }), 'Frases cortas')
         await userEvent.type(screen.getByRole('textbox', { name: '¿Qué evitar?' }), 'Hablar rápido')
+      }
+      if (tipo === 'NOTA_PROFESIONAL') {
+        await userEvent.click(
+          screen.getByRole('button', {
+            name: 'Seleccioná un tipo de nota',
+          }),
+        )
+
+        await userEvent.click(
+          screen.getByRole('button', {
+            name: 'Orientación',
+            exact: true,
+          }),
+        )
       }
       await userEvent.click(
         screen.getByRole('button', { name: textoBotonGuardar }),

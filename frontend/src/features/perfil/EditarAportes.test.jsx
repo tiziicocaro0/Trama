@@ -49,6 +49,7 @@ const DESCRIPCION_FORTALEZA = 'Descripción'
 const EJEMPLO_FORTALEZA = 'Ejemplo concreto'
 const GUARDAR_FORTALEZA = 'Guardar fortaleza'
 const GUARDAR_INTERES = 'Guardar interés'
+const GUARDAR_SENSORIAL = 'Guardar observación'
 const id = '304d3b5e-8c8a-4a50-83d3-a84ade17b697'
 const proyecto = { id, nombre: 'Niño ficticio', fechaNacimiento: '2018-05-12' }
 const aporteOriginal = {
@@ -240,7 +241,7 @@ describe('Crear y editar aportes de las seis secciones', () => {
     abrir('sensorial')
     await userEvent.click(await screen.findByRole('button', { name: 'Agregar aporte' }))
     await userEvent.type(screen.getByRole('textbox', { name: 'Título' }), 'Busca balancearse')
-    await userEvent.click(screen.getByRole('button', { name: 'Guardar aporte' }))
+    await userEvent.click(screen.getByRole('button', { name: GUARDAR_SENSORIAL }))
     expect(screen.getByText('Elegí una lista.')).toBeInTheDocument()
     expect(screen.getByText('Elegí una categoría sensorial.')).toBeInTheDocument()
     expect(screen.getByText('Escribí una descripción.')).toBeInTheDocument()
@@ -254,7 +255,7 @@ describe('Crear y editar aportes de las seis secciones', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: /^Equipo de educación/ }))
     await userEvent.click(screen.getByRole('checkbox', { name: /^Equipo de salud/ }))
     fireEvent.change(screen.getByRole('textbox', { name: 'Descripción u observación' }), { target: { value: 'Se hamaca para calmarse' } })
-    await userEvent.click(screen.getByRole('button', { name: 'Guardar aporte' }))
+    await userEvent.click(screen.getByRole('button', { name: GUARDAR_SENSORIAL }))
     expect(cliente.post).toHaveBeenCalledWith(`/proyectos/${id}/aportes`, expect.objectContaining({
       tipo: 'SENSORIAL', titulo: 'Busca balancearse', contenido: 'Se hamaca para calmarse', visibilidad: 'PROFESIONALES',
       datos: '{"lista":"AYUDA","categoria":"MOVIMIENTO_EQUILIBRIO","contexto":"CASA"}',
@@ -304,7 +305,7 @@ describe('Crear y editar aportes de las seis secciones', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Descripción u observación' }), { target: { value: 'Llora al lavarse' } })
     fireEvent.drop(screen.getByTestId('zona-soltar-archivo'), { dataTransfer: { files: [new File(['imagen'], 'pictograma.png', { type: 'image/png' })] } })
     expect(await screen.findByText('pictograma.png')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Guardar aporte' }))
+    await userEvent.click(screen.getByRole('button', { name: GUARDAR_SENSORIAL }))
     expect(cliente.post).toHaveBeenCalledWith(`/proyectos/${id}/aportes`, expect.objectContaining({ archivoIds: ['archivo-ficticio'] }))
   })
 

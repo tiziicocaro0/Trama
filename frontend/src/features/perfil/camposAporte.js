@@ -79,10 +79,27 @@ export const textosPorTipo = {
   },
 
   SENSORIAL: {
+    titulo: 'Título',
+    hintTitulo:
+      'Resumí brevemente la situación o el estímulo que observaste.',
+    placeholderTitulo:
+      'Ej. Le molestan los ruidos fuertes',
+    contenido: 'Descripción u observación',
+    hintContenido:
+      'Describí qué estímulo estaba presente, cómo respondió y qué pudo ayudarle.',
+    placeholderContenido:
+      'Ej. Durante el recreo se tapa los oídos cuando hay mucho ruido. Se siente más cómodo en espacios tranquilos.',
+    orientacion:
+      'Observá cómo responde a los estímulos de su entorno y qué condiciones favorecen su bienestar.',
     introduccion:
       'Compartí una observación concreta, con palabras cotidianas y sin diagnósticos.',
     aclaracion:
       'El archivo es opcional.',
+    leyendaVisibilidad:
+      '¿Quién puede ver esta observación?',
+    ayudaVisibilidad:
+      'Elegí con quién querés compartir esta información. Los tutores siempre tendrán acceso.',
+    sustantivoGuardar: 'observación',
   },
 
   INTERES: {
