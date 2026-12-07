@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 146" width="720" height="146" role="img" aria-labelledby="t d">
+<title id="t">Arreglos propuestos en noviembre: estado en diciembre</title><desc id="d">Sobre los 22 arreglos propuestos en el capítulo de remediación de noviembre.</desc>
+<style>
+  text { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; }
+  .fondo { fill: #FFFDF8; } .texto { fill: #2E2E2E; } .suave { fill: #6B6B6B; }
+  .grilla { stroke: #D9D4C8; stroke-width: 1; } .eje { stroke: #6B6B6B; stroke-width: 1; }
+  .anillo { stroke: #FFFDF8; }
+  .s0 { stroke: #963417; fill: #963417; } .s1 { stroke: #008C7E; fill: #008C7E; } .s2 { stroke: #B8792E; fill: #B8792E; }
+  .limite { stroke-dasharray: 5 4; stroke-width: 1.5; fill: none; }
+  polyline.linea { fill: none !important; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  @media (prefers-color-scheme: dark) {
+    .fondo { fill: #2A2622; } .texto { fill: #F1E4CD; } .suave { fill: #BFB6A8; }
+    .grilla { stroke: #4A443D; } .eje { stroke: #BFB6A8; } .anillo { stroke: #2A2622; }
+    .s0 { stroke: #D06A45; fill: #D06A45; } .s1 { stroke: #1FA593; fill: #1FA593; } .s2 { stroke: #B07F35; fill: #B07F35; }
+  }
+</style>
+<rect class="fondo" width="720" height="146" rx="16"/>
+<text class="texto" x="200" y="45" font-size="13" text-anchor="end">Hechos</text><rect class="s1" x="210" y="32" width="229.09090909090907" height="20" rx="4"/><text class="suave" x="447.09090909090907" y="46" font-size="12">6</text><text class="texto" x="200" y="77" font-size="13" text-anchor="end">A medias</text><rect class="s1" x="210" y="64" width="190.9090909090909" height="20" rx="4"/><text class="suave" x="408.9090909090909" y="78" font-size="12">5</text><text class="texto" x="200" y="109" font-size="13" text-anchor="end">Pendientes</text><rect class="s1" x="210" y="96" width="420" height="20" rx="4"/><text class="suave" x="638" y="110" font-size="12">11</text>
+</svg>

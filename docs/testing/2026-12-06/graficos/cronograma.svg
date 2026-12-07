@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 338" width="720" height="338" role="img" aria-labelledby="t d">
+<title id="t">Tiempo dedicado a cada tipo de prueba</title><desc id="d">Duración aproximada de cada tanda, en minutos (sin contar la preparación de cada servidor).</desc>
+<style>
+  text { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; }
+  .fondo { fill: #FFFDF8; } .texto { fill: #2E2E2E; } .suave { fill: #6B6B6B; }
+  .grilla { stroke: #D9D4C8; stroke-width: 1; } .eje { stroke: #6B6B6B; stroke-width: 1; }
+  .anillo { stroke: #FFFDF8; }
+  .s0 { stroke: #963417; fill: #963417; } .s1 { stroke: #008C7E; fill: #008C7E; } .s2 { stroke: #B8792E; fill: #B8792E; }
+  .limite { stroke-dasharray: 5 4; stroke-width: 1.5; fill: none; }
+  polyline.linea { fill: none !important; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  @media (prefers-color-scheme: dark) {
+    .fondo { fill: #2A2622; } .texto { fill: #F1E4CD; } .suave { fill: #BFB6A8; }
+    .grilla { stroke: #4A443D; } .eje { stroke: #BFB6A8; } .anillo { stroke: #2A2622; }
+    .s0 { stroke: #D06A45; fill: #D06A45; } .s1 { stroke: #1FA593; fill: #1FA593; } .s2 { stroke: #B07F35; fill: #B07F35; }
+  }
+</style>
+<rect class="fondo" width="720" height="338" rx="16"/>
+<text class="texto" x="200" y="45" font-size="13" text-anchor="end">Escaleras (4 servidores)</text><rect class="s2" x="210" y="32" width="206.4406779661017" height="20" rx="4"/><text class="suave" x="424.4406779661017" y="46" font-size="12">29 min</text><text class="texto" x="200" y="77" font-size="13" text-anchor="end">Variante "login una vez"</text><rect class="s2" x="210" y="64" width="192.20338983050848" height="20" rx="4"/><text class="suave" x="410.2033898305085" y="78" font-size="12">27 min</text><text class="texto" x="200" y="109" font-size="13" text-anchor="end">Costo por flujo (JFR, 9 flujos)</text><rect class="s2" x="210" y="96" width="156.61016949152543" height="20" rx="4"/><text class="suave" x="374.6101694915254" y="110" font-size="12">22 min</text><text class="texto" x="200" y="141" font-size="13" text-anchor="end">Saturación, prueba larga y resiliencia</text><rect class="s2" x="210" y="128" width="420" height="20" rx="4"/><text class="suave" x="638" y="142" font-size="12">59 min</text><text class="texto" x="200" y="173" font-size="13" text-anchor="end">Casos límite</text><rect class="s2" x="210" y="160" width="199.32203389830508" height="20" rx="4"/><text class="suave" x="417.3220338983051" y="174" font-size="12">28 min</text><text class="texto" x="200" y="205" font-size="13" text-anchor="end">Funciones nuevas</text><rect class="s2" x="210" y="192" width="398.64406779661016" height="20" rx="4"/><text class="suave" x="616.6440677966102" y="206" font-size="12">56 min</text><text class="texto" x="200" y="237" font-size="13" text-anchor="end">Capacidad y disco lleno</text><rect class="s2" x="210" y="224" width="227.79661016949152" height="20" rx="4"/><text class="suave" x="445.7966101694915" y="238" font-size="12">32 min</text><text class="texto" x="200" y="269" font-size="13" text-anchor="end">Disco lleno (repetición)</text><rect class="s2" x="210" y="256" width="177.96610169491524" height="20" rx="4"/><text class="suave" x="395.9661016949152" y="270" font-size="12">25 min</text><text class="texto" x="200" y="301" font-size="13" text-anchor="end">Subidas, enumeración y Trivy</text><rect class="s2" x="210" y="288" width="106.77966101694915" height="20" rx="4"/><text class="suave" x="324.77966101694915" y="302" font-size="12">15 min</text>
+</svg>
