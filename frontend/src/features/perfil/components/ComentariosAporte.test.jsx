@@ -61,7 +61,9 @@ it('al escribir @ sugiere miembros (sin uno mismo) y publica la mención con nom
   expect(campo).toHaveValue('Gracias @María Díaz ')
 
   await userEvent.type(campo, 'lo vemos')
-  await userEvent.click(screen.getByRole('button', { name: 'Publicar' }))
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Publicar comentario' })
+  )
   expect(cliente.post).toHaveBeenCalledWith('/proyectos/proyecto-1/aportes/aporte-1/comentarios', {
     texto: 'Gracias @María Díaz lo vemos',
   })

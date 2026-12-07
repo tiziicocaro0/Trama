@@ -2,7 +2,6 @@ import { ChatCircle, MapPin, Image, Lock, SquaresFour, HandPalm } from '@phospho
 import { useState } from 'react'
 import { Modal } from './Modal.jsx'
 import MenuOpcionesAporte from './MenuOpcionesAporte.jsx'
-import FotoUsuario from '../../features/cuenta/FotoUsuario.jsx'
 import { formatearFechaCalendario, formatearFechaHora } from '../../utils/fechas.js'
 import { etiquetaEspecialidad } from '../../features/perfil/especialidades.js'
 import {
@@ -18,6 +17,9 @@ import ComentariosAporte from '../../features/perfil/components/ComentariosAport
 import { ModalPedirRevision, RevisionPendiente } from '../../features/perfil/components/RevisionAporte.jsx'
 import DatosEstrategia from '../../features/perfil/components/DatosEstrategia.jsx'
 import { CATEGORIAS_COMUNICACION, CATEGORIAS_DESREGULACION, TONOS_COMUNICACION, ICONOS_COMUNICACION, CATEGORIAS_SENSORIALES, CONTEXTOS_SENSORIALES, FORMAS_COMUNICACION, ICONOS_SENSORIALES, TONOS_SENSORIALES, ICONOS_LISTA_SENSORIAL, TONOS_LISTA_SENSORIAL, CONTEXTOS_RUTINA, ICONOS_RUTINA, TONOS_RUTINA, etiquetaCategoriaRutina, ICONOS_DESREGULACION, TONOS_DESREGULACION, etiquetaOpcion, ICONOS_LUGAR, } from '../../features/perfil/camposAporte.js'
+import CabeceraAporte from './CabeceraAporte.jsx'
+import EtiquetaCategoria from './EtiquetaCategoria.jsx'
+import DatoComplementario from './DatoComplementario.jsx'
 
 const ETIQUETAS_TIPO_NOTA = Object.fromEntries(TIPOS_NOTA)
 
@@ -75,8 +77,6 @@ export default function TarjetaAporte({
   const rutina = aporte.tipo === 'RUTINA' ? leerDatosAporte(aporte.datos) : null
   const desregulacion = aporte.tipo === 'DESREGULACION' ? leerDatosAporte(aporte.datos) : null
   const contextoSensorial = etiquetaOpcion(CONTEXTOS_SENSORIALES, sensorial?.contexto, sensorial?.contextoOtro)
-  const IconoListaSensorial = sensorial ? ICONOS_LISTA_SENSORIAL[sensorial.lista] : null
-  const etiquetaListaSensorial = sensorial?.lista === 'AYUDA' ? 'Le ayuda' : sensorial?.lista === 'CUESTA' ? 'Le cuesta' : null
   const formasComunicacion = Array.isArray(comunicacion?.formasComunicacion)
     ? comunicacion.formasComunicacion.map((forma) => forma === 'OTRA' ? comunicacion.otraForma : FORMAS_COMUNICACION.find(([valor]) => valor === forma)?.[1]).filter(Boolean)
     : []
@@ -85,7 +85,7 @@ export default function TarjetaAporte({
   const contextosRutina = Array.isArray(rutina?.contextos) ? rutina.contextos.map((valor) => etiquetaOpcion(CONTEXTOS_RUTINA, valor, rutina.contextoOtro)).filter(Boolean) : []
 
 
-  // La categoría (comunicación, sensorial, desregulación) va como etiqueta debajo del título
+  // La categoría (comunicación, sensorial, desregulación) va como etiqueta
   const categoria = comunicacion?.categoria
     ? { Icono: ICONOS_COMUNICACION[comunicacion.categoria], texto: etiquetaOpcion(CATEGORIAS_COMUNICACION, comunicacion.categoria), tono: TONOS_COMUNICACION[comunicacion.categoria] }
     : sensorial?.categoria
@@ -124,128 +124,165 @@ export default function TarjetaAporte({
     : null
 
   return (
-    <article className="flex gap-2 py-2 text-texto">
+    <article className={`flex gap-2 text-texto ${resumen ? 'py-2' : ''}`}>
       <div className="min-w-0 flex-1">
         {/* Arriba: ícono, título y los tres puntitos con editar, archivar y ver historial */}
-        <div className="mb-3 flex items-start gap-3">
-          {/* Como en una publicación: la foto de quien lo cargó, el título y abajo quién y cuándo */}
-          <FotoUsuario
+        <div className="mb-3 border-b border-borde/60 pb-3">
+          <CabeceraAporte
             usuarioId={aporte.autorId}
             tieneFoto={aporte.autorTieneFoto === true}
-            nombre={nombreAutor || 'quien lo cargó'}
-            className="size-11"
-            tamanoIcono={20}
-          />
-
-          <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="break-words font-display text-subtitulo leading-tight text-texto">
-              {aporte.titulo}
-            </h3>
-            {esRestringido && (
-              <Lock
-                size={18}
-                role="img"
-                aria-label="Visibilidad restringida"
-                className="shrink-0 text-texto-suave"
+            nombreAutor={nombreAutor}
+            especialidad={especialidadAutor}
+            fecha={esNota ? null : fechaCreacion}
+            fechaBase={fechaBase}
+          >
+            {!resumen && (
+              <MenuOpcionesAporte
+                titulo={aporte.titulo}
+                sustantivo={sustantivo}
+                alEditar={puedeModificar ? alEditar : null}
+                alArchivar={puedeModificar ? alArchivar : null}
+                alVerHistorial={alVerHistorial}
+                alPedirRevision={
+                  puedePedirRevision &&
+                  aporte.puedeEditar !== true &&
+                  !aporte.revisionPendiente &&
+                  !aporte.archivado
+                    ? () => setPidiendoRevision(true)
+                    : null
+                }
+                archivando={archivando}
               />
             )}
-            {sensorial && !resumen && etiquetaListaSensorial && IconoListaSensorial && (
-              <span
-                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-semibold ${
-                  TONOS_LISTA_SENSORIAL[sensorial.lista]
-                }`}
-              >
-                <IconoListaSensorial size={16} aria-hidden="true" />
-                {etiquetaListaSensorial}
-              </span>
-            )}
-          </div>
-          {(nombreAutor || (!esNota && fechaCreacion)) && (
-            <p className="mt-0.5 text-xs text-texto-suave">
-              {nombreAutor && (
-                <span>{especialidadAutor ? `${nombreAutor} · ${especialidadAutor}` : nombreAutor}</span>
-              )}
-              {nombreAutor && !esNota && fechaCreacion && ' · '}
-              {!esNota && fechaCreacion && <time dateTime={fechaBase}>{fechaCreacion}</time>}
-            </p>
-          )}
-          </div>
-
-          {IconoLugar && (
-            <span
-              role="img"
-              aria-label={`Dónde: ${lugar.etiqueta}`}
-              title={lugar.etiqueta}
-              className="mt-2 flex size-7 shrink-0 items-center justify-center rounded-full bg-decoracion text-secundario"
-            >
-              <IconoLugar size={16} aria-hidden="true" />
-            </span>
-          )}
-
-          {!resumen && (
-            <MenuOpcionesAporte
-              titulo={aporte.titulo}
-              sustantivo={sustantivo}
-              alEditar={puedeModificar ? alEditar : null}
-              alArchivar={puedeModificar ? alArchivar : null}
-              alVerHistorial={alVerHistorial}
-              // 3.4: un tutor puede pedir revisar el aporte de otra persona (uno por vez)
-              alPedirRevision={
-                puedePedirRevision && aporte.puedeEditar !== true && !aporte.revisionPendiente && !aporte.archivado
-                  ? () => setPidiendoRevision(true)
-                  : null
-              }
-              archivando={archivando}
-            />
-          )}
+          </CabeceraAporte>
         </div>
 
         {!resumen && <RevisionPendiente aporte={aporte} alCambiar={alActualizar} />}
 
         {categoria?.texto && (
-          <p className={`mb-2 inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ${categoria.tono ?? 'bg-decoracion text-secundario'}`}>
-            {categoria.Icono && <categoria.Icono size={16} aria-hidden="true" />}
-            {categoria.texto}
-          </p>
+          <div className="mb-2">
+            <EtiquetaCategoria
+              etiqueta={categoria.texto}
+              Icono={categoria.Icono}
+              tono={categoria.tono}
+            />
+          </div>
         )}
+
         {estrategia && <DatosEstrategia datos={estrategia} parte="categoria" />}
-        {rutina && categoriaRutina && <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-secundario"><span className={`inline-flex size-10 shrink-0 items-center justify-center rounded-sm ${TONOS_RUTINA[rutina.categoria] ?? 'bg-secundario/15 text-secundario'}`}>{IconoRutina && <IconoRutina size={24} aria-hidden="true" />}</span>{categoriaRutina}</p>}
-        {estrategia && <DatosEstrategia datos={estrategia} />}
-        {contextosRutina.length > 0 && <p className="mt-1 text-sm text-texto-suave">Dónde suele ocurrir: {contextosRutina.join(', ')}</p>}
+          {rutina && categoriaRutina && (
+            <div className="mb-2">
+              <EtiquetaCategoria
+                etiqueta={categoriaRutina}
+                Icono={IconoRutina}
+                tono={
+                  TONOS_RUTINA[rutina.categoria] ??
+                  'bg-secundario/15 text-secundario'
+                }
+              />
+            </div>
+          )}
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <h3 className="break-words font-display text-h2 leading-tight text-secundario">
+            {aporte.titulo}
+          </h3>
+
+          {esRestringido && (
+            <Lock
+              size={18}
+              role="img"
+              aria-label="Visibilidad restringida"
+              className="shrink-0 text-texto-suave"
+            />
+          )}
+
+          {IconoLugar && aporte.tipo !== 'FORTALEZA' && !sensorial && (
+            <span
+              role="img"
+              aria-label={`Dónde: ${lugar.etiqueta}`}
+              title={lugar.etiqueta}
+              className="flex size-7 shrink-0 items-center justify-center rounded-full bg-decoracion text-secundario"
+            >
+              <IconoLugar size={16} aria-hidden="true" />
+            </span>
+          )}
+        </div>
         {(sensorial || estrategia || rutina) && esRestringido && <p className="mt-2 text-xs font-semibold text-secundario">{aporte.visibilidad === 'PROFESIONALES' ? 'Solo equipo profesional' : aporte.visibilidad === 'SOLO_TUTORES' ? 'Solo tutores' : aporte.visibilidad === 'SOLO_SALUD' ? 'Salud y tutores' : aporte.visibilidad === 'SOLO_EDUCACION' ? 'Educación y tutores' : 'Visibilidad restringida'}</p>}
 
-        {/* 4.3: las imágenes se ven en la tarjeta y se agrandan al tocarlas; los PDF se descargan */}
-        <AdjuntosTarjeta proyectoId={aporte.proyectoId} archivos={adjuntos} />
-
-        <div className="space-y-5">
-
+        <div className="space-y-3">
           {(aporte.contenido || fortaleza.ejemplo) && (
             <div>
               {aporte.contenido && (
                 <p
-                  className={`text-base leading-relaxed text-texto-suave ${
+                  className={`text-base leading-relaxed text-texto ${
                     resumen ? 'line-clamp-3' : ''
                   }`}
                 >
                   {aporte.contenido}
                 </p>
               )}
-              {/* 2.2: el ejemplo concreto va debajo; dónde lo hace es el ícono junto a los tres puntitos */}
+
               {fortaleza.ejemplo && (
-                <p
-                  className={`mt-1 whitespace-pre-wrap break-words text-sm italic text-texto-suave ${resumen ? 'line-clamp-2' : ''}`}
-                >
-                  {fortaleza.ejemplo}
-                </p>
+                <div className="mt-3 border-l-2 border-agua pl-3">
+                  <p className="mb-1 text-xs font-medium text-texto-suave">
+                    Ejemplo concreto
+                  </p>
+
+                  <p
+                    className={`whitespace-pre-wrap break-words text-sm italic leading-relaxed text-texto ${
+                      resumen ? 'line-clamp-2' : ''
+                    }`}
+                  >
+                    {fortaleza.ejemplo}
+                  </p>
+                </div>
               )}
             </div>
           )}
+
+          {aporte.tipo === 'FORTALEZA' && lugar?.etiqueta && (
+            <DatoComplementario
+              Icono={IconoLugar ?? MapPin}
+              etiqueta="Dónde lo hace"
+              valor={lugar.etiqueta}
+            />
+          )}
+
+          {sensorial && lugar?.etiqueta && (
+            <DatoComplementario
+              Icono={IconoLugar ?? MapPin}
+              etiqueta="Dónde se observa"
+              valor={lugar.etiqueta}
+            />
+          )}
+
+          {estrategia && <DatosEstrategia datos={estrategia} />}
+
+          {contextosRutina.length > 0 && (
+            <DatoComplementario
+              Icono={MapPin}
+              etiqueta="Dónde suele ocurrir"
+              valor={contextosRutina.join(', ')}
+            />
+          )}
+
+          {/* 4.3: las imágenes se ven en la tarjeta y se agrandan al tocarlas; los PDF se descargan */}
+          <AdjuntosTarjeta
+            proyectoId={aporte.proyectoId}
+            archivos={adjuntos}
+          />
+
           {detalle}
+
           {/* 2.7: después de la descripción, los pasos de la rutina en orden */}
-          {rutina && <PasosTarjetaRutina titulo={aporte.titulo} pasos={pasosRutina} proyectoId={aporte.proyectoId} resumen={resumen} />}
-
-
+          {rutina && (
+            <PasosTarjetaRutina
+              titulo={aporte.titulo}
+              pasos={pasosRutina}
+              proyectoId={aporte.proyectoId}
+              resumen={resumen}
+            />
+          )}
 
           {comunicacion && !resumen && (
             <div className="space-y-3">
@@ -306,13 +343,12 @@ export default function TarjetaAporte({
 
         </div>
 
-        {/* 3.3: confirmar el aporte de otra persona */}
         {!resumen && (
-          <ConfirmacionAporte aporte={aporte} />
+          <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-borde pt-2">
+            <ConfirmacionAporte aporte={aporte} />
+            <ComentariosAporte aporte={aporte} />
+          </div>
         )}
-
-        {/* 6.2: comentarios con @menciones */}
-        {!resumen && <ComentariosAporte aporte={aporte} />}
 
         {puedePedirRevision && (
           <ModalPedirRevision

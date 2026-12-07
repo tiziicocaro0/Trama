@@ -327,7 +327,15 @@ describe('Crear y editar aportes de las seis secciones', () => {
         datos: JSON.stringify({ contexto: 'CASA', ejemplo: 'Completó un rompecabezas de animales' }),
       }),
     )
-    expect(await screen.findByRole('img', { name: 'Dónde: Casa' })).toBeInTheDocument()
+    const tarjetaFortaleza = (
+      await screen.findByRole('heading', {
+        name: 'Arma rompecabezas',
+        exact: true,
+      })
+    ).closest('article')
+
+    expect(within(tarjetaFortaleza).getByText('Casa')).toBeVisible()
+    expect(within(tarjetaFortaleza).getByText('Dónde lo hace')).toBeVisible()
     expect(screen.getByText('Completó un rompecabezas de animales')).toBeInTheDocument()
     await abrirOpciones('Arma rompecabezas')
     await userEvent.click(screen.getByRole('button', { name: 'Editar aporte: Arma rompecabezas' }))
@@ -359,7 +367,8 @@ describe('Crear y editar aportes de las seis secciones', () => {
         datos: JSON.stringify({ contexto: 'OTRO', contextoOtro: 'Club de natación' }),
       }),
     )
-    expect(await screen.findByRole('img', { name: 'Dónde: Club de natación' })).toBeInTheDocument()
+    expect(await screen.findByText('Club de natación')).toBeVisible()
+    expect(screen.getByText('Dónde lo hace')).toBeVisible()
   })
 
   it('si cambia de Otro a otra opción, no guarda el detalle', async () => {

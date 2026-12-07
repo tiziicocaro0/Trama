@@ -77,8 +77,8 @@ export default function CampoMenciones({ id, valor, onCambiar, miembros, etiquet
         onChange={(evento) => actualizar(evento.target.value, evento.target.selectionStart)}
         onKeyDown={alTeclar}
         onBlur={() => setTimeout(() => setMencion(null), 150)}
-        placeholder="Escribí un comentario. Con @ mencionás a alguien de la red."
-        rows={2}
+        placeholder="Escribí un comentario..."
+        rows={1}
         maxLength={maxLength}
         disabled={disabled}
         role="combobox"
@@ -86,8 +86,15 @@ export default function CampoMenciones({ id, valor, onCambiar, miembros, etiquet
         aria-expanded={abierta}
         aria-controls={abierta ? idLista : undefined}
         aria-activedescendant={abierta ? `${idLista}-${activa}` : undefined}
-        className="w-full rounded-md border border-borde bg-superficie p-3 text-sm text-texto focus-visible:outline-2 focus-visible:outline-primario"
+        aria-describedby={`${id}-ayuda`}
+        className="block min-h-11 max-h-40 w-full field-sizing-content resize-none overflow-y-auto rounded-md border border-borde bg-superficie px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-primario"
       />
+      <p
+        id={`${id}-ayuda`}
+        className="mt-1 text-xs text-texto-suave"
+      >
+        Usá @ para mencionar a alguien de la red.
+      </p>
       {abierta && (
         <ul
           id={idLista}
