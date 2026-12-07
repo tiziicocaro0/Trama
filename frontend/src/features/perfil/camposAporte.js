@@ -24,12 +24,23 @@ export const textosPorTipo = {
   },
   
   ESTRATEGIA: {
-    titulo: 'Título del aporte',
-    contenido: 'Qué se hizo',
-    introduccion:
-      'Compartí una estrategia que haya funcionado o que quieras registrar.',
-    aclaracion:
-      'Completá la información para que otras personas de la red puedan entender cuándo y cómo se aplicó.',
+    titulo: 'Título',
+    hintTitulo:
+      'Identificá la estrategia con un nombre breve y fácil de reconocer.',
+    placeholderTitulo:
+      'Ej. Anticipar los cambios de actividad',
+    contenido: '¿Qué se hizo?',
+    hintContenido:
+      'Explicá cómo aplicaste la estrategia para que otros puedan ponerla en práctica.',
+    placeholderContenido:
+      'Ej. Mostrarle una secuencia de imágenes cinco minutos antes de cambiar de actividad y explicarle qué va a suceder después.',
+    orientacion:
+      'Compartí qué estrategias probaron y sus resultados para que toda la red pueda aprender de tu experiencia.',
+    leyendaVisibilidad:
+      '¿Quién puede ver esta estrategia?',
+    ayudaVisibilidad:
+      'Elegí con quién querés compartir esta información. Los tutores siempre tendrán acceso.',
+    sustantivoGuardar: 'estrategia',
   },
 
   RUTINA: {

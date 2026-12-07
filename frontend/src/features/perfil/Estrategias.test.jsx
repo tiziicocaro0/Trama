@@ -78,7 +78,7 @@ beforeEach(() => {
 it.each([['FUNCIONO', 'Funcionó'], ['FUNCIONO_EN_PARTE', 'Funcionó en parte'], ['NO_FUNCIONO', 'No funcionó']])('crea y recupera una estrategia con resultado %s', async (resultado, etiqueta) => {
   abrir()
   await userEvent.click(await screen.findByRole('button', { name: 'Agregar aporte' }))
-  await userEvent.click(screen.getByRole('button', { name: 'Guardar aporte' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar estrategia' }))
   expect(screen.getByText('Elegí una categoría.')).toBeInTheDocument()
   expect(screen.getByText('Contá qué se hizo.')).toBeInTheDocument()
   expect(screen.getByText('Describí en qué situación se aplicó.')).toBeInTheDocument()
@@ -86,12 +86,12 @@ it.each([['FUNCIONO', 'Funcionó'], ['FUNCIONO_EN_PARTE', 'Funcionó en parte'],
   expect(cliente.post).not.toHaveBeenCalled()
   await userEvent.click(screen.getByRole('button', {name: 'Seleccioná una categoría',}))
   await userEvent.click(screen.getByRole('button', {name: 'Anticipación y secuenciación',exact: true,}))
-  fireEvent.change(screen.getByRole('textbox', { name: 'Título del aporte' }), { target: { value: 'Anticipa los pasos' } })
-  fireEvent.change(screen.getByRole('textbox', { name: 'Qué se hizo' }), { target: { value: 'Muestra una secuencia visual' } })
-  fireEvent.change(screen.getByRole('textbox', { name: 'En qué situación' }), { target: { value: 'Antes de salir' } })
+  fireEvent.change(screen.getByRole('textbox', { name: 'Título' }), { target: { value: 'Anticipa los pasos' } })
+  fireEvent.change(screen.getByRole('textbox', { name: '¿Qué se hizo?' }), { target: { value: 'Muestra una secuencia visual' } })
+  fireEvent.change(screen.getByRole('textbox', { name: '¿En qué situación?' }), { target: { value: 'Antes de salir' } })
   await userEvent.click(screen.getByRole('radio', { name: etiqueta, exact: true }))
   await userEvent.click(screen.getByRole('checkbox', { name: 'Casa' }))
-  await userEvent.click(screen.getByRole('button', { name: 'Guardar aporte' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar estrategia' }))
   expect(cliente.post).toHaveBeenCalledWith(`/proyectos/${id}/aportes`, expect.objectContaining({
     tipo: 'ESTRATEGIA', titulo: 'Anticipa los pasos', contenido: 'Muestra una secuencia visual',
     datos: JSON.stringify({ categoria: 'ANTICIPACION_SECUENCIACION', situacion: 'Antes de salir', resultado, contextos: ['CASA'] }),
@@ -133,9 +133,9 @@ it('precarga, edita, muestra historial y archiva solo aportes propios', async ()
   expect(screen.queryByRole('button', { name: 'Editar aporte: Pausa breve' })).not.toBeInTheDocument()
   await abrirOpciones('Secuencia de pasos')
   await userEvent.click(screen.getByRole('button', { name: 'Editar aporte: Secuencia de pasos' }))
-  expect(screen.getByRole('textbox', { name: 'En qué situación' })).toHaveValue('Antes de salir')
+  expect(screen.getByRole('textbox', { name: '¿En qué situación?' })).toHaveValue('Antes de salir')
   await userEvent.click(screen.getByRole('radio', { name: 'Funcionó en parte' }))
-  await userEvent.click(screen.getByRole('button', { name: 'Guardar aporte' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar estrategia' }))
 
   expect(cliente.put).toHaveBeenCalledWith(
     `/proyectos/${id}/aportes/propio`,
@@ -164,13 +164,13 @@ it('adjunta un archivo real al guardar la estrategia', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Agregar aporte' }))
   await userEvent.click(screen.getByRole('button', {name: 'Seleccioná una categoría',}))
   await userEvent.click(screen.getByRole('button', {name: 'Regulación y pausas',exact: true,}))
-  await userEvent.type(screen.getByRole('textbox', { name: 'Título del aporte' }), 'Pausa breve')
-  await userEvent.type(screen.getByRole('textbox', { name: 'Qué se hizo' }), 'Ofreció una pausa')
-  await userEvent.type(screen.getByRole('textbox', { name: 'En qué situación' }), 'Después de jugar')
+  await userEvent.type(screen.getByRole('textbox', { name: 'Título' }), 'Pausa breve')
+  await userEvent.type(screen.getByRole('textbox', { name: '¿Qué se hizo?' }), 'Ofreció una pausa')
+  await userEvent.type(screen.getByRole('textbox', { name: '¿En qué situación?' }), 'Después de jugar')
   await userEvent.click(screen.getByRole('radio', { name: 'Funcionó' }))
   fireEvent.drop(screen.getByTestId('zona-soltar-archivo'), { dataTransfer: { files: [new File(['imagen'], 'pasos.png', { type: 'image/png' })] } })
   expect(await screen.findByText('pasos.png')).toBeInTheDocument()
-  await userEvent.click(screen.getByRole('button', { name: 'Guardar aporte' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar estrategia' }))
   expect(cliente.post).toHaveBeenCalledWith(`/proyectos/${id}/aportes`, expect.objectContaining({ archivoIds: ['archivo-1'] }))
 })
 
