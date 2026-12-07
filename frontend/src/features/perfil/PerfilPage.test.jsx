@@ -129,7 +129,9 @@ describe('Portada y navegación de lectura', () => {
     const mas = await screen.findByRole('link', { name: 'Agregar aporte en Fortalezas' })
     expect(mas).toHaveAttribute('href', `/proyectos/${id}/fortalezas?agregar=1`)
     await userEvent.click(mas)
-    const panel = await screen.findByRole('dialog', { name: 'Agregar aporte' })
+    const panel = await screen.findByRole('dialog', {
+      name: 'Agregar fortaleza',
+    })
     expect(within(panel).getByRole('form', { name: 'Agregar aporte en Fortalezas' })).toBeInTheDocument()
   })
 

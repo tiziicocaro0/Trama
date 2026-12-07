@@ -8,6 +8,8 @@ import EditorAporte from './EditorAporte.jsx'
 import HistorialAporte from './HistorialAporte.jsx'
 import { leerDatosAporte } from '../perfil.js'
 import { ICONOS_APORTE } from '../iconosAporte.js'
+import { SUSTANTIVOS_APORTE } from '../camposAporte.js'
+
 
 export default function BloquePerfil({
   seccion,
@@ -267,9 +269,9 @@ export default function BloquePerfil({
                 <h2
                   id="titulo-panel-aporte"
                   tabIndex={-1}
-                  className="ml-4 font-display text-h2 text-secundario"
+                  className="ml-4 font-display text-h2 text-secundario focus:outline-none"
                 >
-                  {`${editor.id ? 'Editar' : 'Agregar'} ${esNota ? 'nota' : 'aporte'}`}
+                  {`${editor.id ? 'Editar' : 'Agregar'} ${SUSTANTIVOS_APORTE[seccion.tipo] ?? 'aporte'}`}
                 </h2>
 
                 <button

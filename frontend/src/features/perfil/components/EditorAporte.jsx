@@ -207,15 +207,7 @@ export default function EditorAporte({
       className="flex min-h-0 flex-1 flex-col"
     >
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 sm:px-6">
-        <div className="space-y-4 sm:mt-4 sm:rounded-md sm:border sm:border-borde sm:bg-bienvenida-luz sm:p-4">
-      
-          <p className="font-semibold text-secundario">
-            {aporte
-              ? `Editar ${sustantivo}`
-              : esNota
-                ? 'Nueva nota'
-                : 'Nuevo aporte'}
-          </p>
+        <div className="space-y-5 py-4">
 
           {(textos.introduccion || textos.aclaracion) && (
             <div className="space-y-2">
@@ -232,11 +224,23 @@ export default function EditorAporte({
               )}
             </div>
           )}
-          <PreguntaGuia tipo={seccion.tipo} />
+          <PreguntaGuia
+            tipo={seccion.tipo}
+            orientacion={textos.orientacion}
+          />
+
+          <p className="text-sm text-texto-suave">
+            Los campos marcados con{' '}
+            <span className="font-semibold text-primario">*</span>
+            {' '}son obligatorios.
+          </p>
 
           <CampoFormulario
             id={`titulo-aporte-${seccion.tipo}`}
             label={etiquetaTitulo}
+            ayudaAntes
+            obligatorio
+            error={erroresCampos.titulo}
             hint={
               textos.hintTitulo ??
               (esSensorial
@@ -258,10 +262,9 @@ export default function EditorAporte({
               maxLength={150}
               disabled={enviando}
               tamanio="base"
+              compacto
             />
           </CampoFormulario>
-
-          {erroresCampos.titulo && <p role="alert" className="text-sm text-error">{erroresCampos.titulo}</p>}
 
           {esSensorial && (
             <CamposSensoriales
@@ -319,33 +322,37 @@ export default function EditorAporte({
             disabled={enviando}
           />
 
-          <div>
-            <label
-              htmlFor={`contenido-aporte-${seccion.tipo}`}
-              className="mb-2 block font-semibold"
-            >
-              {esSensorial ? 'Descripción u observación' : esRutina ? 'Descripción' : textos.contenido ??
-                (esNota ? 'Texto de la nota' : 'Descripción')}
-            </label>
+          <CampoFormulario
+            id={`contenido-aporte-${seccion.tipo}`}
+            label={
+              esSensorial
+                ? 'Descripción u observación'
+                : esRutina
+                  ? 'Descripción'
+                  : textos.contenido ??
+                    (esNota ? 'Texto de la nota' : 'Descripción')
+            }
+            hint={textos.hintContenido}
+            error={erroresCampos.contenido}
+            ayudaAntes
+            obligatorio
+          >
             <textarea
-              id={`contenido-aporte-${seccion.tipo}`}
               name="contenido"
               value={contenido}
               onChange={(event) => setContenido(event.target.value)}
               placeholder={textos.placeholderContenido ?? ''}
               maxLength={10000}
-              rows={4}
+              rows={3}
               disabled={enviando}
-              aria-required="true"
-              aria-invalid={Boolean(erroresCampos.contenido)}
-              className="w-full rounded-md border border-borde bg-superficie p-4 text-base text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario"        />
-            {textos.hintContenido && (
-              <p className="mt-2 text-sm text-texto-suave">
-                {textos.hintContenido}
-              </p>
-            )}
-          </div>
-          {erroresCampos.contenido && <p role="alert" className="text-sm text-error">{erroresCampos.contenido}</p>}
+              required
+              className={`w-full resize-y rounded-md border bg-superficie px-4 py-3 text-base text-texto placeholder:text-texto-suave focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario ${
+                erroresCampos.contenido
+                  ? 'border-error'
+                  : 'border-borde'
+              }`}
+            />
+          </CampoFormulario>
           {esRutina && <p className="text-sm text-texto-suave">Contá lo que ya puede hacer, dónde necesita apoyo o qué lo ayuda. Si querés, abajo la podés armar paso a paso.</p>}
           {esEstrategia && <CamposEstrategia extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />}
           {esRutina && <CamposRutina extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />}
@@ -390,6 +397,8 @@ export default function EditorAporte({
             value={visibilidad}
             onChange={(event) => setVisibilidad(event.target.value)}
             disabled={enviando}
+            leyenda={textos.leyendaVisibilidad}
+            ayuda={textos.ayudaVisibilidad}
           />
 
           {erroresCampos.visibilidad && (
@@ -402,7 +411,7 @@ export default function EditorAporte({
 
       <PieEditorAporte
         disabled={enviando}
-        sustantivo={sustantivo}
+        sustantivo={textos.sustantivoGuardar ?? sustantivo}
         alCancelar={alCancelar}
       />
     </form>

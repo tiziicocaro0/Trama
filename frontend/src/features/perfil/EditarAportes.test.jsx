@@ -44,9 +44,10 @@ vi.mock('../../api/cliente.js', () => ({
   },
 }))
 // 2.2: el formulario de fortalezas pregunta qué hace bien, dónde y pide un ejemplo (en "datos")
-const TITULO_FORTALEZA = '¿Qué hace bien o disfruta?'
+const TITULO_FORTALEZA = 'Título'
 const DESCRIPCION_FORTALEZA = 'Descripción'
-const EJEMPLO_FORTALEZA = 'Ejemplo (opcional)'
+const EJEMPLO_FORTALEZA = 'Ejemplo concreto'
+const GUARDAR_FORTALEZA = 'Guardar fortaleza'
 const id = '304d3b5e-8c8a-4a50-83d3-a84ade17b697'
 const proyecto = { id, nombre: 'Niño ficticio', fechaNacimiento: '2018-05-12' }
 const aporteOriginal = {
@@ -180,7 +181,11 @@ describe('Crear y editar aportes de las seis secciones', () => {
         await userEvent.click(screen.getByRole('checkbox', { name: /^Tutores/ }))
       }
       await userEvent.click(
-        screen.getByRole('button', { name: 'Guardar aporte' }),
+        screen.getByRole('button', {
+          name: tipo === 'FORTALEZA'
+            ? GUARDAR_FORTALEZA
+            : 'Guardar aporte',
+        }),
       )
       expect(cliente.post).toHaveBeenCalledExactlyOnceWith(
         `/proyectos/${id}/aportes`,
@@ -354,7 +359,7 @@ describe('Crear y editar aportes de las seis secciones', () => {
       screen.getByRole('textbox', { name: EJEMPLO_FORTALEZA }),
       'Completó un rompecabezas de animales',
     )
-    await userEvent.click(screen.getByRole('button', { name: 'Guardar aporte' }))
+    await userEvent.click(screen.getByRole('button', { name: GUARDAR_FORTALEZA}))
     expect(cliente.post).toHaveBeenCalledWith(
       `/proyectos/${id}/aportes`,
       expect.objectContaining({
@@ -381,7 +386,7 @@ describe('Crear y editar aportes de las seis secciones', () => {
     expect(ejemplo).toHaveValue('Completó un rompecabezas de animales')
     await userEvent.clear(ejemplo)
     await userEvent.type(ejemplo, 'Armó otro rompecabezas')
-    await userEvent.click(screen.getByRole('button', { name: 'Guardar aporte' }))
+    await userEvent.click(screen.getByRole('button', { name: GUARDAR_FORTALEZA }))
     expect(await screen.findByText('Armó otro rompecabezas')).toBeInTheDocument()
     expect(cliente.put).toHaveBeenCalledWith(
       `/proyectos/${id}/aportes/nuevo-aporte-ficticio`,
@@ -404,7 +409,7 @@ describe('Crear y editar aportes de las seis secciones', () => {
       screen.getByRole('radio', { name: 'Otro' }),
     )
     await userEvent.type(screen.getByRole('textbox', { name: /^¿Cuál\?/ }), 'Club de natación')
-    await userEvent.click(screen.getByRole('button', { name: 'Guardar aporte' }))
+    await userEvent.click(screen.getByRole('button', { name: GUARDAR_FORTALEZA }))
     expect(cliente.post).toHaveBeenCalledWith(
       `/proyectos/${id}/aportes`,
       expect.objectContaining({
@@ -428,7 +433,7 @@ describe('Crear y editar aportes de las seis secciones', () => {
       screen.getByRole('radio', { name: 'Escuela' }),
     )
     expect(screen.queryByRole('textbox', { name: /^¿Cuál\?/ })).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Guardar aporte' }))
+    await userEvent.click(screen.getByRole('button', { name: GUARDAR_FORTALEZA }))
     expect(cliente.post).toHaveBeenCalledWith(
       `/proyectos/${id}/aportes`,
       expect.objectContaining({ datos: JSON.stringify({ contexto: 'ESCUELA' }) }),
@@ -453,7 +458,7 @@ describe('Crear y editar aportes de las seis secciones', () => {
       'Título ficticio editado',
     )
     await userEvent.click(
-      screen.getByRole('button', { name: 'Guardar aporte' }),
+      screen.getByRole('button', { name: GUARDAR_FORTALEZA }),
     )
     expect(
       await screen.findByRole('heading', { name: 'Título ficticio editado' }),
@@ -711,7 +716,7 @@ describe('Crear y editar aportes de las seis secciones', () => {
     )
 
     await userEvent.click(
-      screen.getByRole('button', { name: 'Guardar aporte' }),
+      screen.getByRole('button', { name: GUARDAR_FORTALEZA }),
     )
 
     expect(

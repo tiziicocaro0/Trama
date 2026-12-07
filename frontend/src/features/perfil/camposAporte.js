@@ -46,7 +46,23 @@ export const textosPorTipo = {
   },
 
   FORTALEZA: {
-    titulo: '¿Qué hace bien o disfruta?',
+    titulo: 'Título',
+    hintTitulo:
+      'Resumí en una frase breve aquello que hace bien.',
+    placeholderTitulo:
+      'Ej. Organiza sus materiales de forma autónoma',
+    contenido: 'Descripción',
+    hintContenido:
+      'Describí la habilidad y cómo suele manifestarla.',
+    placeholderContenido:
+      'Ej. Prepara sus útiles antes de comenzar una actividad sin necesitar ayuda.',
+    orientacion:
+      'Reconocé sus habilidades, capacidades y logros cotidianos.',
+    leyendaVisibilidad:
+      '¿Quién puede ver esta fortaleza?',
+    ayudaVisibilidad:
+      'Elegí con quién querés compartir esta información. Los tutores siempre tendrán acceso.',
+    sustantivoGuardar: 'fortaleza',
   },
 
   SENSORIAL: {
@@ -304,6 +320,17 @@ export function validarCamposDesregulacion(extra, titulo, contenido, visibilidad
   }
 }
 
+  export const SUSTANTIVOS_APORTE = {
+    FORTALEZA: 'fortaleza',
+    INTERES: 'interés',
+    COMUNICACION: 'aporte de comunicación',
+    SENSORIAL: 'observación sensorial',
+    ESTRATEGIA: 'estrategia',
+    RUTINA: 'rutina',
+    DESREGULACION: 'aporte de desregulación',
+    NOTA_PROFESIONAL: 'nota',
+  }
+
 // 2.1 y 2.2: campos propios que el back exige en "datos" para estos tipos.
 // Las opciones comienzan sin seleccionar y se validan antes de guardar.
 export const camposPorTipo = {
@@ -341,6 +368,9 @@ export const camposPorTipo = {
       nombre: 'contexto',
       control: 'radio',
       etiqueta: '¿Dónde lo hace?',
+      ayuda:
+        'Seleccioná el contexto en el que observaste esta fortaleza.',
+      obligatorio: true,
       inicial: '',
       opciones: [
         ['CASA', 'Casa'],
@@ -351,8 +381,14 @@ export const camposPorTipo = {
     },
     {
       nombre: 'ejemplo',
-      etiqueta: 'Ejemplo (opcional)',
+      etiqueta: 'Ejemplo concreto',
+      ayuda:
+        'Compartí una situación puntual en la que hayas observado esta habilidad.',
+      placeholder:
+        'Ej. El lunes preparó todos los materiales para la clase de arte por su cuenta.',
+      obligatorio: false,
       tipo: 'texto',
+      multilinea: true,
       inicial: '',
       maximo: 500,
     },

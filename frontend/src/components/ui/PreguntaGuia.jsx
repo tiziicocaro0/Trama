@@ -1,7 +1,7 @@
 import { Lightbulb } from '@phosphor-icons/react'
 import { PREGUNTAS_GUIA } from '../../utils/preguntasGuia.js'
 
-export default function PreguntaGuia({ tipo }) {
+export default function PreguntaGuia({ tipo, orientacion }) {
   const guia = PREGUNTAS_GUIA[tipo]
 
   if (!guia) return null
@@ -22,7 +22,7 @@ export default function PreguntaGuia({ tipo }) {
           </p>
 
           <p className="mt-1 text-sm text-texto-suave">
-            {guia.ejemplo}
+            {orientacion ?? guia.ejemplo}
           </p>
         </div>
       </div>
