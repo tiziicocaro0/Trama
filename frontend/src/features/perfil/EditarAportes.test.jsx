@@ -48,6 +48,7 @@ const TITULO_FORTALEZA = 'Título'
 const DESCRIPCION_FORTALEZA = 'Descripción'
 const EJEMPLO_FORTALEZA = 'Ejemplo concreto'
 const GUARDAR_FORTALEZA = 'Guardar fortaleza'
+const GUARDAR_INTERES = 'Guardar interés'
 const id = '304d3b5e-8c8a-4a50-83d3-a84ade17b697'
 const proyecto = { id, nombre: 'Niño ficticio', fechaNacimiento: '2018-05-12' }
 const aporteOriginal = {
@@ -184,7 +185,9 @@ describe('Crear y editar aportes de las seis secciones', () => {
         screen.getByRole('button', {
           name: tipo === 'FORTALEZA'
             ? GUARDAR_FORTALEZA
-            : 'Guardar aporte',
+            : tipo === 'INTERES'
+              ? GUARDAR_INTERES
+              : 'Guardar aporte',
         }),
       )
       expect(cliente.post).toHaveBeenCalledExactlyOnceWith(
@@ -333,7 +336,7 @@ describe('Crear y editar aportes de las seis secciones', () => {
       screen.getByRole('radio', { name: 'Alta' }),
     )
     await userEvent.click(
-      screen.getByRole('button', { name: 'Guardar aporte' }),
+      screen.getByRole('button', { name: GUARDAR_INTERES }),
     )
 
     expect(cliente.post).toHaveBeenCalledExactlyOnceWith(
@@ -670,7 +673,7 @@ describe('Crear y editar aportes de las seis secciones', () => {
     )
 
     await userEvent.click(
-      screen.getByRole('button', { name: 'Guardar aporte' }),
+      screen.getByRole('button', { name: GUARDAR_INTERES }),
     )
 
     expect(

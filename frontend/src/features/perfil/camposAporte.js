@@ -4,10 +4,23 @@ import { Ear, FirstAidKit, GraduationCap, House, MapPin, MapTrifold, SoccerBall,
 
 export const textosPorTipo = {
   COMUNICACION: {
-    introduccion:
-      'Compartí una observación sobre cómo se comunica, comprende o expresa lo que necesita.',
-    aclaracion:
-      'Usá ejemplos concretos y cotidianos para que otras personas de la red puedan entender qué le ayuda.',
+    titulo: 'Título',
+    hintTitulo:
+      'Resumí brevemente lo que observaste sobre su comunicación.',
+    placeholderTitulo:
+      'Ej. Comprende mejor con apoyos visuales',
+    contenido: 'Descripción',
+    hintContenido:
+      'Contá cómo se comunica, qué comprende o qué apoyos necesita.',
+    placeholderContenido:
+      'Ej. Comprende mejor las consignas cuando se acompañan con imágenes y se le da tiempo para responder.',
+    orientacion:
+      'Identificá sus formas de comunicarse y los apoyos que facilitan la comprensión y la expresión.',
+    leyendaVisibilidad:
+      '¿Quién puede ver este aporte?',
+    ayudaVisibilidad:
+      'Elegí con quién querés compartir esta información. Los tutores siempre tendrán acceso.',
+    sustantivoGuardar: 'aporte',
   },
   
   ESTRATEGIA: {
@@ -70,6 +83,26 @@ export const textosPorTipo = {
       'Compartí una observación concreta, con palabras cotidianas y sin diagnósticos.',
     aclaracion:
       'El archivo es opcional.',
+  },
+
+  INTERES: {
+    titulo: 'Título',
+    hintTitulo:
+      'Nombrá brevemente aquello que le interesa.',
+    placeholderTitulo:
+      'Ej. Dinosaurios',
+    contenido: 'Descripción',
+    hintContenido:
+      'Contá qué disfruta de este interés y cómo lo manifiesta.',
+    placeholderContenido:
+      'Ej. Disfruta mirar libros sobre dinosaurios, reconocer sus nombres y compartir lo que sabe con otras personas.',
+    orientacion:
+      'Identificá aquello que disfruta y que puede favorecer su participación y motivación.',
+    leyendaVisibilidad:
+      '¿Quién puede ver este interés?',
+    ayudaVisibilidad:
+      'Elegí con quién querés compartir esta información. Los tutores siempre tendrán acceso.',
+    sustantivoGuardar: 'interés',
   },
 }
 
@@ -339,6 +372,9 @@ export const camposPorTipo = {
       nombre: 'categoria',
       control: 'selector',
       etiqueta: 'Categoría',
+      ayuda:
+        'Seleccioná el tipo de interés que mejor lo representa.',
+      obligatorio: true,
       iconos: ICONOS_INTERES,
       tonos: TONOS_INTERES,
       inicial: '',
@@ -355,6 +391,9 @@ export const camposPorTipo = {
       nombre: 'intensidad',
       control: 'radio',
       etiqueta: 'Intensidad',
+      ayuda:
+        'Indicá cuánto entusiasmo muestra por este interés.',
+      obligatorio: true,
       inicial: '',
       opciones: [
         ['BAJA', 'Baja'],

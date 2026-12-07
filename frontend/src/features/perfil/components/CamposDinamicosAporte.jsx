@@ -50,6 +50,8 @@ export default function CamposDinamicosAporte({
               valor={extra[nombre]}
               iconos={iconos}
               tonos={tonos}
+              ayuda={ayuda}
+              obligatorio={obligatorio}
               onCambiar={(valor) => cambiarCampo(nombre, valor)}
               placeholder={placeholder}
               tituloMobile={tituloMobile}

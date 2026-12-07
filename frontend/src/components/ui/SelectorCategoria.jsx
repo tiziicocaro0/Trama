@@ -11,6 +11,8 @@ export default function SelectorCategoria({
   descripciones = {},
   disabled = false,
   error,
+  ayuda,
+  obligatorio,
   placeholder = 'Seleccioná una categoría',
   tituloMobile = 'Elegí una categoría',
   etiquetaCerrar = 'Cerrar selector de categoría',
@@ -134,9 +136,36 @@ useEffect(() => {
 
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-2 font-semibold">
+      <legend className={`font-semibold ${ayuda ? 'mb-1' : 'mb-2'}`}>
         {etiqueta}
+
+        {obligatorio === true && (
+          <span
+            aria-hidden="true"
+            className="ml-1 text-primario"
+          >
+            *
+          </span>
+        )}
+
+        {obligatorio === false && (
+          <span
+            aria-hidden="true"
+            className="ml-2 text-sm font-normal text-texto-suave"
+          >
+            Opcional
+          </span>
+        )}
       </legend>
+
+      {ayuda && (
+        <p
+          id={`${id}-ayuda`}
+          className="mb-2 text-sm text-texto-suave"
+        >
+          {ayuda}
+        </p>
+      )}
 
       <div
         className={`rounded-md border bg-superficie transition-colors motion-reduce:transition-none ${
@@ -153,7 +182,12 @@ useEffect(() => {
             disabled={disabled}
             aria-expanded={abierto}
             aria-invalid={Boolean(error)}
-            aria-describedby={error ? `${id}-error` : undefined}
+            aria-describedby={
+              [
+                ayuda && `${id}-ayuda`,
+                error && `${id}-error`,
+              ].filter(Boolean).join(' ') || undefined
+            }
             ref={boton}
             aria-controls={`${id}-opciones`}
             onClick={abrirSelector}
