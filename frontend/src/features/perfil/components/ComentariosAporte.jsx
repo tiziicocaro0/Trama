@@ -1,4 +1,4 @@
-import { ChatCircle, PaperPlaneRight } from '@phosphor-icons/react'
+import { ChatCircle, PaperPlaneRight, CaretDown, CaretUp,} from '@phosphor-icons/react'
 import { useContext, useEffect, useId, useState } from 'react'
 import { comentar, listarComentarios } from '../../../api/comentarios.js'
 import { listarMiembros } from '../../../api/miembros.js'
@@ -79,58 +79,85 @@ export default function ComentariosAporte({ aporte }) {
     .filter(Boolean)
 
   return (
-    <div className="mt-3 border-t border-borde pt-3">
+    <>
       <button
         type="button"
         onClick={() => setAbierto((actual) => !actual)}
         aria-expanded={abierto}
         aria-controls={abierto ? idPanel : undefined}
-        className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-sm font-semibold text-secundario transition-colors hover:bg-decoracion focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario motion-reduce:transition-none"
+        className="order-1 ml-auto inline-flex min-h-11 max-w-full items-center gap-2 rounded-md px-2 text-sm font-medium text-secundario transition-colors hover:bg-decoracion focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario motion-reduce:transition-none"
       >
         <ChatCircle size={18} aria-hidden="true" />
         {cantidad === 0 ? 'Comentar' : cantidad === 1 ? '1 comentario' : `${cantidad} comentarios`}
+          {abierto ? (
+            <CaretUp size={14} aria-hidden="true" />
+          ) : (
+            <CaretDown size={14} aria-hidden="true" />
+          )}
       </button>
 
       {abierto && (
-        <div id={idPanel} className="mt-2 space-y-3">
+        <div id={idPanel} className="order-4 mt-5 min-w-0 basis-full space-y-3">
           {comentarios === null && !error && <p className="text-sm text-texto-suave">Cargando comentarios…</p>}
           {comentarios?.length > 0 && (
             <ul aria-label={`Comentarios de ${aporte.titulo}`} className="space-y-2">
               {comentarios.map((comentario) => (
-                <li key={comentario.id} className="rounded-md bg-fondo p-3 text-sm">
-                  <p className="text-xs text-texto-suave">
-                    <span className="font-semibold text-secundario">{comentario.autorNombre}</span>
-                    {comentario.fecha && <> · <time dateTime={comentario.fecha}>{formatearFechaHora(comentario.fecha)}</time></>}
-                  </p>
-                  <p className="mt-1 whitespace-pre-wrap break-words text-texto">
-                    {conMenciones(comentario.texto, nombres)}
-                  </p>
+                <li key={comentario.id} className="min-w-0 space-y-1">
+                  <div className="rounded-md bg-decoracion p-3">
+                    <p className="break-words text-sm font-semibold text-secundario">
+                      {comentario.autorNombre}
+                    </p>
+
+                    <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-texto">
+                      {conMenciones(comentario.texto, nombres)}
+                    </p>
+                  </div>
+
+                  {comentario.fecha && (
+                    <time
+                      dateTime={comentario.fecha}
+                      className="block px-1 text-xs text-texto-suave"
+                    >
+                      {formatearFechaHora(comentario.fecha)}
+                    </time>
+                  )}
                 </li>
               ))}
             </ul>
           )}
-          {!aporte.archivado && (
-            <form onSubmit={publicar} className="space-y-2">
-              <CampoMenciones
-                id={`comentario-${aporte.id}`}
-                etiqueta={`Comentar ${aporte.titulo}`}
-                valor={texto}
-                onCambiar={setTexto}
-                miembros={miembros}
-                disabled={enviando}
-                maxLength={MAXIMO}
-              />
-              <div className="flex justify-end">
-                <Boton type="submit" variant="secondary" disabled={enviando || !texto.trim()}>
-                  <PaperPlaneRight size={18} aria-hidden="true" />
-                  {enviando ? 'Publicando…' : 'Publicar'}
-                </Boton>
+           {!aporte.archivado && (
+            <form
+              onSubmit={publicar}
+              className="flex items-start gap-2"
+            >
+              <div className="min-w-0 flex-1">
+                <CampoMenciones
+                  id={`comentario-${aporte.id}`}
+                  etiqueta={`Comentar ${aporte.titulo}`}
+                  valor={texto}
+                  onCambiar={setTexto}
+                  miembros={miembros}
+                  disabled={enviando}
+                  maxLength={MAXIMO}
+                />
               </div>
+
+              <Boton
+                type="submit"
+                variant="primary"
+                tamano="chico"
+                className="w-11 shrink-0 px-0"
+                disabled={enviando || !texto.trim()}
+                aria-label={enviando ? 'Publicando comentario' : 'Publicar comentario'}
+                title="Publicar comentario"
+              >
+                <PaperPlaneRight size={20} aria-hidden="true" />
+              </Boton>
             </form>
           )}
           {error && <p role="alert" className="text-sm text-error">{error}</p>}
         </div>
       )}
-    </div>
+    </>
   )
 }

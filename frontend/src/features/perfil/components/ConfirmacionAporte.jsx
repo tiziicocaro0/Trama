@@ -47,37 +47,56 @@ export default function ConfirmacionAporte({ aporte }) {
   if (!puedeConfirmar && cantidad === 0) return null
 
   return (
-    <div className="mt-2 space-y-1">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        {puedeConfirmar && (
-          <button
-            type="button"
-            onClick={alternar}
-            disabled={enviando}
-            aria-pressed={estado.yoConfirme}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario disabled:cursor-wait ${estado.yoConfirme ? 'border-primario bg-decoracion text-primario' : 'border-borde text-secundario hover:bg-decoracion'}`}
-          >
-            {estado.yoConfirme ? (
-              <CheckCircle size={18} weight="fill" aria-hidden="true" />
-            ) : (
-              <HandsClapping size={18} aria-hidden="true" />
-            )}
-            {texto}
-          </button>
-        )}
-        {cantidad > 0 && (
-          <p className="text-xs text-texto-suave">
-            {cantidad === 1 ? 'Lo confirmó' : `Lo confirmaron ${cantidad} personas`}
-            {': '}
-            {estado.confirmadoPor.join(', ')}
-          </p>
-        )}
-      </div>
+    <>
+      {puedeConfirmar && (
+        <button
+          type="button"
+          onClick={alternar}
+          disabled={enviando}
+          aria-pressed={estado.yoConfirme}
+          className={`inline-flex min-h-11 max-w-full items-center gap-2 rounded-md px-2 text-left text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario motion-reduce:transition-none disabled:cursor-wait ${
+            estado.yoConfirme
+              ? 'text-primario hover:bg-decoracion'
+              : 'text-secundario hover:bg-decoracion'
+          }`}
+        >
+          {estado.yoConfirme ? (
+            <CheckCircle
+              size={18}
+              weight="fill"
+              aria-hidden="true"
+              className="shrink-0"
+            />
+          ) : (
+            <HandsClapping
+              size={18}
+              aria-hidden="true"
+              className="shrink-0"
+            />
+          )}
+
+          {texto}
+        </button>
+      )}
+
+      {cantidad > 0 && (
+        <p className="order-2 min-w-0 basis-full break-words px-2 text-xs text-texto-suave">
+          {cantidad === 1
+            ? 'Lo confirmó'
+            : `Lo confirmaron ${cantidad} personas`}
+          {': '}
+          {estado.confirmadoPor.join(', ')}
+        </p>
+      )}
+
       {error && (
-        <p role="alert" className="text-xs text-error">
+        <p
+          role="alert"
+          className="order-3 basis-full break-words text-xs text-error"
+        >
           {error}
         </p>
       )}
-    </div>
+    </>
   )
 }
