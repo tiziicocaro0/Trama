@@ -67,9 +67,13 @@ describe('Notas profesionales (4.2)', () => {
     const articulo = (
       await screen.findByRole('heading', { name: nota.titulo })
     ).closest('article')
+        expect(
+      within(articulo).getByText('Laura Gómez'),
+    ).toBeVisible()
+
     expect(
-      within(articulo).getByText('Laura Gómez · Psicopedagogía'),
-    ).toBeInTheDocument()
+      within(articulo).getByText('Psicopedagogía'),
+    ).toBeVisible()
     expect(
       within(articulo).getByText('Orientación · Fecha: 20/10/2026'),
     ).toBeInTheDocument()

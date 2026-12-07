@@ -180,7 +180,7 @@ export default function BloquePerfil({
         </p>
       )}
       {visibles.length ? (
-        <ul className={esPanel ? 'mb-4 grid flex-1 grid-cols-1 gap-4 md:grid-cols-2' : 'mb-4 flex-1 divide-y divide-borde/40'}>
+        <ul className={esPanel ? 'mb-4 grid flex-1 grid-cols-1 items-start gap-4 md:grid-cols-2' : 'mb-4 flex-1 divide-y divide-borde/40'}>
           {agrupados.map((aporte, indice) => (
             <Fragment key={aporte.id}>
             {esSensorial && (indice === 0 || leerDatosAporte(agrupados[indice - 1].datos).lista !== leerDatosAporte(aporte.datos).lista) && <li className="col-span-full"><h3 className="font-display text-h2 text-secundario">{leerDatosAporte(aporte.datos).lista === 'AYUDA' ? 'Le ayuda' : leerDatosAporte(aporte.datos).lista === 'CUESTA' ? 'Le cuesta' : 'Sin clasificar'}</h3></li>}

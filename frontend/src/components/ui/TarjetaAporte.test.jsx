@@ -24,10 +24,15 @@ describe('TarjetaAporte - RF-06 y Tarea 3.0', () => {
     'muestra el contexto %s de una fortaleza sin ejemplo',
     (contexto) => {
       render(<TarjetaAporte aporte={{ ...aporteBase, tipo: 'FORTALEZA', datos: JSON.stringify({ contexto }) }} />)
-      // El lugar se ve como un ícono chico al lado de los tres puntitos, sin el rótulo "Contexto:"
-      expect(screen.getByRole('img', { name: `Dónde: ${contexto[0]}${contexto.slice(1).toLowerCase()}` })).toBeInTheDocument()
+     // El contexto se muestra explícitamente como dato complementario.
+      const etiquetaContexto =
+        `${contexto[0]}${contexto.slice(1).toLowerCase()}`
+
+      expect(screen.getByText('Dónde lo hace')).toBeVisible()
+      expect(screen.getByText(etiquetaContexto)).toBeVisible()
+
       expect(screen.queryByText(/^Contexto:/)).not.toBeInTheDocument()
-      expect(screen.queryByText(/^Ejemplo:/)).not.toBeInTheDocument()
+      expect(screen.queryByText('Ejemplo concreto')).not.toBeInTheDocument()
     },
   )
 

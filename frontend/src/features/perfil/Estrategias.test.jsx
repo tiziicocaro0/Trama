@@ -97,7 +97,10 @@ it.each([['FUNCIONO', 'Funcionó'], ['FUNCIONO_EN_PARTE', 'Funcionó en parte'],
     datos: JSON.stringify({ categoria: 'ANTICIPACION_SECUENCIACION', situacion: 'Antes de salir', resultado, contextos: ['CASA'] }),
   }))
   expect(await screen.findByRole('heading', { name: 'Anticipa los pasos' })).toBeInTheDocument()
-  expect(screen.getByRole('article')).toHaveTextContent(`Resultado: ${etiqueta}`)
+  const articulo = screen.getByRole('article')
+
+  expect(within(articulo).getByText('Resultado')).toBeVisible()
+  expect(within(articulo).getByText(etiqueta)).toBeVisible()
 })
 
 it('combina resultado, categoría, búsqueda, especialidad, autor y visibilidad sobre la respuesta de la API', async () => {
