@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import Campo from '../../../components/ui/Campo.jsx'
-import CampoFecha from '../../../components/ui/CampoFecha.jsx'
-import CampoDetalleOtro from './CampoDetalleOtro.jsx'
 import CampoFormulario from '../../../components/ui/CampoFormulario.jsx'
 import { guardarAporte } from '../../../api/aportes.js'
 import { leerDatosAporte } from '../perfil.js'
-import { CATEGORIAS_COMUNICACION, FORMAS_COMUNICACION, CATEGORIAS_DESREGULACION, ICONOS_DESREGULACION,TONOS_DESREGULACION,camposPorTipo, datosSinVacios, DETALLES_OTRO, eligioOtro, sinDetalleSobrante, textosPorTipo, validarCamposSensoriales, validarCamposEstrategia, validarCamposRutina, validarCamposDesregulacion, } from '../camposAporte.js'
+import { camposPorTipo, datosSinVacios, sinDetalleSobrante, textosPorTipo, validarCamposSensoriales, validarCamposEstrategia, validarCamposRutina, validarCamposDesregulacion, } from '../camposAporte.js'
 import CamposSensoriales from './CamposSensoriales.jsx'
 import CamposEstrategia from './CamposEstrategia.jsx'
 import CamposRutina from './CamposRutina.jsx'
@@ -14,11 +12,10 @@ import { idsImagenesPasos, pasosParaEditar, pasosParaGuardar, validarPasos } fro
 import CamposDesregulacion from './CamposDesregulacion.jsx'
 import AdjuntosAporte from './AdjuntosAporte.jsx'
 import PieEditorAporte from './PieEditorAporte.jsx'
-import { hoyIso } from '../../../utils/fechas.js'
-import CasillaOvillo from '../../../components/ui/CasillaOvillo.jsx'
 import PreguntaGuia from '../../../components/ui/PreguntaGuia.jsx'
 import SelectorVisibilidad from '../../../components/ui/SelectorVisibilidad.jsx'
-import SelectorCategoria from '../../../components/ui/SelectorCategoria.jsx'
+import CamposDinamicosAporte from './CamposDinamicosAporte.jsx'
+import CamposComunicacion from './CamposComunicacion.jsx'
 
 const SECCIONES_CON_ADJUNTOS = ['NOTA_PROFESIONAL', 'COMUNICACION', 'SENSORIAL', 'ESTRATEGIA', 'RUTINA']
 
@@ -39,6 +36,15 @@ export default function EditorAporte({
   })
   const [pasos, setPasos] = useState(() => pasosParaEditar(leerDatosAporte(aporte?.datos), aporte?.archivos))
   const campos = camposPorTipo[seccion.tipo] ?? []
+  const camposClasificacion = campos.filter(
+    ({ nombre }) =>
+      nombre === 'categoria' || nombre === 'tipoNota',
+  )
+
+  const camposComplementarios = campos.filter(
+    ({ nombre }) =>
+      nombre !== 'categoria' && nombre !== 'tipoNota',
+  )
   const [extra, setExtra] = useState(() => {
     const guardados = leerDatosAporte(aporte?.datos)
     return {
@@ -214,20 +220,7 @@ export default function EditorAporte({
             </div>
           )}
           <PreguntaGuia tipo={seccion.tipo} />
-          {esSensorial && <CamposSensoriales extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />}
-          {esEstrategia && <CamposEstrategia parte="categoria" extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />}
-          {esRutina && <>
-          <CamposRutina parte="categoria" extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />
-          </>}
 
-          {esDesregulacion && (
-            <CamposDesregulacion
-              extra={extra}
-              setExtra={setExtra}
-              errores={erroresCampos}
-              disabled={enviando}
-            />
-          )}
           <CampoFormulario
             id={`titulo-aporte-${seccion.tipo}`}
             label={etiquetaTitulo}
@@ -256,6 +249,63 @@ export default function EditorAporte({
           </CampoFormulario>
 
           {erroresCampos.titulo && <p role="alert" className="text-sm text-error">{erroresCampos.titulo}</p>}
+
+          {esSensorial && (
+            <CamposSensoriales
+              extra={extra}
+              setExtra={setExtra}
+              errores={erroresCampos}
+              disabled={enviando}
+            />
+          )}
+
+          {esEstrategia && (
+            <CamposEstrategia
+              parte="categoria"
+              extra={extra}
+              setExtra={setExtra}
+              errores={erroresCampos}
+              disabled={enviando}
+            />
+          )}
+
+          {esRutina && (
+            <CamposRutina
+              parte="categoria"
+              extra={extra}
+              setExtra={setExtra}
+              errores={erroresCampos}
+              disabled={enviando}
+            />
+          )}
+
+          {esDesregulacion && (
+            <CamposDesregulacion
+              extra={extra}
+              setExtra={setExtra}
+              errores={erroresCampos}
+              disabled={enviando}
+            />
+          )}
+          {esComunicacion && (
+            <CamposComunicacion
+              parte="categoria"
+              extra={extra}
+              setExtra={setExtra}
+              errores={erroresCampos}
+              disabled={enviando}
+            />
+          )}
+
+          <CamposDinamicosAporte
+            campos={camposClasificacion}
+            tipoAporte={seccion.tipo}
+            extra={extra}
+            setExtra={setExtra}
+            errores={erroresCampos}
+            disabled={enviando}
+          />
+
           <div>
             <label
               htmlFor={`contenido-aporte-${seccion.tipo}`}
@@ -285,120 +335,26 @@ export default function EditorAporte({
           {erroresCampos.contenido && <p role="alert" className="text-sm text-error">{erroresCampos.contenido}</p>}
           {esRutina && <p className="text-sm text-texto-suave">Contá lo que ya puede hacer, dónde necesita apoyo o qué lo ayuda. Si querés, abajo la podés armar paso a paso.</p>}
           {esEstrategia && <CamposEstrategia extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />}
-          {esRutina && <PasosRutina proyectoId={proyectoId} pasos={pasos} onChange={setPasos} error={erroresCampos.pasos} disabled={enviando} />}
           {esRutina && <CamposRutina extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />}
+          {esRutina && <PasosRutina proyectoId={proyectoId} pasos={pasos} onChange={setPasos} error={erroresCampos.pasos} disabled={enviando} />}
           {esSensorial && <CamposSensoriales parte="contexto" extra={extra} setExtra={setExtra} errores={erroresCampos} disabled={enviando} />}
           {esComunicacion && (
-            <div className="space-y-4">
-             <SelectorCategoria
-                etiqueta="¿Sobre qué aspecto querés aportar?"
-                opciones={CATEGORIAS_COMUNICACION}
-                valor={extra.categoria}
-                onCambiar={(valor) =>
-                  setExtra((actual) => ({
-                    ...actual,
-                    categoria: valor,
-                  }))
-                }
-                disabled={enviando}
-                error={erroresCampos.categoria}
-              />
-              <fieldset>
-                <legend className="mb-2 font-semibold">¿Cómo se comunica?</legend>
-                <div className="flex flex-wrap gap-2">
-                  {FORMAS_COMUNICACION.map(([valor, etiqueta]) => (
-                    <CasillaOvillo key={valor} tamano="chico" className="rounded-full border border-borde bg-superficie px-3 py-2 has-checked:border-primario has-checked:bg-fondo" checked={extra.formasComunicacion?.includes(valor) ?? false} onChange={(event) => setExtra((actual) => ({ ...actual, formasComunicacion: event.target.checked ? [...(actual.formasComunicacion ?? []), valor] : (actual.formasComunicacion ?? []).filter((forma) => forma !== valor) }))} disabled={enviando}>
-                      {etiqueta}
-                    </CasillaOvillo>
-                  ))}
-                </div>
-                {erroresCampos.formasComunicacion && <p role="alert" className="mt-1 text-sm text-error">{erroresCampos.formasComunicacion}</p>}
-              </fieldset>
-              {extra.formasComunicacion?.includes('OTRA') && (
-                <div>
-                  <label htmlFor="otra-forma-comunicacion" className="mb-2 block font-semibold">Otra forma de comunicación</label>
-                  <Campo id="otra-forma-comunicacion" value={extra.otraForma ?? ''} maxLength={150} onChange={(event) => setExtra((actual) => ({ ...actual, otraForma: event.target.value }))} disabled={enviando} aria-invalid={Boolean(erroresCampos.otraForma)} />
-                  {erroresCampos.otraForma && <p role="alert" className="mt-1 text-sm text-error">{erroresCampos.otraForma}</p>}
-                </div>
-              )}
-              {[["comoHablarle", "¿Cómo conviene hablarle?"], ["queEvitar", "¿Qué evitar?"]].map(([nombre, etiqueta]) => (
-                <div key={nombre}>
-                  <label htmlFor={nombre} className="mb-2 block font-semibold">{etiqueta}</label>
-                  <textarea id={nombre} value={extra[nombre] ?? ''} onChange={(event) => setExtra((actual) => ({ ...actual, [nombre]: event.target.value }))} maxLength={2000} rows={3} disabled={enviando} aria-invalid={Boolean(erroresCampos[nombre])} className="w-full rounded-md border border-borde bg-superficie p-4 text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario" />
-                  {erroresCampos[nombre] && <p role="alert" className="mt-1 text-sm text-error">{erroresCampos[nombre]}</p>}
-                </div>
-              ))}
-            </div>
+            <CamposComunicacion
+              extra={extra}
+              setExtra={setExtra}
+              errores={erroresCampos}
+              disabled={enviando}
+            />
           )}
-          {campos.map(({ nombre, etiqueta, opciones, tipo, maximo }) => (
-            <div key={nombre}>
-              <label
-                htmlFor={`${nombre}-aporte-${seccion.tipo}`}
-                className="mb-2 block font-semibold"
-              >
-                {etiqueta}
-              </label>
-              {tipo === 'texto' ? (
-                <Campo
-                  id={`${nombre}-aporte-${seccion.tipo}`}
-                  name={nombre}
-                  value={extra[nombre] ?? ''}
-                  maxLength={maximo}
-                  onChange={(event) =>
-                    setExtra((actual) => ({
-                      ...actual,
-                      [nombre]: event.target.value,
-                    }))
-                  }
-                  disabled={enviando}
-                />
-              ) : tipo === 'fecha' ? (
-                <CampoFecha
-                  id={`${nombre}-aporte-${seccion.tipo}`}
-                  name={nombre}
-                  value={extra[nombre]}
-                  max={hoyIso()}
-                  onChange={(event) =>
-                    setExtra((actual) => ({
-                      ...actual,
-                      [nombre]: event.target.value,
-                    }))
-                  }
-                  disabled={enviando}
-                  required
-                />
-              ) : (
-                <select
-                  id={`${nombre}-aporte-${seccion.tipo}`}
-                  name={nombre}
-                  value={extra[nombre]}
-                  onChange={(event) =>
-                    setExtra((actual) => ({
-                      ...actual,
-                      [nombre]: event.target.value,
-                    }))
-                  }
-                  disabled={enviando}
-                  className="min-h-14 w-full rounded-md border border-borde bg-superficie px-4 py-3 text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario"
-                >
-                  {opciones.map(([valor, texto]) => (
-                    <option key={valor} value={valor}>
-                      {texto}
-                    </option>
-                  ))}
-                </select>
-              )}
-              {DETALLES_OTRO[seccion.tipo]?.campo === nombre && eligioOtro(extra[nombre]) && (
-                <CampoDetalleOtro
-                  id={`${nombre}-otro-${seccion.tipo}`}
-                  valor={extra[DETALLES_OTRO[seccion.tipo].detalle]}
-                  onCambiar={(texto) => setExtra((actual) => ({ ...actual, [DETALLES_OTRO[seccion.tipo].detalle]: texto }))}
-                  disabled={enviando}
-                  error={erroresCampos[DETALLES_OTRO[seccion.tipo].detalle]}
-                />
-              )}
-            </div>
-          ))}
+
+          <CamposDinamicosAporte
+            campos={camposComplementarios}
+            tipoAporte={seccion.tipo}
+            extra={extra}
+            setExtra={setExtra}
+            errores={erroresCampos}
+            disabled={enviando}
+          />
           {permiteAdjuntos && (
             <AdjuntosAporte
               proyectoId={proyectoId}

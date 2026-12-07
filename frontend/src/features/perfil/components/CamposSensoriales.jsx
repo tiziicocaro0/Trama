@@ -16,13 +16,6 @@ export default function CamposSensoriales({ parte, extra, setExtra, errores, dis
 
   return (
     <div className="space-y-4">
-      <fieldset>
-        <legend className="mb-2 font-semibold">¿Cómo le resulta?</legend>
-        <div className="flex flex-wrap gap-2">
-          {[['AYUDA', 'Le ayuda'], ['CUESTA', 'Le cuesta']].map(([valor, etiqueta]) => <CasillaOvillo key={valor} tipo="radio" tamano="chico" name="listaSensorial" className="min-h-11 rounded-full border border-borde bg-superficie px-4 has-checked:border-primario has-checked:bg-fondo" checked={extra.lista === valor} onChange={() => setExtra((actual) => ({ ...actual, lista: valor }))} disabled={disabled}>{etiqueta}</CasillaOvillo>)}
-        </div>
-        {errores.lista && <p role="alert" className="text-sm text-error">{errores.lista}</p>}
-      </fieldset>
       <SelectorCategoria
         etiqueta="¿Sobre qué aspecto querés aportar?"
         opciones={CATEGORIAS_SENSORIALES}
@@ -38,6 +31,43 @@ export default function CamposSensoriales({ parte, extra, setExtra, errores, dis
         disabled={disabled}
         error={errores.categoria}
       />
+
+      <fieldset>
+        <legend className="mb-2 font-semibold">
+          ¿Cómo le resulta?
+        </legend>
+
+        <div className="flex flex-wrap gap-2">
+          {[
+            ['AYUDA', 'Le ayuda'],
+            ['CUESTA', 'Le cuesta'],
+          ].map(([valor, etiqueta]) => (
+            <CasillaOvillo
+              key={valor}
+              tipo="radio"
+              tamano="chico"
+              name="listaSensorial"
+              className="min-h-11 rounded-full border border-borde bg-superficie px-4 has-checked:border-primario has-checked:bg-fondo"
+              checked={extra.lista === valor}
+              onChange={() =>
+                setExtra((actual) => ({
+                  ...actual,
+                  lista: valor,
+                }))
+              }
+              disabled={disabled}
+            >
+              {etiqueta}
+            </CasillaOvillo>
+          ))}
+        </div>
+
+        {errores.lista && (
+          <p role="alert" className="text-sm text-error">
+            {errores.lista}
+          </p>
+        )}
+      </fieldset>
     </div>
   )
 }
