@@ -189,6 +189,36 @@ describe('SubirArchivo y adjuntos en aportes (Tarea 4.3)', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
+  it('solo abre el selector de archivos desde el botón', async () => {
+    render(
+      <SubirArchivo
+        proyectoId={proyectoId}
+        archivos={[]}
+        onChange={vi.fn()}
+        etiqueta="Archivos adjuntos"
+        opcional
+      />,
+    )
+
+    const input = screen.getByLabelText(/Archivos adjuntos/i, {
+      selector: 'input[type="file"]',
+    })
+
+    const abrirSelector = vi.fn()
+    input.addEventListener('click', abrirSelector)
+
+    await userEvent.click(screen.getByText('Archivos adjuntos'))
+    await userEvent.click(screen.getByText('Opcional'))
+
+    expect(abrirSelector).not.toHaveBeenCalled()
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Seleccionar archivo' }),
+    )
+
+    expect(abrirSelector).toHaveBeenCalledTimes(1)
+  })
+
   it.each([
     ['comunicacion', 'COMUNICACION', 'Agregar aporte', 'Guardar aporte'],
     ['notas', 'NOTA_PROFESIONAL', 'Agregar nota', 'Guardar nota'],

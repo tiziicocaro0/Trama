@@ -93,8 +93,8 @@ export default function SubirArchivo({
   return (
     <div className="space-y-3">
       <div className="space-y-1">
-        <label
-          htmlFor={inputId}
+        <p
+          id={`${inputId}-etiqueta`}
           className="block font-semibold text-texto"
         >
           {etiqueta}
@@ -104,7 +104,7 @@ export default function SubirArchivo({
               Opcional
             </span>
           )}
-        </label>
+        </p>
 
         {ayuda && (
           <p
@@ -143,7 +143,9 @@ export default function SubirArchivo({
           accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
           onChange={manejarSeleccion}
           disabled={disabled || subiendo}
+          aria-labelledby={`${inputId}-etiqueta`}
           aria-describedby={ayuda ? `${inputId}-ayuda` : undefined}
+          tabIndex={-1}
           className="sr-only"
         />
         <Boton

@@ -118,16 +118,11 @@ export const textosPorTipo = {
     placeholderTitulo:
       'Ej. Le molestan los ruidos fuertes',
     contenido: 'Descripción u observación',
-    hintContenido:
-      'Describí qué estímulo estaba presente, cómo respondió y qué pudo ayudarle.',
+    hintContenido: 'Describí qué estímulo estaba presente, cómo respondió y qué pudo ayudarle. Usá palabras cotidianas y evitá diagnósticos.',
     placeholderContenido:
       'Ej. Durante el recreo se tapa los oídos cuando hay mucho ruido. Se siente más cómodo en espacios tranquilos.',
     orientacion:
       'Observá cómo responde a los estímulos de su entorno y qué condiciones favorecen su bienestar.',
-    introduccion:
-      'Compartí una observación concreta, con palabras cotidianas y sin diagnósticos.',
-    aclaracion:
-      'El archivo es opcional.',
     leyendaVisibilidad:
       '¿Quién puede ver esta observación?',
     ayudaVisibilidad:

@@ -226,22 +226,6 @@ export default function EditorAporte({
     >
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 sm:px-6">
         <div className="space-y-5 py-4">
-
-          {(textos.introduccion || textos.aclaracion) && (
-            <div className="space-y-2">
-              {textos.introduccion && (
-                <p className="text-base leading-relaxed text-texto-suave">
-                  {textos.introduccion}
-                </p>
-              )}
-
-              {textos.aclaracion && (
-                <p className="text-sm text-texto-suave">
-                  {textos.aclaracion}
-                </p>
-              )}
-            </div>
-          )}
           <PreguntaGuia
             tipo={seccion.tipo}
             orientacion={textos.orientacion}
@@ -398,6 +382,7 @@ export default function EditorAporte({
               archivos={archivos}
               onChange={setArchivos}
               disabled={enviando}
+              comunicacion={seccion.tipo === 'COMUNICACION'}
               sensorial={esSensorial}
               estrategia={esEstrategia}
               rutina={esRutina}

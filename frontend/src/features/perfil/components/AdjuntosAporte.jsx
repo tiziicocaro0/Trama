@@ -5,6 +5,7 @@ export default function AdjuntosAporte({
   archivos,
   onChange,
   disabled,
+  comunicacion,
   sensorial,
   estrategia,
   rutina,
@@ -12,7 +13,10 @@ export default function AdjuntosAporte({
 }) {
   let ayuda
 
-  if (sensorial) {
+  if (comunicacion) {
+    ayuda =
+      'Adjuntá pictogramas, tableros de comunicación u otros materiales que faciliten la comprensión y la expresión. Los informes profesionales extensos van en Notas profesionales.'
+  } else if (sensorial) {
     ayuda =
       'Adjuntá imágenes, pictogramas o materiales concretos que complementen tu observación. Este espacio no es para informes profesionales extensos.'
   } else if (estrategia) {
@@ -21,8 +25,7 @@ export default function AdjuntosAporte({
   } else if (rutina) {
     ayuda =
       'Adjuntá una secuencia visual, pictograma, imagen de apoyo o material usado en la rutina. Los informes y documentos extensos van en Notas profesionales.'
-  }
-  else if (nota) {
+  } else if (nota) {
     ayuda =
       'Adjuntá informes profesionales, evaluaciones o documentos que complementen esta nota.'
   }
