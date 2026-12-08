@@ -154,6 +154,30 @@ export const textosPorTipo = {
       'Elegí con quién querés compartir esta información. Los tutores siempre tendrán acceso.',
     sustantivoGuardar: 'interés',
   },
+
+  NOTA_PROFESIONAL: {
+    titulo: 'Título',
+    hintTitulo:
+      'Identificá el tema principal de la nota con una frase breve.',
+    placeholderTitulo:
+      'Ej. Avances en la espera de turnos',
+
+    contenido: 'Texto de la nota',
+    hintContenido:
+      'Desarrollá tu observación, recomendación o informe. Incluí la información relevante para quienes lo acompañan.',
+    placeholderContenido:
+      'Ej. Durante la última sesión logró esperar su turno utilizando un temporizador visual. Se recomienda continuar utilizando este apoyo en otros contextos.',
+
+    orientacion:
+      'Compartí observaciones, orientaciones o información profesional relevante para su acompañamiento.',
+
+    leyendaVisibilidad:
+      '¿Quién puede ver esta nota?',
+    ayudaVisibilidad:
+      'Elegí con quién querés compartir esta información. Los tutores siempre tendrán acceso.',
+
+    sustantivoGuardar: 'nota',
+  },
 }
 
 export const CATEGORIAS_COMUNICACION = [
@@ -486,6 +510,8 @@ export const camposPorTipo = {
       nombre: 'tipoNota',
       control: 'selector',
       etiqueta: 'Tipo de nota',
+      ayuda: 'Seleccioná el tipo de información que querés compartir.',
+      obligatorio: true,
       iconos: ICONOS_NOTA,
       tonos: TONOS_NOTA,
       inicial: '',
@@ -494,7 +520,14 @@ export const camposPorTipo = {
       tituloMobile: 'Elegí un tipo de nota',
       etiquetaCerrar: 'Cerrar selector de tipo de nota',
     },
-    { nombre: 'fecha', etiqueta: 'Fecha', tipo: 'fecha', inicial: hoyIso },
+    {
+      nombre: 'fecha',
+      etiqueta: 'Fecha de referencia',
+      tipo: 'fecha',
+      inicial: hoyIso,
+      obligatorio: true,
+      ayuda: 'Indicá la fecha a la que corresponde esta nota, observación o informe.',
+    },
   ],
 }
 

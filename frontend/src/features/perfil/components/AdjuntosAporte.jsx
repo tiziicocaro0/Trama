@@ -8,6 +8,7 @@ export default function AdjuntosAporte({
   sensorial,
   estrategia,
   rutina,
+  nota,
 }) {
   let ayuda
 
@@ -20,6 +21,10 @@ export default function AdjuntosAporte({
   } else if (rutina) {
     ayuda =
       'Adjuntá una secuencia visual, pictograma, imagen de apoyo o material usado en la rutina. Los informes y documentos extensos van en Notas profesionales.'
+  }
+  else if (nota) {
+    ayuda =
+      'Adjuntá informes profesionales, evaluaciones o documentos que complementen esta nota.'
   }
 
   return (

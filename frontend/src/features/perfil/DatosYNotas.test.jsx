@@ -405,7 +405,7 @@ describe('Notas con fecha y hora', () => {
     ).toBeInTheDocument()
 
     expect(
-      screen.getByLabelText('Fecha'),
+      screen.getByRole('textbox', { name: 'Fecha de referencia' }),
     ).toHaveValue('17/10/2026')
     fireEvent.change(
       screen.getByRole('textbox', { name: 'Texto de la nota' }),

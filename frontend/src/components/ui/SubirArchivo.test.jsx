@@ -273,6 +273,7 @@ describe('SubirArchivo y adjuntos en aportes (Tarea 4.3)', () => {
         await userEvent.type(screen.getByRole('textbox', { name: '¿Cómo conviene hablarle?' }), 'Frases cortas')
         await userEvent.type(screen.getByRole('textbox', { name: '¿Qué evitar?' }), 'Hablar rápido')
       }
+
       if (tipo === 'NOTA_PROFESIONAL') {
         await userEvent.click(
           screen.getByRole('button', {
@@ -287,6 +288,19 @@ describe('SubirArchivo y adjuntos en aportes (Tarea 4.3)', () => {
           }),
         )
       }
+
+      await userEvent.click(
+        screen.getByRole('button', {
+          name: /^Elegir quién puede ver/,
+        }),
+      )
+
+      await userEvent.click(
+        screen.getByRole('checkbox', {
+          name: /^Toda la red/,
+        }),
+      )
+
       await userEvent.click(
         screen.getByRole('button', { name: textoBotonGuardar }),
       )
@@ -297,6 +311,7 @@ describe('SubirArchivo y adjuntos en aportes (Tarea 4.3)', () => {
           tipo,
           titulo: 'Título con adjunto',
           archivoIds: ['archivo-adjunto-1'],
+          visibilidad: 'TODOS',
         }),
       )
 

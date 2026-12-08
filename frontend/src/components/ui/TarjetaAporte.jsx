@@ -379,7 +379,7 @@ export default function TarjetaAporte({
           <div className="mt-3 space-y-1 text-sm text-texto-suave">
             {(tipoNota || fechaNota) && (
               <p className="font-semibold text-secundario">
-                {[tipoNota, fechaNota && `Fecha: ${fechaNota}`]
+                {[tipoNota, fechaNota && `Fecha de referencia: ${fechaNota}`]
                   .filter(Boolean)
                   .join(' · ')}
               </p>

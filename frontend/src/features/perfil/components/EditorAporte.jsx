@@ -401,6 +401,7 @@ export default function EditorAporte({
               sensorial={esSensorial}
               estrategia={esEstrategia}
               rutina={esRutina}
+              nota={esNota}
             />
           )}
           {error && (

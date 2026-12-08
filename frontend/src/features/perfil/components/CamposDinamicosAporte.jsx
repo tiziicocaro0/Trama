@@ -157,6 +157,26 @@ export default function CamposDinamicosAporte({
                   compacto
                 />
               )}
+        </CampoFormulario>
+          ) : tipo === 'fecha' ? (
+            <CampoFormulario
+              id={`${nombre}-aporte-${tipoAporte}`}
+              label={etiqueta}
+              hint={ayuda}
+              ayudaAntes
+              obligatorio={obligatorio ?? true}
+              error={errores[nombre]}
+            >
+              <CampoFecha
+                name={nombre}
+                value={extra[nombre]}
+                max={hoyIso()}
+                onChange={(event) =>
+                  cambiarCampo(nombre, event.target.value)
+                }
+                disabled={disabled}
+                required
+              />
             </CampoFormulario>
           ) : (
             <>
@@ -167,53 +187,23 @@ export default function CamposDinamicosAporte({
                 {etiqueta}
               </label>
 
-              {tipo === 'fecha' ? (
-                <CampoFecha
-                  id={`${nombre}-aporte-${tipoAporte}`}
-                  name={nombre}
-                  value={extra[nombre]}
-                  max={hoyIso()}
-                  aria-invalid={Boolean(errores[nombre])}
-                  aria-describedby={
-                    errores[nombre]
-                      ? `${nombre}-aporte-${tipoAporte}-error`
-                      : undefined
-                  }
-                  onChange={(event) =>
-                    cambiarCampo(nombre, event.target.value)
-                  }
-                  disabled={disabled}
-                  required
-                />
-              ) : (
-                <select
-                  id={`${nombre}-aporte-${tipoAporte}`}
-                  name={nombre}
-                  value={extra[nombre]}
-                  onChange={(event) =>
-                    cambiarCampo(nombre, event.target.value)
-                  }
-                  disabled={disabled}
-                  className="min-h-14 w-full rounded-md border border-borde bg-superficie px-4 py-3 text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario"
-                >
-                  {opciones.map(([valor, texto]) => (
-                    <option key={valor} value={valor}>
-                      {texto}
-                    </option>
-                  ))}
-                </select>
-              )}
+              <select
+                id={`${nombre}-aporte-${tipoAporte}`}
+                name={nombre}
+                value={extra[nombre]}
+                onChange={(event) =>
+                  cambiarCampo(nombre, event.target.value)
+                }
+                disabled={disabled}
+                className="min-h-14 w-full rounded-md border border-borde bg-superficie px-4 py-3 text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario"
+              >
+                {opciones.map(([valor, texto]) => (
+                  <option key={valor} value={valor}>
+                    {texto}
+                  </option>
+                ))}
+              </select>
             </>
-          )}
-
-          {tipo === 'fecha' && errores[nombre] && (
-            <p
-              id={`${nombre}-aporte-${tipoAporte}-error`}
-              role="alert"
-              className="mt-1 text-sm text-error"
-            >
-              {errores[nombre]}
-            </p>
           )}
 
           {reglaOtro?.campo === nombre &&

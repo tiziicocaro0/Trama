@@ -77,7 +77,7 @@ describe('Notas profesionales (4.2)', () => {
       within(articulo).getByText('Psicopedagogía'),
     ).toBeVisible()
     expect(
-      within(articulo).getByText('Orientación · Fecha: 20/10/2026'),
+      within(articulo).getByText('Orientación · Fecha de referencia: 20/10/2026'),
     ).toBeInTheDocument()
   })
 
@@ -91,13 +91,15 @@ describe('Notas profesionales (4.2)', () => {
         name: 'Seleccioná un tipo de nota',
       }),
     ).toBeInTheDocument()
-    expect(screen.getByLabelText('Fecha')).toBeInTheDocument()
+    expect(
+      screen.getByRole('textbox', { name: 'Fecha de referencia' }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Título' })).toBeInTheDocument()
     expect(
       screen.getByRole('textbox', { name: 'Texto de la nota' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('group', { name: '¿Quién puede ver este aporte?' }),
+      screen.getByRole('group', { name: '¿Quién puede ver esta nota?' }),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('button', {
