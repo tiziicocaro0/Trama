@@ -65,9 +65,25 @@ export default function PasosRutina({ proyectoId, pasos, onChange, error, disabl
   }
 
   return (
-    <fieldset>
-      <legend className="mb-1 font-semibold">Pasos de la rutina <span className="font-normal text-texto-suave">Opcional</span></legend>
-      <p className="mb-3 text-sm text-texto-suave">Escribí cada paso en el orden en que se hace. Una imagen o pictograma por paso ayuda a anticipar.</p>
+    <fieldset aria-describedby="pasos-rutina-ayuda">
+      <legend className="mb-1 font-semibold">
+        Pasos de la rutina
+        <span
+          aria-hidden="true"
+          className="ml-2 text-sm font-normal text-texto-suave"
+        >
+          Opcional
+        </span>
+      </legend>
+
+      <p
+        id="pasos-rutina-ayuda"
+        className="mb-3 text-sm text-texto-suave"
+      >
+        Describí la actividad paso a paso, en el orden en que
+        se realiza. Podés agregar una imagen o pictograma a
+        cada paso para facilitar la anticipación.
+      </p>
       {pasos.length > 0 && (
         <ol className="mb-3 space-y-3">
           {pasos.map((paso, indice) => (
@@ -83,7 +99,7 @@ export default function PasosRutina({ proyectoId, pasos, onChange, error, disabl
                     maxLength={LARGO_MAXIMO_PASO}
                     disabled={disabled}
                     placeholder="Ej. Ponerse el guardapolvo"
-                    className="min-h-11 w-full rounded-md border border-borde bg-superficie px-3 py-2 focus-visible:outline-2 focus-visible:outline-primario"
+                    className="min-h-11 w-full rounded-md border border-borde bg-superficie px-3 py-2 text-base text-texto placeholder:text-texto-suave focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario"
                   />
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
                     {paso.archivo ? (
@@ -95,7 +111,7 @@ export default function PasosRutina({ proyectoId, pasos, onChange, error, disabl
                         </button>
                       </span>
                     ) : (
-                      <label className={`inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-borde px-3 text-secundario has-focus-visible:outline-2 has-focus-visible:outline-primario ${disabled || subiendo ? 'opacity-60' : 'hover:bg-decoracion'}`}>
+                      <label className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-borde px-3 text-secundario has-focus-visible:outline-2 has-focus-visible:outline-primario ${disabled || subiendo ? 'opacity-60' : 'hover:bg-decoracion'}`}>
                         <ImageSquare size={16} aria-hidden="true" />
                         {subiendo === paso.clave ? 'Subiendo…' : 'Agregar imagen'}
                         <span className="sr-only">{` al paso ${indice + 1}`}</span>

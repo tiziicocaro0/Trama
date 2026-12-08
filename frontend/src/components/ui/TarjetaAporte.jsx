@@ -23,6 +23,13 @@ import DatoComplementario from './DatoComplementario.jsx'
 
 const ETIQUETAS_TIPO_NOTA = Object.fromEntries(TIPOS_NOTA)
 
+const ETIQUETAS_VISIBILIDAD = {
+  PROFESIONALES: 'Solo equipo profesional',
+  SOLO_TUTORES: 'Solo tutores',
+  SOLO_SALUD: 'Salud y tutores',
+  SOLO_EDUCACION: 'Educación y tutores',
+}
+
 function obtenerAutor(aporte, autorProp) {
   if (typeof autorProp === 'string' && autorProp.trim()) return autorProp.trim()
   if (typeof aporte?.autorNombre === 'string' && aporte.autorNombre.trim())
@@ -155,6 +162,8 @@ export default function TarjetaAporte({
               />
             )}
           </CabeceraAporte>
+
+
         </div>
 
         {!resumen && <RevisionPendiente aporte={aporte} alCambiar={alActualizar} />}
@@ -187,14 +196,7 @@ export default function TarjetaAporte({
             {aporte.titulo}
           </h3>
 
-          {esRestringido && (
-            <Lock
-              size={18}
-              role="img"
-              aria-label="Visibilidad restringida"
-              className="shrink-0 text-texto-suave"
-            />
-          )}
+
 
           {IconoLugar && aporte.tipo !== 'FORTALEZA' && !sensorial && (
             <span
@@ -207,7 +209,6 @@ export default function TarjetaAporte({
             </span>
           )}
         </div>
-        {(sensorial || estrategia || rutina) && esRestringido && <p className="mt-2 text-xs font-semibold text-secundario">{aporte.visibilidad === 'PROFESIONALES' ? 'Solo equipo profesional' : aporte.visibilidad === 'SOLO_TUTORES' ? 'Solo tutores' : aporte.visibilidad === 'SOLO_SALUD' ? 'Salud y tutores' : aporte.visibilidad === 'SOLO_EDUCACION' ? 'Educación y tutores' : 'Visibilidad restringida'}</p>}
 
         <div className="space-y-3">
           {(aporte.contenido || fortaleza.ejemplo) && (
@@ -343,6 +344,21 @@ export default function TarjetaAporte({
 
         </div>
 
+        {esRestringido && (
+          <div className="mt-3 flex items-center justify-end gap-1.5 text-xs text-texto-suave">
+            <Lock
+              size={14}
+              role="img"
+              aria-label="Visibilidad restringida"
+              className="shrink-0"
+            />
+            <span>
+              {ETIQUETAS_VISIBILIDAD[aporte.visibilidad]
+                ?? 'Visibilidad restringida'}
+            </span>
+          </div>
+        )}
+
         {!resumen && (
           <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-borde pt-2">
             <ConfirmacionAporte aporte={aporte} />
@@ -363,7 +379,7 @@ export default function TarjetaAporte({
           <div className="mt-3 space-y-1 text-sm text-texto-suave">
             {(tipoNota || fechaNota) && (
               <p className="font-semibold text-secundario">
-                {[tipoNota, fechaNota && `Fecha: ${fechaNota}`]
+                {[tipoNota, fechaNota && `Fecha de referencia: ${fechaNota}`]
                   .filter(Boolean)
                   .join(' · ')}
               </p>

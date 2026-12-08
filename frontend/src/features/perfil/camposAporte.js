@@ -1,59 +1,177 @@
 import { TIPOS_NOTA } from './perfil.js'
 import { hoyIso } from '../../utils/fechas.js'
-import { Ear, FirstAidKit, GraduationCap, House, MapPin, MapTrifold, SoccerBall, Eye, Footprints, ForkKnife, Hand, HandHeart, HandPalm, Image, ListNumbers, MoonStars, PauseCircle, PersonSimple, PersonSimpleRun, PersonSimpleWalk, Shower, SlidersHorizontal, Sparkle, SquaresFour, TShirt, Toilet, ChatCircle, HandPointing, Hourglass, UsersThree, WaveSine, Backpack, GameController, ArrowsLeftRight } from '@phosphor-icons/react'
+import { Ear, FirstAidKit, GraduationCap, House, MapPin, MapTrifold, SoccerBall, Eye, Footprints, ForkKnife, Hand, HandHeart, HandPalm, Image, ListNumbers, MoonStars, PauseCircle, PersonSimple, PersonSimpleRun, PersonSimpleWalk, Shower, SlidersHorizontal, Sparkle, SquaresFour, TShirt, Toilet, ChatCircle, HandPointing, Hourglass, UsersThree, WaveSine, Backpack, GameController, ArrowsLeftRight, User, BookOpen, PuzzlePiece, Cube, DotsThree, Compass, FileText, } from '@phosphor-icons/react'
 
 export const textosPorTipo = {
   COMUNICACION: {
-    introduccion:
-      'Compartí una observación sobre cómo se comunica, comprende o expresa lo que necesita.',
-    aclaracion:
-      'Usá ejemplos concretos y cotidianos para que otras personas de la red puedan entender qué le ayuda.',
+    titulo: 'Título',
+    hintTitulo:
+      'Resumí brevemente lo que observaste sobre su comunicación.',
+    placeholderTitulo:
+      'Ej. Comprende mejor con apoyos visuales',
+    contenido: 'Descripción',
+    hintContenido:
+      'Contá cómo se comunica, qué comprende o qué apoyos necesita.',
+    placeholderContenido:
+      'Ej. Comprende mejor las consignas cuando se acompañan con imágenes y se le da tiempo para responder.',
+    orientacion:
+      'Identificá sus formas de comunicarse y los apoyos que facilitan la comprensión y la expresión.',
+    leyendaVisibilidad:
+      '¿Quién puede ver este aporte?',
+    ayudaVisibilidad:
+      'Elegí con quién querés compartir esta información. Los tutores siempre tendrán acceso.',
+    sustantivoGuardar: 'aporte',
   },
   
   ESTRATEGIA: {
-    titulo: 'Título del aporte',
-    contenido: 'Qué se hizo',
-    introduccion:
-      'Compartí una estrategia que haya funcionado o que quieras registrar.',
-    aclaracion:
-      'Completá la información para que otras personas de la red puedan entender cuándo y cómo se aplicó.',
+    titulo: 'Título',
+    hintTitulo:
+      'Identificá la estrategia con un nombre breve y fácil de reconocer.',
+    placeholderTitulo:
+      'Ej. Anticipar los cambios de actividad',
+    contenido: '¿Qué se hizo?',
+    hintContenido:
+      'Explicá cómo aplicaste la estrategia para que otros puedan ponerla en práctica.',
+    placeholderContenido:
+      'Ej. Mostrarle una secuencia de imágenes cinco minutos antes de cambiar de actividad y explicarle qué va a suceder después.',
+    orientacion:
+      'Compartí qué estrategias probaron y sus resultados para que toda la red pueda aprender de tu experiencia.',
+    leyendaVisibilidad:
+      '¿Quién puede ver esta estrategia?',
+    ayudaVisibilidad:
+      'Elegí con quién querés compartir esta información. Los tutores siempre tendrán acceso.',
+    sustantivoGuardar: 'estrategia',
   },
 
   RUTINA: {
-    titulo: 'Título del aporte',
+    titulo: 'Título',
+    hintTitulo:
+      'Identificá la rutina con un nombre breve y fácil de reconocer.',
+    placeholderTitulo:
+      'Ej. Prepararse para ir a la escuela',
+
     contenido: 'Descripción',
-    introduccion:
-      'Compartí una observación sobre cómo participa en una actividad cotidiana y qué suele ayudarle.',
-    aclaracion:
-      'Todos los campos son obligatorios, salvo el contexto y el archivo adjunto.',
+    hintContenido:
+      'Contá cómo realiza la actividad, qué logra de manera autónoma y qué suele ayudarle.',
+    placeholderContenido:
+      'Ej. Prepara su mochila siguiendo una secuencia de imágenes. Puede guardar sus materiales solo, pero necesita ayuda para recordar el orden de los pasos.',
+
+    orientacion:
+      'Compartí cómo participa en sus rutinas, qué puede hacer por sí mismo y qué apoyos necesita.',
+
+    leyendaVisibilidad:
+      '¿Quién puede ver esta rutina?',
+    ayudaVisibilidad:
+      'Elegí con quién querés compartir esta información. Los tutores siempre tendrán acceso.',
+
+    sustantivoGuardar: 'rutina',
   },
 
   DESREGULACION: {
-    titulo: 'Título del aporte',
-    contenido: 'Descripción',
-    placeholderTitulo:
-      'Ej. Se tapa los oídos cuando hay demasiado ruido',
+    titulo: 'Título',
     hintTitulo:
-      'Resumí lo que observaste en una frase.',
-    placeholderContenido:
-      'Contá qué suele pasar, en qué situación lo observaste y qué respuesta viste.',
+      'Identificá en una frase breve la señal, el apoyo o la situación que querés compartir.',
+    placeholderTitulo:
+      'Ej. Busca un lugar tranquilo cuando hay mucho ruido',
+
+    contenido: 'Descripción',
     hintContenido:
-      'Usá palabras cotidianas: describí lo que viste y cómo respondió.',
-    introduccion:
-      'Compartí una señal, estrategia o pauta que pueda ayudar a acompañar mejor.',
-    aclaracion:
-      'Todos los campos son obligatorios, salvo el lugar, el archivo y la sugerencia para la guía.',
+      'Describí una situación concreta, qué observaste y cómo respondió. Usá palabras cotidianas y evitá interpretaciones o juicios.',
+    placeholderContenido:
+      'Ej. Cuando hay mucho ruido en el aula, se tapa los oídos y busca alejarse. Le ayuda contar con un espacio tranquilo y tiempo para recuperarse.',
+
+    orientacion:
+      'Compartí señales de malestar, apoyos que favorecen su bienestar o situaciones que conviene evitar.',
+
+    leyendaVisibilidad:
+      '¿Quién puede ver este aporte?',
+    ayudaVisibilidad:
+      'Elegí con quién querés compartir esta información. Los tutores siempre tendrán acceso.',
+
+    sustantivoGuardar: 'aporte',
   },
 
   FORTALEZA: {
-    titulo: '¿Qué hace bien o disfruta?',
+    titulo: 'Título',
+    hintTitulo:
+      'Resumí en una frase breve aquello que hace bien.',
+    placeholderTitulo:
+      'Ej. Organiza sus materiales de forma autónoma',
+    contenido: 'Descripción',
+    hintContenido:
+      'Describí la habilidad y cómo suele manifestarla.',
+    placeholderContenido:
+      'Ej. Prepara sus útiles antes de comenzar una actividad sin necesitar ayuda.',
+    orientacion:
+      'Reconocé sus habilidades, capacidades y logros cotidianos.',
+    leyendaVisibilidad:
+      '¿Quién puede ver esta fortaleza?',
+    ayudaVisibilidad:
+      'Elegí con quién querés compartir esta información. Los tutores siempre tendrán acceso.',
+    sustantivoGuardar: 'fortaleza',
   },
 
   SENSORIAL: {
-    introduccion:
-      'Compartí una observación concreta, con palabras cotidianas y sin diagnósticos.',
-    aclaracion:
-      'El archivo es opcional.',
+    titulo: 'Título',
+    hintTitulo:
+      'Resumí brevemente la situación o el estímulo que observaste.',
+    placeholderTitulo:
+      'Ej. Le molestan los ruidos fuertes',
+    contenido: 'Descripción u observación',
+    hintContenido: 'Describí qué estímulo estaba presente, cómo respondió y qué pudo ayudarle. Usá palabras cotidianas y evitá diagnósticos.',
+    placeholderContenido:
+      'Ej. Durante el recreo se tapa los oídos cuando hay mucho ruido. Se siente más cómodo en espacios tranquilos.',
+    orientacion:
+      'Observá cómo responde a los estímulos de su entorno y qué condiciones favorecen su bienestar.',
+    leyendaVisibilidad:
+      '¿Quién puede ver esta observación?',
+    ayudaVisibilidad:
+      'Elegí con quién querés compartir esta información. Los tutores siempre tendrán acceso.',
+    sustantivoGuardar: 'observación',
+  },
+
+  INTERES: {
+    titulo: 'Título',
+    hintTitulo:
+      'Nombrá brevemente aquello que le interesa.',
+    placeholderTitulo:
+      'Ej. Dinosaurios',
+    contenido: 'Descripción',
+    hintContenido:
+      'Contá qué disfruta de este interés y cómo lo manifiesta.',
+    placeholderContenido:
+      'Ej. Disfruta mirar libros sobre dinosaurios, reconocer sus nombres y compartir lo que sabe con otras personas.',
+    orientacion:
+      'Identificá aquello que disfruta y que puede favorecer su participación y motivación.',
+    leyendaVisibilidad:
+      '¿Quién puede ver este interés?',
+    ayudaVisibilidad:
+      'Elegí con quién querés compartir esta información. Los tutores siempre tendrán acceso.',
+    sustantivoGuardar: 'interés',
+  },
+
+  NOTA_PROFESIONAL: {
+    titulo: 'Título',
+    hintTitulo:
+      'Identificá el tema principal de la nota con una frase breve.',
+    placeholderTitulo:
+      'Ej. Avances en la espera de turnos',
+
+    contenido: 'Texto de la nota',
+    hintContenido:
+      'Desarrollá tu observación, recomendación o informe. Incluí la información relevante para quienes lo acompañan.',
+    placeholderContenido:
+      'Ej. Durante la última sesión logró esperar su turno utilizando un temporizador visual. Se recomienda continuar utilizando este apoyo en otros contextos.',
+
+    orientacion:
+      'Compartí observaciones, orientaciones o información profesional relevante para su acompañamiento.',
+
+    leyendaVisibilidad:
+      '¿Quién puede ver esta nota?',
+    ayudaVisibilidad:
+      'Elegí con quién querés compartir esta información. Los tutores siempre tendrán acceso.',
+
+    sustantivoGuardar: 'nota',
   },
 }
 
@@ -211,6 +329,37 @@ export const TONOS_RUTINA = {
   TRANSICIONES: 'bg-agua/15 text-secundario',
   OTRAS_RUTINAS: 'bg-secundario/15 text-secundario',
 }
+
+export const ICONOS_INTERES = {
+  JUEGO: GameController,
+  PERSONAJE: User,
+  TEMA: BookOpen,
+  ACTIVIDAD: PuzzlePiece,
+  OBJETO: Cube,
+  OTRO: DotsThree,
+}
+
+export const TONOS_INTERES = {
+  JUEGO: 'bg-miel/20 text-secundario',
+  PERSONAJE: 'bg-primario/15 text-primario',
+  TEMA: 'bg-agua/20 text-agua',
+  ACTIVIDAD: 'bg-secundario/15 text-secundario',
+  OBJETO: 'bg-miel/15 text-secundario',
+  OTRO: 'bg-secundario/10 text-secundario',
+}
+
+export const ICONOS_NOTA = {
+  ORIENTACION: Compass,
+  OBSERVACION: Eye,
+  INFORME_BREVE: FileText,
+}
+
+export const TONOS_NOTA = {
+  ORIENTACION: 'bg-secundario/15 text-secundario',
+  OBSERVACION: 'bg-agua/20 text-agua',
+  INFORME_BREVE: 'bg-primario/15 text-primario',
+}
+
 export const CONTEXTOS_RUTINA = [
   ['CASA', 'Casa'], ['ESCUELA', 'Escuela'], ['CONSULTORIO', 'Consultorio'],
   ['DISTINTOS_CONTEXTOS', 'En distintos contextos'], ['OTRO', 'Otro'],
@@ -234,7 +383,7 @@ export function validarCamposRutina(extra, titulo, contenido, visibilidad) {
     ...(!CATEGORIAS_RUTINA.some(([valor]) => valor === extra.categoria)  ? { categoria: 'Elegí una categoría.' } : {}),
     ...(!titulo.trim() ? { titulo: 'Escribí un título para el aporte.' } : {}),
     ...(!contenido.trim() ? { contenido: 'Contá brevemente cómo realiza la actividad.' } : {}),
-    ...(!['TODOS', 'PROFESIONALES', 'SOLO_TUTORES'].includes(visibilidad) ? { visibilidad: 'Elegí quién puede ver este aporte.' } : {}),
+    ...validarVisibilidad(visibilidad),
   }
 }
 
@@ -267,20 +416,35 @@ export function validarCamposDesregulacion(extra, titulo, contenido, visibilidad
       ? { contenido: 'Contá brevemente qué observaste o qué ayuda.' }
       : {}),
 
-    ...(!['TODOS', 'PROFESIONALES', 'SOLO_TUTORES'].includes(visibilidad)
-      ? { visibilidad: 'Elegí quién puede ver este aporte.' }
-      : {}),
+    ...validarVisibilidad(visibilidad),
   }
 }
 
+  export const SUSTANTIVOS_APORTE = {
+    FORTALEZA: 'fortaleza',
+    INTERES: 'interés',
+    COMUNICACION: 'aporte de comunicación',
+    SENSORIAL: 'observación sensorial',
+    ESTRATEGIA: 'estrategia',
+    RUTINA: 'rutina',
+    DESREGULACION: 'aporte de desregulación',
+    NOTA_PROFESIONAL: 'nota',
+  }
+
 // 2.1 y 2.2: campos propios que el back exige en "datos" para estos tipos.
-// Arrancan en un valor neutro para no frenar la carga; se pueden cambiar.
+// Las opciones comienzan sin seleccionar y se validan antes de guardar.
 export const camposPorTipo = {
   INTERES: [
     {
       nombre: 'categoria',
+      control: 'selector',
       etiqueta: 'Categoría',
-      inicial: 'OTRO',
+      ayuda:
+        'Seleccioná el tipo de interés que mejor lo representa.',
+      obligatorio: true,
+      iconos: ICONOS_INTERES,
+      tonos: TONOS_INTERES,
+      inicial: '',
       opciones: [
         ['JUEGO', 'Juego'],
         ['PERSONAJE', 'Personaje'],
@@ -292,8 +456,12 @@ export const camposPorTipo = {
     },
     {
       nombre: 'intensidad',
+      control: 'radio',
       etiqueta: 'Intensidad',
-      inicial: 'MEDIA',
+      ayuda:
+        'Indicá cuánto entusiasmo muestra por este interés.',
+      obligatorio: true,
+      inicial: '',
       opciones: [
         ['BAJA', 'Baja'],
         ['MEDIA', 'Media'],
@@ -304,8 +472,12 @@ export const camposPorTipo = {
   FORTALEZA: [
     {
       nombre: 'contexto',
+      control: 'radio',
       etiqueta: '¿Dónde lo hace?',
-      inicial: 'OTRO',
+      ayuda:
+        'Seleccioná el contexto en el que observaste esta fortaleza.',
+      obligatorio: true,
+      inicial: '',
       opciones: [
         ['CASA', 'Casa'],
         ['ESCUELA', 'Escuela'],
@@ -315,8 +487,14 @@ export const camposPorTipo = {
     },
     {
       nombre: 'ejemplo',
-      etiqueta: 'Ejemplo (opcional)',
+      etiqueta: 'Ejemplo concreto',
+      ayuda:
+        'Compartí una situación puntual en la que hayas observado esta habilidad.',
+      placeholder:
+        'Ej. El lunes preparó todos los materiales para la clase de arte por su cuenta.',
+      obligatorio: false,
       tipo: 'texto',
+      multilinea: true,
       inicial: '',
       maximo: 500,
     },
@@ -325,11 +503,26 @@ export const camposPorTipo = {
   NOTA_PROFESIONAL: [
     {
       nombre: 'tipoNota',
+      control: 'selector',
       etiqueta: 'Tipo de nota',
-      inicial: 'ORIENTACION',
+      ayuda: 'Seleccioná el tipo de información que querés compartir.',
+      obligatorio: true,
+      iconos: ICONOS_NOTA,
+      tonos: TONOS_NOTA,
+      inicial: '',
       opciones: TIPOS_NOTA,
+      placeholder: 'Seleccioná un tipo de nota',
+      tituloMobile: 'Elegí un tipo de nota',
+      etiquetaCerrar: 'Cerrar selector de tipo de nota',
     },
-    { nombre: 'fecha', etiqueta: 'Fecha', tipo: 'fecha', inicial: hoyIso },
+    {
+      nombre: 'fecha',
+      etiqueta: 'Fecha de referencia',
+      tipo: 'fecha',
+      inicial: hoyIso,
+      obligatorio: true,
+      ayuda: 'Indicá la fecha a la que corresponde esta nota, observación o informe.',
+    },
   ],
 }
 
@@ -343,7 +536,7 @@ export function datosSinVacios(datos) {
 }
 
 // Al elegir «Otro» se puede escribir cuál, así no queda solo "Otro" (campo del back terminado en Otro/Otra).
-// Es opcional: Fortalezas e Intereses arrancan en «Otro» para no frenar la carga.
+// El detalle es opcional y solo se solicita cuando se selecciona «Otro».
 export const LARGO_DETALLE_OTRO = 60
 export const DETALLES_OTRO = {
   FORTALEZA: { campo: 'contexto', detalle: 'contextoOtro' },
@@ -378,4 +571,48 @@ export const ICONOS_LUGAR = {
   ACTIVIDAD_EXTRACURRICULAR: SoccerBall,
   DISTINTOS_CONTEXTOS: MapTrifold,
   OTRO: MapPin,
+}
+
+export function validarCamposDinamicos(tipo, extra) {
+  const errores = {}
+
+  if (tipo === 'INTERES') {
+    if (!extra.categoria) {
+      errores.categoria = 'Elegí una categoría.'
+    }
+
+    if (!extra.intensidad) {
+      errores.intensidad = 'Elegí la intensidad del interés.'
+    }
+  }
+
+  if (tipo === 'FORTALEZA' && !extra.contexto) {
+    errores.contexto = 'Elegí en qué contexto observaste esta fortaleza.'
+  }
+
+  if (tipo === 'NOTA_PROFESIONAL') {
+    if (!extra.tipoNota) {
+      errores.tipoNota = 'Elegí un tipo de nota.'
+    }
+
+    if (!extra.fecha) {
+      errores.fecha = 'Indicá la fecha de la nota.'
+    }
+  }
+
+  return errores
+}
+
+export const VISIBILIDADES_VALIDAS = [
+  'TODOS',
+  'SOLO_TUTORES',
+  'SOLO_EDUCACION',
+  'SOLO_SALUD',
+  'PROFESIONALES',
+]
+
+export function validarVisibilidad(visibilidad) {
+  return VISIBILIDADES_VALIDAS.includes(visibilidad)
+    ? {}
+    : { visibilidad: 'Elegí quién puede ver este aporte.' }
 }

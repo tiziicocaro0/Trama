@@ -6,9 +6,12 @@ import {
 import SelectorCategoria from '../../../components/ui/SelectorCategoria.jsx'
 
 const DESCRIPCIONES = {
-  SENALES: 'Algo que suele indicar que está empezando a desregularse.',
-  AYUDA: 'Algo que suele ayudarlo a sentirse más cómodo o regularse.',
-  EVITAR: 'Algo que puede aumentar su malestar o no suele ayudar.',
+  SENALES:
+    'Algo que suele indicar que está empezando a desregularse.',
+  AYUDA:
+    'Algo que suele ayudarlo a sentirse más cómodo o regularse.',
+  EVITAR:
+    'Algo que puede aumentar su malestar o no suele ayudar.',
 }
 
 export default function CamposDesregulacion({
@@ -18,8 +21,10 @@ export default function CamposDesregulacion({
   disabled,
 }) {
   return (
-      <SelectorCategoria
+    <SelectorCategoria
       etiqueta="¿Qué querés compartir?"
+      ayuda="Seleccioná el tipo de aporte según lo que observaste."
+      obligatorio
       opciones={CATEGORIAS_DESREGULACION}
       valor={extra.lista}
       onCambiar={(valor) =>

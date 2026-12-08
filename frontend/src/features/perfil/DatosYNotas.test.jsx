@@ -43,6 +43,7 @@ const nota = {
   tipo: 'NOTA_PROFESIONAL',
   titulo: 'Nota ficticia',
   contenido: 'Texto ficticio guardado',
+  datos: '{"tipoNota":"ORIENTACION","fecha":"2026-10-17"}',
   visibilidad: 'TODOS',
   creadoEn: instante,
   actualizadoEn: instante,
@@ -336,7 +337,35 @@ describe('Notas con fecha y hora', () => {
       screen.getByRole('textbox', { name: 'Texto de la nota' }),
       { target: { value: 'Texto ficticio nuevo' } },
     )
-    await userEvent.click(screen.getByRole('button', { name: 'Guardar nota' }))
+
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: 'Seleccioná un tipo de nota',
+      }),
+    )
+
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: 'Orientación',
+        exact: true,
+      }),
+    )
+
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: /^Elegir quién puede ver/,
+      }),
+    )
+
+    await userEvent.click(
+      screen.getByRole('checkbox', {
+        name: /^Toda la red/,
+      }),
+    )
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Guardar nota' }),
+    )
     expect(
       await screen.findByRole('heading', { name: 'Nota ficticia nueva' }),
     ).toBeInTheDocument()
@@ -354,7 +383,7 @@ describe('Notas con fecha y hora', () => {
         titulo: 'Nota ficticia nueva',
         contenido: 'Texto ficticio nuevo',
         visibilidad: 'TODOS',
-        // 4.2: tipo de nota y fecha de hoy por defecto
+        // 4.2: tipo de nota elegido y fecha de hoy por defecto
         datos: JSON.stringify({ tipoNota: 'ORIENTACION', fecha: hoyIso() }),
       },
     )
@@ -367,6 +396,17 @@ describe('Notas con fecha y hora', () => {
     await userEvent.click(
       await screen.findByRole('button', { name: 'Editar nota: Nota ficticia' }),
     )
+    expect(
+      within(screen.getByRole('form')).getByRole('button', {
+        name: 'Orientación',
+        exact: true,
+        expanded: false,
+      }),
+    ).toBeInTheDocument()
+
+    expect(
+      screen.getByRole('textbox', { name: 'Fecha de referencia' }),
+    ).toHaveValue('17/10/2026')
     fireEvent.change(
       screen.getByRole('textbox', { name: 'Texto de la nota' }),
       { target: { value: 'Texto ficticio editado' } },
@@ -381,7 +421,15 @@ describe('Notas con fecha y hora', () => {
       expect(tiempos[0]).toHaveAttribute('datetime', instante)
       expect(tiempos[1]).toHaveAttribute('datetime', '2026-10-18T16:05:06Z')
     })
-    expect(cliente.put).toHaveBeenCalledTimes(1)
+    expect(cliente.put).toHaveBeenCalledExactlyOnceWith(
+      `/proyectos/${id}/aportes/${nota.id}`,
+      expect.objectContaining({
+        datos: JSON.stringify({
+          tipoNota: 'ORIENTACION',
+          fecha: '2026-10-17',
+        }),
+      }),
+    )
   })
   it('mantiene las notas fuera de las seis secciones de la portada', async () => {
     aportes = [nota]
@@ -404,20 +452,63 @@ describe('Notas con fecha y hora', () => {
       screen.queryByRole('button', { name: 'Agregar nota' }),
     ).not.toBeInTheDocument()
   })
-  it('conserva el texto y muestra error si falla el guardado de una nota', async () => {
+it('conserva el texto y muestra error si falla el guardado de una nota', async () => {
     cliente.post.mockRejectedValue({ response: { status: 500 } })
+
     abrir('notas')
+
     await userEvent.click(
       await screen.findByRole('button', { name: 'Agregar nota' }),
     )
+
     fireEvent.change(screen.getByRole('textbox', { name: 'Título' }), {
       target: { value: 'Nota pendiente' },
     })
-    fireEvent.submit(screen.getByRole('form'))
-    await screen.findByRole('alert')
-    expect(screen.getByRole('textbox', { name: 'Título' })).toHaveValue(
-      'Nota pendiente',
+
+    fireEvent.change(
+      screen.getByRole('textbox', { name: 'Texto de la nota' }),
+      { target: { value: 'Texto pendiente de guardar' } },
     )
+
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: 'Seleccioná un tipo de nota',
+      }),
+    )
+
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: 'Orientación',
+        exact: true,
+      }),
+    )
+
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: /^Elegir quién puede ver/,
+      }),
+    )
+
+    await userEvent.click(
+      screen.getByRole('checkbox', {
+        name: /^Toda la red/,
+      }),
+    )
+
+    fireEvent.submit(screen.getByRole('form'))
+
+    expect(cliente.post).toHaveBeenCalledTimes(1)
+
+    await screen.findByRole('alert')
+
+    expect(
+      screen.getByRole('textbox', { name: 'Título' }),
+    ).toHaveValue('Nota pendiente')
+
+    expect(
+      screen.getByRole('textbox', { name: 'Texto de la nota' }),
+    ).toHaveValue('Texto pendiente de guardar')
+
     expect(textosDeAvisos()).toHaveLength(0)
   })
 })

@@ -51,6 +51,8 @@ beforeEach(() => {
   cliente.get.mockReset().mockImplementation(async (ruta) => ({
     data: ruta.endsWith('/aportes') ? [nota] : { ...proyecto, ...permisos },
   }))
+  cliente.post.mockReset()
+  cliente.put.mockReset()
 })
 
 describe('Notas profesionales (4.2)', () => {
@@ -75,7 +77,7 @@ describe('Notas profesionales (4.2)', () => {
       within(articulo).getByText('Psicopedagogía'),
     ).toBeVisible()
     expect(
-      within(articulo).getByText('Orientación · Fecha: 20/10/2026'),
+      within(articulo).getByText('Orientación · Fecha de referencia: 20/10/2026'),
     ).toBeInTheDocument()
   })
 
@@ -85,19 +87,25 @@ describe('Notas profesionales (4.2)', () => {
       await screen.findByRole('button', { name: 'Agregar nota' }),
     )
     expect(
-      screen.getByRole('combobox', { name: 'Tipo de nota' }),
-    ).toHaveValue('ORIENTACION')
-    expect(screen.getByLabelText('Fecha')).toBeInTheDocument()
+      screen.getByRole('button', {
+        name: 'Seleccioná un tipo de nota',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('textbox', { name: 'Fecha de referencia' }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Título' })).toBeInTheDocument()
     expect(
       screen.getByRole('textbox', { name: 'Texto de la nota' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('group', { name: '¿Quién puede ver este aporte?' }),
+      screen.getByRole('group', { name: '¿Quién puede ver esta nota?' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Elegir quién puede ver. Ahora: Toda la red' }),
-    ).toBeInTheDocument()
+      screen.getByRole('button', {
+        name: 'Elegir quién puede ver. Ahora: sin elegir',
+      }),
+    ).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('un tutor o familiar ve las notas pero no puede agregar una', async () => {
@@ -114,5 +122,37 @@ describe('Notas profesionales (4.2)', () => {
         'Las notas las cargan los profesionales de educación y salud.',
       ),
     ).toBeInTheDocument()
+  })
+
+  it('exige seleccionar el tipo de nota antes de guardar', async () => {
+    abrirNotas()
+
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: 'Agregar nota',
+      }),
+    )
+
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Título' }),
+      'Orientación para el aula',
+    )
+
+    await userEvent.type(
+      screen.getByRole('textbox', {
+        name: 'Texto de la nota',
+      }),
+      'Anticipar los cambios de actividad.',
+    )
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Guardar nota' }),
+    )
+
+    expect(
+      screen.getByText('Elegí un tipo de nota.'),
+    ).toBeInTheDocument()
+
+    expect(cliente.post).not.toHaveBeenCalled()
   })
 })

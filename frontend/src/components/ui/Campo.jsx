@@ -3,12 +3,17 @@ export default function Campo({
   endAdornment,
   className = '',
   tamanio = 'lg',
+  compacto = false,
   ...props
 }) {
   const claseTamanio =
     tamanio === 'base'
       ? 'text-base'
       : 'text-lg'
+
+  const claseAltura = compacto
+    ? 'min-h-12 py-2'
+    : 'min-h-18 py-4'
 
   return (
     <div className="relative">
@@ -22,7 +27,7 @@ export default function Campo({
 
       <input
         {...props}
-        className={`min-h-18 w-full rounded-md border bg-superficie py-4 ${claseTamanio} text-texto placeholder:text-texto-suave focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario disabled:cursor-wait ${endAdornment ? 'pr-16' : 'pr-5'} ${Icon ? 'pl-14' : 'pl-5'} ${props['aria-invalid'] ? 'border-error' : 'border-borde'} ${className}`}
+        className={`w-full rounded-md border bg-superficie ${claseAltura} ${claseTamanio} text-texto placeholder:text-texto-suave focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario disabled:cursor-wait ${endAdornment ? 'pr-16' : 'pr-5'} ${Icon ? 'pl-14' : 'pl-5'} ${props['aria-invalid'] ? 'border-error' : 'border-borde'} ${className}`}
       />
 
       {endAdornment && (

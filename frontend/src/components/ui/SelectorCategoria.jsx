@@ -11,7 +11,11 @@ export default function SelectorCategoria({
   descripciones = {},
   disabled = false,
   error,
+  ayuda,
+  obligatorio,
   placeholder = 'Seleccioná una categoría',
+  tituloMobile = 'Elegí una categoría',
+  etiquetaCerrar = 'Cerrar selector de categoría',
 }) {
   const id = useId()
   const [abierto, setAbierto] = useState(false)
@@ -132,9 +136,36 @@ useEffect(() => {
 
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-2 font-semibold">
+      <legend className={`font-semibold ${ayuda ? 'mb-1' : 'mb-2'}`}>
         {etiqueta}
+
+        {obligatorio === true && (
+          <span
+            aria-hidden="true"
+            className="ml-1 text-primario"
+          >
+            *
+          </span>
+        )}
+
+        {obligatorio === false && (
+          <span
+            aria-hidden="true"
+            className="ml-2 text-sm font-normal text-texto-suave"
+          >
+            Opcional
+          </span>
+        )}
       </legend>
+
+      {ayuda && (
+        <p
+          id={`${id}-ayuda`}
+          className="mb-2 text-sm text-texto-suave"
+        >
+          {ayuda}
+        </p>
+      )}
 
       <div
         className={`rounded-md border bg-superficie transition-colors motion-reduce:transition-none ${
@@ -151,7 +182,12 @@ useEffect(() => {
             disabled={disabled}
             aria-expanded={abierto}
             aria-invalid={Boolean(error)}
-            aria-describedby={error ? `${id}-error` : undefined}
+            aria-describedby={
+              [
+                ayuda && `${id}-ayuda`,
+                error && `${id}-error`,
+              ].filter(Boolean).join(' ') || undefined
+            }
             ref={boton}
             aria-controls={`${id}-opciones`}
             onClick={abrirSelector}
@@ -220,10 +256,10 @@ useEffect(() => {
             <div className="flex shrink-0 items-center justify-between gap-3 border-b border-borde p-4">
                 <div>
                 <h3
-                    id={`${id}-titulo-mobile`}
-                    className="font-display text-h2 text-secundario"
+                  id={`${id}-titulo-mobile`}
+                  className="font-display text-h2 text-secundario"
                 >
-                    Elegí una categoría
+                  {tituloMobile}
                 </h3>
 
                 <p className="text-sm text-texto-suave">
@@ -234,7 +270,7 @@ useEffect(() => {
                 <button
                 type="button"
                 onClick={cerrarMobile}
-                aria-label="Cerrar selector de categoría"
+                aria-label={etiquetaCerrar}
                 className="flex size-11 shrink-0 items-center justify-center rounded-md text-primario focus-visible:outline-2 focus-visible:outline-primario"
                 >
                 <X size={24} aria-hidden="true" />
