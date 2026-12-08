@@ -3,7 +3,7 @@ import Campo from '../../../components/ui/Campo.jsx'
 import CampoFormulario from '../../../components/ui/CampoFormulario.jsx'
 import { guardarAporte } from '../../../api/aportes.js'
 import { leerDatosAporte } from '../perfil.js'
-import { camposPorTipo, datosSinVacios, sinDetalleSobrante, textosPorTipo, validarCamposSensoriales, validarCamposEstrategia, validarCamposRutina, validarCamposDesregulacion, validarCamposDinamicos } from '../camposAporte.js'
+import { camposPorTipo, datosSinVacios, sinDetalleSobrante, textosPorTipo, validarCamposSensoriales, validarCamposEstrategia, validarCamposRutina, validarCamposDesregulacion, validarCamposDinamicos, validarVisibilidad } from '../camposAporte.js'
 import CamposSensoriales from './CamposSensoriales.jsx'
 import CamposEstrategia from './CamposEstrategia.jsx'
 import CamposRutina from './CamposRutina.jsx'
@@ -28,7 +28,9 @@ export default function EditorAporte({
 }) {
   const [titulo, setTitulo] = useState(aporte?.titulo ?? '')
   const [contenido, setContenido] = useState(aporte?.contenido ?? '')
-  const [visibilidad, setVisibilidad] = useState(aporte?.visibilidad ?? (seccion.tipo === 'RUTINA' ? '' : 'TODOS'))
+  const [visibilidad, setVisibilidad] = useState(
+    aporte?.visibilidad ?? ''
+  )
   // 2.7: las imágenes de los pasos de una rutina no se listan con los demás adjuntos
   const [archivos, setArchivos] = useState(() => {
     const deLosPasos = idsImagenesPasos(leerDatosAporte(aporte?.datos))
@@ -92,9 +94,15 @@ export default function EditorAporte({
     if (pendiente.current) return
     // La descripción es obligatoria en todas las secciones: su aviso se muestra junto con los demás
     const errorContenido = contenido.trim() ? '' : esNota ? 'Escribí el texto de la nota.' : 'Escribí una descripción.'
-    const conContenido = (errores) => (errorContenido && !errores.contenido ? { ...errores, contenido: errorContenido } : errores)
-        if (['INTERES', 'FORTALEZA', 'NOTA_PROFESIONAL'].includes(seccion.tipo)) {
-      const errores = conContenido(
+    const conErroresComunes = (errores) => ({
+      ...errores,
+      ...(errorContenido && !errores.contenido
+        ? { contenido: errorContenido }
+        : {}),
+      ...validarVisibilidad(visibilidad),
+    })
+      if (['INTERES', 'FORTALEZA', 'NOTA_PROFESIONAL'].includes(seccion.tipo)) {
+      const errores = conErroresComunes(
         validarCamposDinamicos(seccion.tipo, extra),
       )
 
@@ -116,24 +124,24 @@ export default function EditorAporte({
         ...(!extra.comoHablarle?.trim() ? { comoHablarle: 'Contanos cómo conviene hablarle.' } : {}),
         ...(!extra.queEvitar?.trim() ? { queEvitar: 'Contanos qué conviene evitar.' } : {}),
       }
-      setErroresCampos(conContenido(errores))
-      if (Object.keys(conContenido(errores)).length) return
+      setErroresCampos(conErroresComunes(errores))
+      if (Object.keys(conErroresComunes(errores)).length) return
     }
     if (esSensorial) {
       const errores = validarCamposSensoriales(extra, titulo)
-      setErroresCampos(conContenido(errores))
-      if (Object.keys(conContenido(errores)).length) return
+      setErroresCampos(conErroresComunes(errores))
+      if (Object.keys(conErroresComunes(errores)).length) return
     }
     if (esEstrategia) {
       const errores = validarCamposEstrategia(extra, contenido)
-      setErroresCampos(conContenido(errores))
-      if (Object.keys(conContenido(errores)).length) return
+      setErroresCampos(conErroresComunes(errores))
+      if (Object.keys(conErroresComunes(errores)).length) return
     }
     if (esRutina) {
       const errorPasos = validarPasos(pasos)
       const errores = { ...validarCamposRutina(extra, titulo, contenido, visibilidad), ...(errorPasos ? { pasos: errorPasos } : {}) }
-      setErroresCampos(conContenido(errores))
-      if (Object.keys(conContenido(errores)).length) return
+      setErroresCampos(conErroresComunes(errores))
+      if (Object.keys(conErroresComunes(errores)).length) return
     }
     if (esDesregulacion) {
       const errores = validarCamposDesregulacion(
@@ -143,9 +151,9 @@ export default function EditorAporte({
         visibilidad,
       )
 
-      setErroresCampos(conContenido(errores))
+      setErroresCampos(conErroresComunes(errores))
 
-      if (Object.keys(conContenido(errores)).length) return
+      if (Object.keys(conErroresComunes(errores)).length) return
     }
     if (
       !titulo.trim() ||
@@ -160,6 +168,16 @@ export default function EditorAporte({
       }))
       setError(contenido.length > 10000 ? 'La descripción no puede superar los 10000 caracteres.' : '')
       requestAnimationFrame(() => alerta.current?.focus())
+      return
+    }
+
+    const erroresVisibilidad = validarVisibilidad(visibilidad)
+
+    if (Object.keys(erroresVisibilidad).length) {
+      setErroresCampos((actual) => ({
+        ...actual,
+        ...erroresVisibilidad,
+      }))
       return
     }
     pendiente.current = true
@@ -397,6 +415,8 @@ export default function EditorAporte({
             disabled={enviando}
             leyenda={textos.leyendaVisibilidad}
             ayuda={textos.ayudaVisibilidad}
+            obligatorio
+            inicialmenteCerrado
           />
 
           {erroresCampos.visibilidad && (

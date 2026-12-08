@@ -364,7 +364,7 @@ export function validarCamposRutina(extra, titulo, contenido, visibilidad) {
     ...(!CATEGORIAS_RUTINA.some(([valor]) => valor === extra.categoria)  ? { categoria: 'Elegí una categoría.' } : {}),
     ...(!titulo.trim() ? { titulo: 'Escribí un título para el aporte.' } : {}),
     ...(!contenido.trim() ? { contenido: 'Contá brevemente cómo realiza la actividad.' } : {}),
-    ...(!['TODOS', 'PROFESIONALES', 'SOLO_TUTORES'].includes(visibilidad) ? { visibilidad: 'Elegí quién puede ver este aporte.' } : {}),
+    ...validarVisibilidad(visibilidad),
   }
 }
 
@@ -397,9 +397,7 @@ export function validarCamposDesregulacion(extra, titulo, contenido, visibilidad
       ? { contenido: 'Contá brevemente qué observaste o qué ayuda.' }
       : {}),
 
-    ...(!['TODOS', 'PROFESIONALES', 'SOLO_TUTORES'].includes(visibilidad)
-      ? { visibilidad: 'Elegí quién puede ver este aporte.' }
-      : {}),
+    ...validarVisibilidad(visibilidad),
   }
 }
 
@@ -575,4 +573,18 @@ export function validarCamposDinamicos(tipo, extra) {
   }
 
   return errores
+}
+
+export const VISIBILIDADES_VALIDAS = [
+  'TODOS',
+  'SOLO_TUTORES',
+  'SOLO_EDUCACION',
+  'SOLO_SALUD',
+  'PROFESIONALES',
+]
+
+export function validarVisibilidad(visibilidad) {
+  return VISIBILIDADES_VALIDAS.includes(visibilidad)
+    ? {}
+    : { visibilidad: 'Elegí quién puede ver este aporte.' }
 }

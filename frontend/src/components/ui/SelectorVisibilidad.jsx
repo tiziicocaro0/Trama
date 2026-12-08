@@ -39,8 +39,12 @@ export default function SelectorVisibilidad({
   disabled,
   leyenda = '¿Quién puede ver este aporte?',
   ayuda,
+  obligatorio = false,
+  inicialmenteCerrado = false,
 }) {
-  const [abierto, setAbierto] = useState(!RESUMEN[value])
+  const [abierto, setAbierto] = useState(
+    inicialmenteCerrado ? false : !RESUMEN[value]
+  )
   const marcado = grupos(value)
 
   function cambiar(valor) {
@@ -78,7 +82,14 @@ export default function SelectorVisibilidad({
       aria-describedby={ayuda ? `${id}-ayuda` : undefined}
     >
       <legend className={`font-semibold ${ayuda ? 'mb-1' : 'mb-2'}`}>
-        {leyenda}
+        <span className="inline">
+          {leyenda}
+          {obligatorio && (
+            <span aria-hidden="true" className="ml-1 inline text-primario">
+              *
+            </span>
+          )}
+        </span>
       </legend>
 
       {ayuda && (

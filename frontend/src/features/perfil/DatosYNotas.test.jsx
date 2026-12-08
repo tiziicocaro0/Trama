@@ -352,6 +352,18 @@ describe('Notas con fecha y hora', () => {
     )
 
     await userEvent.click(
+      screen.getByRole('button', {
+        name: /^Elegir quién puede ver/,
+      }),
+    )
+
+    await userEvent.click(
+      screen.getByRole('checkbox', {
+        name: /^Toda la red/,
+      }),
+    )
+
+    await userEvent.click(
       screen.getByRole('button', { name: 'Guardar nota' }),
     )
     expect(
@@ -468,6 +480,18 @@ it('conserva el texto y muestra error si falla el guardado de una nota', async (
       screen.getByRole('button', {
         name: 'Orientación',
         exact: true,
+      }),
+    )
+
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: /^Elegir quién puede ver/,
+      }),
+    )
+
+    await userEvent.click(
+      screen.getByRole('checkbox', {
+        name: /^Toda la red/,
       }),
     )
 

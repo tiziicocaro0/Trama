@@ -91,6 +91,19 @@ it.each([['FUNCIONO', 'Funcionó'], ['FUNCIONO_EN_PARTE', 'Funcionó en parte'],
   fireEvent.change(screen.getByRole('textbox', { name: '¿En qué situación?' }), { target: { value: 'Antes de salir' } })
   await userEvent.click(screen.getByRole('radio', { name: etiqueta, exact: true }))
   await userEvent.click(screen.getByRole('checkbox', { name: 'Casa' }))
+
+  await userEvent.click(
+    screen.getByRole('button', {
+      name: /^Elegir quién puede ver/,
+    }),
+  )
+
+  await userEvent.click(
+    screen.getByRole('checkbox', {
+      name: /^Toda la red/,
+    }),
+  )
+
   await userEvent.click(screen.getByRole('button', { name: 'Guardar estrategia' }))
   expect(cliente.post).toHaveBeenCalledWith(`/proyectos/${id}/aportes`, expect.objectContaining({
     tipo: 'ESTRATEGIA', titulo: 'Anticipa los pasos', contenido: 'Muestra una secuencia visual',
@@ -170,6 +183,19 @@ it('adjunta un archivo real al guardar la estrategia', async () => {
   await userEvent.click(screen.getByRole('radio', { name: 'Funcionó' }))
   fireEvent.drop(screen.getByTestId('zona-soltar-archivo'), { dataTransfer: { files: [new File(['imagen'], 'pasos.png', { type: 'image/png' })] } })
   expect(await screen.findByText('pasos.png')).toBeInTheDocument()
+
+  await userEvent.click(
+    screen.getByRole('button', {
+      name: /^Elegir quién puede ver/,
+    }),
+  )
+
+  await userEvent.click(
+    screen.getByRole('checkbox', {
+      name: /^Toda la red/,
+    }),
+  )
+
   await userEvent.click(screen.getByRole('button', { name: 'Guardar estrategia' }))
   expect(cliente.post).toHaveBeenCalledWith(`/proyectos/${id}/aportes`, expect.objectContaining({ archivoIds: ['archivo-1'] }))
 })

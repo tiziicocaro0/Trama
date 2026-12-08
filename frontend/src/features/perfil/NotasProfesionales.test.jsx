@@ -100,8 +100,10 @@ describe('Notas profesionales (4.2)', () => {
       screen.getByRole('group', { name: '¿Quién puede ver este aporte?' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Elegir quién puede ver. Ahora: Toda la red' }),
-    ).toBeInTheDocument()
+      screen.getByRole('button', {
+        name: 'Elegir quién puede ver. Ahora: sin elegir',
+      }),
+    ).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('un tutor o familiar ve las notas pero no puede agregar una', async () => {
