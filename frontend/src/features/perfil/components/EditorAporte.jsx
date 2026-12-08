@@ -390,7 +390,6 @@ export default function EditorAporte({
               {error}
             </p>
           )}
-          {esRutina && <p className="rounded-sm bg-agua/15 p-3 text-sm text-secundario">Tu nombre, rol o especialidad y la fecha se agregarán automáticamente al guardar.</p>}
           <SelectorVisibilidad
             id={`visibilidad-aporte-${seccion.tipo}`}
             value={visibilidad}

@@ -59,11 +59,6 @@ export const textosPorTipo = {
     orientacion:
       'Compartí cómo participa en sus rutinas, qué puede hacer por sí mismo y qué apoyos necesita.',
 
-    introduccion:
-      'Compartí una observación sobre cómo participa en una actividad cotidiana y qué suele ayudarle.',
-    aclaracion:
-      'El contexto, los pasos de la rutina y los archivos adjuntos son opcionales.',
-
     leyendaVisibilidad:
       '¿Quién puede ver esta rutina?',
     ayudaVisibilidad:
