@@ -73,20 +73,27 @@ export const textosPorTipo = {
   },
 
   DESREGULACION: {
-    titulo: 'Título del aporte',
-    contenido: 'Descripción',
-    placeholderTitulo:
-      'Ej. Se tapa los oídos cuando hay demasiado ruido',
+    titulo: 'Título',
     hintTitulo:
-      'Resumí lo que observaste en una frase.',
-    placeholderContenido:
-      'Contá qué suele pasar, en qué situación lo observaste y qué respuesta viste.',
+      'Identificá en una frase breve la señal, el apoyo o la situación que querés compartir.',
+    placeholderTitulo:
+      'Ej. Busca un lugar tranquilo cuando hay mucho ruido',
+
+    contenido: 'Descripción',
     hintContenido:
-      'Usá palabras cotidianas: describí lo que viste y cómo respondió.',
-    introduccion:
-      'Compartí una señal, estrategia o pauta que pueda ayudar a acompañar mejor.',
-    aclaracion:
-      'Todos los campos son obligatorios, salvo el lugar, el archivo y la sugerencia para la guía.',
+      'Describí una situación concreta, qué observaste y cómo respondió. Usá palabras cotidianas y evitá interpretaciones o juicios.',
+    placeholderContenido:
+      'Ej. Cuando hay mucho ruido en el aula, se tapa los oídos y busca alejarse. Le ayuda contar con un espacio tranquilo y tiempo para recuperarse.',
+
+    orientacion:
+      'Compartí señales de malestar, apoyos que favorecen su bienestar o situaciones que conviene evitar.',
+
+    leyendaVisibilidad:
+      '¿Quién puede ver este aporte?',
+    ayudaVisibilidad:
+      'Elegí con quién querés compartir esta información. Los tutores siempre tendrán acceso.',
+
+    sustantivoGuardar: 'aporte',
   },
 
   FORTALEZA: {
