@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AppRoutes from '../../routes/AppRoutes.jsx'
 import AuthContext from '../auth/AuthContext.js'
 import cliente from '../../api/cliente.js'
+import { limpiarUltimoPago, obtenerUltimoPago } from '../../api/pagos.js'
+import { navegarACheckout } from '../pagos/navegarCheckout.js'
 
 vi.mock('../../api/cliente.js', () => ({
   default: {
@@ -14,6 +16,10 @@ vi.mock('../../api/cliente.js', () => ({
     put: vi.fn(),
     delete: vi.fn(),
   },
+}))
+
+vi.mock('../pagos/navegarCheckout.js', () => ({
+  navegarACheckout: vi.fn(),
 }))
 
 const paquetes = [
@@ -28,6 +34,9 @@ const institucion = {
   ninosUsados: 0,
   profesionalesUsados: 0,
   profesionales: [],
+  desde: '2026-12-01',
+  hasta: '2027-01-01',
+  vigente: true,
 }
 const conProfesional = {
   ...institucion,
@@ -36,6 +45,14 @@ const conProfesional = {
   profesionales: [
     { licenciaId: 'l-1', nombre: 'Docente', apellido: 'Ficticia', email: 'docente@example.com', desde: '2026-10-30' },
   ],
+}
+const preferenciaInstitucion = {
+  pagoId: '33333333-3333-3333-3333-333333333333',
+  preferenciaId: 'pref-inst-1',
+  initPoint: 'https://www.mercadopago.com.ar/checkout/v1/redirect?pref_id=pref-inst-1',
+  sandboxInitPoint: 'https://sandbox.mercadopago.com.ar/checkout/v1/redirect?pref_id=pref-inst-1',
+  importe: 18000,
+  moneda: 'ARS',
 }
 const sesion = { usuario: { nombre: 'Responsable' }, estado: 'autenticado', cerrarSesion: vi.fn() }
 
@@ -51,9 +68,10 @@ function abrir() {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  limpiarUltimoPago()
 })
 
-describe('9.2: paquete institucional', () => {
+describe('9.2 y 11.1: paquete institucional y Mercado Pago', () => {
   it('sin institución muestra los paquetes con sus cupos y precios', async () => {
     cliente.get.mockResolvedValue({ data: { institucion: null, paquetes } })
     abrir()
@@ -73,23 +91,56 @@ describe('9.2: paquete institucional', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('contrata un paquete con el pago de prueba', async () => {
+  it('contrata un paquete creando preferencia de Mercado Pago y redirigiendo a Checkout Pro', async () => {
     const user = userEvent.setup()
     cliente.get.mockResolvedValue({ data: { institucion: null, paquetes } })
-    cliente.post.mockResolvedValue({ data: institucion })
+    cliente.post.mockResolvedValue({ data: preferenciaInstitucion })
     abrir()
     await user.type(await screen.findByLabelText('Nombre de la institución'), 'Escuela Ficticia')
     await user.click(screen.getByRole('button', { name: 'Contratar Inicial' }))
-    const pago = screen.getByRole('dialog', { name: 'Pago de prueba' })
+    const pago = screen.getByRole('dialog', { name: 'Pagar con Mercado Pago' })
     expect(within(pago).getByText('Paquete Inicial · Escuela Ficticia')).toBeVisible()
-    await user.click(within(pago).getByRole('button', { name: 'Confirmar pago de prueba' }))
+    await user.click(within(pago).getByRole('button', { name: 'Pagar con Mercado Pago' }))
 
-    expect(cliente.post).toHaveBeenCalledWith('/institucion', {
-      nombre: 'Escuela Ficticia',
+    expect(cliente.post).toHaveBeenCalledWith('/pagos/preferencia', {
       paqueteId: 'p-inicial',
+      nombreInstitucion: 'Escuela Ficticia',
     })
-    expect(await screen.findByRole('heading', { name: 'Escuela Ficticia · Paquete Inicial' })).toBeVisible()
-    expect(screen.getByText('0 de 15')).toBeVisible()
+    expect(navegarACheckout).toHaveBeenCalledWith(preferenciaInstitucion.sandboxInitPoint)
+    expect(obtenerUltimoPago()).toEqual({
+      pagoId: preferenciaInstitucion.pagoId,
+      origen: 'institucion',
+      concepto: 'Paquete Inicial · Escuela Ficticia',
+    })
+  })
+
+  it('muestra la vigencia de la institución y permite renovar la cuota mes a mes', async () => {
+    const user = userEvent.setup()
+    cliente.get.mockResolvedValue({ data: { institucion, paquetes } })
+    cliente.post.mockResolvedValue({ data: preferenciaInstitucion })
+    abrir()
+    expect(await screen.findByText(/Vigente hasta el 01\/01\/2027/)).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Renovar cuota' }))
+    const pago = screen.getByRole('dialog', { name: 'Pagar con Mercado Pago' })
+    await user.click(within(pago).getByRole('button', { name: 'Pagar con Mercado Pago' }))
+
+    expect(cliente.post).toHaveBeenCalledWith('/pagos/preferencia', {
+      paqueteId: 'p-inicial',
+      nombreInstitucion: 'Escuela Ficticia',
+    })
+    expect(navegarACheckout).toHaveBeenCalledWith(preferenciaInstitucion.sandboxInitPoint)
+  })
+
+  it('avisa cuando el paquete institucional está vencido y ofrece pagar la cuota mensual', async () => {
+    cliente.get.mockResolvedValue({
+      data: {
+        institucion: { ...institucion, vigente: false, hasta: '2026-11-01' },
+        paquetes,
+      },
+    })
+    abrir()
+    expect(await screen.findByText(/Tu paquete venció el 01\/11\/2026/)).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Pagar cuota mensual' })).toBeVisible()
   })
 
   it('asocia un profesional por email y actualiza los cupos', async () => {

@@ -1,6 +1,6 @@
 import cliente from './cliente.js'
 
-// 9.2: paquete institucional del usuario logueado. El pago es simulado.
+// 9.2 y 11.1: administración del paquete institucional. Los pagos se inician en api/pagos.js.
 const MENSAJES = {
   YA_ES_RESPONSABLE: 'Ya sos responsable de una institución.',
   PAQUETE_NO_ENCONTRADO: 'No encontramos ese paquete. Recargá la página.',
@@ -26,16 +26,6 @@ export async function obtenerPaginaInstitucion(signal) {
   if (!Array.isArray(data?.paquetes))
     throw new Error('No pudimos verificar los paquetes.')
   return data
-}
-
-export async function contratarPaquete({ nombre, paqueteId }) {
-  verificarConexion()
-  try {
-    const { data } = await cliente.post('/institucion', { nombre: nombre.trim(), paqueteId })
-    return data
-  } catch (error) {
-    throw traducir(error, 'No pudimos contratar el paquete. Intentá de nuevo.')
-  }
 }
 
 export async function asociarProfesional(email) {
