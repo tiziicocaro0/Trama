@@ -21,7 +21,7 @@ public class TramaConDatosDePrueba {
         String perfiles = hayCuentasReales() ? "dev,datosprueba" : "dev,datosprueba,datosprueba-mailpit";
         System.setProperty("spring.profiles.active", perfiles);
         SpringApplication.from(DemoApplication::main)
-                .with(CargadorDatosDePrueba.class)
+                .with(CargadorDatosDePrueba.class, FotosDeValen.class)
                 .run(args);
     }
 
