@@ -1,6 +1,6 @@
 import cliente from './cliente.js'
 
-// 9.1: plan del usuario logueado. El pago es simulado: nunca viajan datos de tarjeta.
+// 9.1 y 11.1: plan del usuario logueado. Los pagos se inician en api/pagos.js con Mercado Pago.
 const PLANES = ['GRATUITO', 'MENSUAL', 'SEMESTRAL', 'INSTITUCIONAL']
 
 function verificarConexion() {
@@ -23,20 +23,6 @@ export async function obtenerMiPlan(signal) {
   verificarConexion()
   const { data } = await cliente.get('/suscripcion', { signal })
   return validarPlan(data)
-}
-
-export async function suscribirse(periodo) {
-  verificarConexion()
-  try {
-    const { data } = await cliente.post('/suscripcion', { periodo })
-    return validarPlan(data)
-  } catch (error) {
-    if (error.response?.data?.codigo === 'YA_SUSCRIPTO')
-      throw new Error('Ya tenés una suscripción activa.', { cause: error })
-    throw new Error('No pudimos activar el plan. Intentá de nuevo.', {
-      cause: error,
-    })
-  }
 }
 
 export async function cancelarSuscripcion() {

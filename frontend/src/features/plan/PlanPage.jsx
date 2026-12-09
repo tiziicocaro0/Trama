@@ -1,29 +1,26 @@
 import { useState } from 'react'
+import { CreditCard } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
 import Boton from '../../components/ui/Boton.jsx'
 import { Modal } from '../../components/ui/Modal.jsx'
 import { Tarjeta } from '../../components/ui/Tarjeta.jsx'
 import { formatearFechaCalendario } from '../../utils/fechas.js'
-import { cancelarSuscripcion, suscribirse } from '../../api/planes.js'
-import PagoSimulado from './components/PagoSimulado.jsx'
+import { cancelarSuscripcion } from '../../api/planes.js'
+import { crearPreferenciaSuscripcion } from '../../api/pagos.js'
+import PasarelaPago from './components/PasarelaPago.jsx'
 import useMiPlan from './hooks/useMiPlan.js'
 import { NOMBRES_PLAN, describirPeriodo, formatearPesos } from './planes.js'
 import { avisar } from '../../components/avisos/avisosFlotantes.js'
 import Cargando from '../../components/ui/Cargando.jsx'
 
-// 9.1: /cuenta/plan. Las familias solo ven que Trama es gratis: nunca precios ni pagos.
+// 9.1 y 11.1: /cuenta/plan. Las familias solo ven que Trama es gratis: nunca precios ni pagos.
 export default function PlanPage() {
   const { plan, error, cargando, reintentar, actualizar } = useMiPlan()
   const [elegido, setElegido] = useState(null)
   const [confirmarBaja, setConfirmarBaja] = useState(false)
   const [errorBaja, setErrorBaja] = useState('')
 
-  async function pagar() {
-    const nuevo = await suscribirse(elegido.periodo)
-    actualizar(nuevo)
-    setElegido(null)
-    avisar('¡Listo! Tu suscripción está activa: ya podés editar en todos tus niños.')
-  }
+  const planActual = plan?.planes?.find((opcion) => opcion.periodo === plan.plan) ?? null
 
   async function darDeBaja() {
     setErrorBaja('')
@@ -84,9 +81,17 @@ export default function PlanPage() {
                       Editás en todos tus niños. Vigente hasta el{' '}
                       {formatearFechaCalendario(plan.hasta)}.
                     </p>
-                    <Boton variant="secondary" onClick={() => setConfirmarBaja(true)}>
-                      Cancelar suscripción
-                    </Boton>
+                    <div className="flex flex-wrap gap-3">
+                      {planActual && (
+                        <Boton onClick={() => setElegido(planActual)}>
+                          <CreditCard size={20} aria-hidden="true" />
+                          Renovar cuota
+                        </Boton>
+                      )}
+                      <Boton variant="secondary" onClick={() => setConfirmarBaja(true)}>
+                        Cancelar suscripción
+                      </Boton>
+                    </div>
                   </div>
                 )}
               </Tarjeta>
@@ -106,7 +111,8 @@ export default function PlanPage() {
                             </span>
                           </p>
                           <Boton className="mt-4" onClick={() => setElegido(opcion)}>
-                            Suscribirme
+                            <CreditCard size={20} aria-hidden="true" />
+                            Pagar cuota
                           </Boton>
                         </Tarjeta>
                       </li>
@@ -137,11 +143,12 @@ export default function PlanPage() {
         </div>
       </main>
       {elegido && (
-        <PagoSimulado
+        <PasarelaPago
           abierto
           concepto={NOMBRES_PLAN[elegido.periodo]}
           monto={elegido.precioArs}
-          onConfirmar={pagar}
+          origen="plan"
+          onCrearPreferencia={() => crearPreferenciaSuscripcion(elegido.periodo)}
           onCerrar={() => setElegido(null)}
         />
       )}

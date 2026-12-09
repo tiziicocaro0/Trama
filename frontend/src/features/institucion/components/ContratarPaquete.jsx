@@ -1,13 +1,14 @@
 import { useId, useState } from 'react'
+import { CreditCard } from '@phosphor-icons/react'
 import Boton from '../../../components/ui/Boton.jsx'
 import Campo from '../../../components/ui/Campo.jsx'
 import { Tarjeta } from '../../../components/ui/Tarjeta.jsx'
-import { contratarPaquete } from '../../../api/instituciones.js'
-import PagoSimulado from '../../plan/components/PagoSimulado.jsx'
+import { crearPreferenciaInstitucion } from '../../../api/pagos.js'
+import PasarelaPago from '../../plan/components/PasarelaPago.jsx'
 import { describirCupo, formatearPesos } from '../../plan/planes.js'
 
-// 9.2: elegir un paquete y contratarlo con el pago de prueba.
-export default function ContratarPaquete({ paquetes, onContratado }) {
+// 9.2 y 11.1: elegir un paquete institucional y pagarlo mediante Mercado Pago.
+export default function ContratarPaquete({ paquetes }) {
   const campoId = useId()
   const [nombre, setNombre] = useState('')
   const [elegido, setElegido] = useState(null)
@@ -20,12 +21,6 @@ export default function ContratarPaquete({ paquetes, onContratado }) {
     }
     setError('')
     setElegido(paquete)
-  }
-
-  async function pagar() {
-    const institucion = await contratarPaquete({ nombre, paqueteId: elegido.id })
-    setElegido(null)
-    onContratado(institucion)
   }
 
   return (
@@ -70,6 +65,7 @@ export default function ContratarPaquete({ paquetes, onContratado }) {
                 <li>{describirCupo(paquete.cupoProfesionales, 'profesional', 'profesionales')}</li>
               </ul>
               <Boton className="mt-4" onClick={() => elegir(paquete)}>
+                <CreditCard size={20} aria-hidden="true" />
                 Contratar {paquete.nombre}
               </Boton>
             </Tarjeta>
@@ -77,11 +73,17 @@ export default function ContratarPaquete({ paquetes, onContratado }) {
         ))}
       </ul>
       {elegido && (
-        <PagoSimulado
+        <PasarelaPago
           abierto
           concepto={`Paquete ${elegido.nombre} · ${nombre.trim()}`}
           monto={elegido.precioArs}
-          onConfirmar={pagar}
+          origen="institucion"
+          onCrearPreferencia={() =>
+            crearPreferenciaInstitucion({
+              paqueteId: elegido.id,
+              nombreInstitucion: nombre,
+            })
+          }
           onCerrar={() => setElegido(null)}
         />
       )}
