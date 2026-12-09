@@ -35,6 +35,9 @@ describe('Selección de la navegación global', () => {
     ['/cuenta/notificaciones', '', 'perfil'],
     ['/cuenta/plan', '', 'plan'],
     ['/institucion', '', 'plan'],
+    ['/pagos/aprobado', '', 'plan'],
+    ['/pagos/rechazado', '', 'plan'],
+    ['/pagos/pendiente', '', 'plan'],
     ['/perfil/', '', 'perfil'],
     ['/login', '', null],
     ['/ruta-desconocida', '', null],
@@ -81,6 +84,9 @@ describe('Navegación global en mobile', () => {
     '/cuenta/plan',
     '/cuenta/notificaciones',
     '/institucion',
+    '/pagos/aprobado',
+    '/pagos/rechazado',
+    '/pagos/pendiente',
   ])('agrupa %s dentro de Mi perfil', (ruta) => {
     expect(obtenerSeccionActivaMobile(ruta)).toBe('perfil')
   })

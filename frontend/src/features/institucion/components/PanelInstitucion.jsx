@@ -1,23 +1,29 @@
 import { useId, useState } from 'react'
+import { CreditCard } from '@phosphor-icons/react'
 import { Aviso } from '../../../components/ui/Aviso.jsx'
 import Boton from '../../../components/ui/Boton.jsx'
 import Campo from '../../../components/ui/Campo.jsx'
 import { Tarjeta } from '../../../components/ui/Tarjeta.jsx'
 import { asociarProfesional, quitarProfesional } from '../../../api/instituciones.js'
+import { crearPreferenciaInstitucion } from '../../../api/pagos.js'
+import PasarelaPago from '../../plan/components/PasarelaPago.jsx'
 import { formatearPesos } from '../../plan/planes.js'
+import { formatearFechaCalendario } from '../../../utils/fechas.js'
 import { avisar } from '../../../components/avisos/avisosFlotantes.js'
 
 function uso(usados, cupo) {
   return cupo === null || cupo === undefined ? `${usados} (sin límite)` : `${usados} de ${cupo}`
 }
 
-// 9.2: paquete actual, cupos usados y profesionales asociados. Sin datos de los niños.
+// 9.2 y 11.1: paquete actual, vigencia, renovación mes a mes, cupos y profesionales asociados.
 export default function PanelInstitucion({ institucion, onActualizar }) {
   const campoId = useId()
   const [email, setEmail] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
+  const [renovando, setRenovando] = useState(false)
   const { paquete } = institucion
+  const fechaHasta = formatearFechaCalendario(institucion.hasta)
 
   async function ejecutar(accion, exito) {
     setEnviando(true)
@@ -46,19 +52,37 @@ export default function PanelInstitucion({ institucion, onActualizar }) {
   return (
     <div className="space-y-6">
       <Tarjeta titulo={`${institucion.nombre} · Paquete ${paquete.nombre}`}>
-        <p className="text-texto-suave">{formatearPesos(paquete.precioArs)} por mes (pago de prueba)</p>
-        <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-md bg-decoracion/60 p-4">
-            <dt className="text-sm text-texto-suave">Niños cubiertos</dt>
-            <dd className="text-subtitulo font-bold">{uso(institucion.ninosUsados, paquete.cupoNinos)}</dd>
+        <div className="space-y-3">
+          <p className="text-texto-suave">
+            {formatearPesos(paquete.precioArs)} por mes
+            {institucion.vigente && fechaHasta ? ` · Vigente hasta el ${fechaHasta}` : ''}
+          </p>
+          {institucion.vigente === false && (
+            <Aviso tipo="alerta">
+              {fechaHasta
+                ? `Tu paquete venció el ${fechaHasta}. Pagá la cuota mensual para mantener activas las licencias.`
+                : 'Tu paquete necesita renovación. Pagá la cuota mensual para mantener activas las licencias.'}
+            </Aviso>
+          )}
+          <dl className="grid gap-4 sm:grid-cols-2">
+            <div className="rounded-md bg-decoracion/60 p-4">
+              <dt className="text-sm text-texto-suave">Niños cubiertos</dt>
+              <dd className="text-subtitulo font-bold">{uso(institucion.ninosUsados, paquete.cupoNinos)}</dd>
+            </div>
+            <div className="rounded-md bg-decoracion/60 p-4">
+              <dt className="text-sm text-texto-suave">Profesionales</dt>
+              <dd className="text-subtitulo font-bold">
+                {uso(institucion.profesionalesUsados, paquete.cupoProfesionales)}
+              </dd>
+            </div>
+          </dl>
+          <div className="pt-1">
+            <Boton onClick={() => setRenovando(true)}>
+              <CreditCard size={20} aria-hidden="true" />
+              {institucion.vigente === false ? 'Pagar cuota mensual' : 'Renovar cuota'}
+            </Boton>
           </div>
-          <div className="rounded-md bg-decoracion/60 p-4">
-            <dt className="text-sm text-texto-suave">Profesionales</dt>
-            <dd className="text-subtitulo font-bold">
-              {uso(institucion.profesionalesUsados, paquete.cupoProfesionales)}
-            </dd>
-          </div>
-        </dl>
+        </div>
       </Tarjeta>
       <Aviso>
         Como responsable no ves los perfiles de los niños: solo cuántos cubre el
@@ -119,6 +143,21 @@ export default function PanelInstitucion({ institucion, onActualizar }) {
           </ul>
         )}
       </section>
+      {renovando && (
+        <PasarelaPago
+          abierto
+          concepto={`Paquete ${paquete.nombre} · ${institucion.nombre}`}
+          monto={paquete.precioArs}
+          origen="institucion"
+          onCrearPreferencia={() =>
+            crearPreferenciaInstitucion({
+              paqueteId: paquete.id,
+              nombreInstitucion: institucion.nombre,
+            })
+          }
+          onCerrar={() => setRenovando(false)}
+        />
+      )}
     </div>
   )
 }

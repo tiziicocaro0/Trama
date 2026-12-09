@@ -39,7 +39,7 @@ export default function InstitucionPage() {
           ) : pagina.institucion ? (
             <PanelInstitucion institucion={pagina.institucion} onActualizar={actualizar} />
           ) : (
-            <ContratarPaquete paquetes={pagina.paquetes} onContratado={actualizar} />
+            <ContratarPaquete paquetes={pagina.paquetes} />
           )}
         </div>
       </main>

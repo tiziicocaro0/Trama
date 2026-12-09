@@ -57,7 +57,8 @@ export function obtenerSeccionActiva(pathname, search = '') {
 
   if (
     ruta === '/cuenta/plan' ||
-    ruta === '/institucion'
+    ruta === '/institucion' ||
+    ruta.startsWith('/pagos/')
   ) {
     return 'plan'
   }

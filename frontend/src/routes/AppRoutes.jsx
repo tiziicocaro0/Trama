@@ -25,6 +25,7 @@ import { PortadaSegunVista } from '../features/perfil/PortadaSimple.jsx'
 import CalendarioPage from '../features/calendario/CalendarioPage.jsx'
 import VistaDiaPage from '../features/calendario/VistaDiaPage.jsx'
 import PlanPage from '../features/plan/PlanPage.jsx'
+import ResultadoPagoPage from '../features/pagos/ResultadoPagoPage.jsx'
 import PreferenciasNotificacionesPage from '../features/notificaciones/PreferenciasNotificacionesPage.jsx'
 import InstitucionPage from '../features/institucion/InstitucionPage.jsx'
 import AceptarInvitacionPage from '../features/invitaciones/AceptarInvitacionPage.jsx'
@@ -47,6 +48,9 @@ const titles = {
   '/cuenta/plan': 'Mi plan',
   '/cuenta/notificaciones': 'Notificaciones',
   '/institucion': 'Institución',
+  '/pagos/aprobado': 'Pago aprobado',
+  '/pagos/rechazado': 'Pago rechazado',
+  '/pagos/pendiente': 'Pago pendiente',
   '/componentes': 'Componentes',
 }
 
@@ -148,6 +152,9 @@ export default function AppRoutes() {
         <Route path="/perfil" element={<MiPerfilPage />} />
         <Route path="/cuenta/notificaciones" element={<PreferenciasNotificacionesPage />} />
         <Route path="/institucion" element={<InstitucionPage />} />
+        <Route path="/pagos/aprobado" element={<ResultadoPagoPage resultadoRuta="aprobado" />} />
+        <Route path="/pagos/rechazado" element={<ResultadoPagoPage resultadoRuta="rechazado" />} />
+        <Route path="/pagos/pendiente" element={<ResultadoPagoPage resultadoRuta="pendiente" />} />
 
         {/* Perfil del niño: conserva su cabecera y sus secciones */}
         <Route path="/proyectos/:id" element={<PerfilLayout />}>
